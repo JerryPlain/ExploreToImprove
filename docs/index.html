@@ -15,19 +15,20 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap" />
     <link rel="stylesheet" href="demo/showcase.css?v=d87dbe57ab" />
     <link rel="stylesheet" href="demo/chart.css?v=1" />
-    <link rel="stylesheet" href="demo/demo.css?v=5" />
+    <link rel="stylesheet" href="demo/demo.css?v=8" />
     <script type="importmap">
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-          "./demo/attempts.js": "./demo/attempts.js?v=4",
+          "./demo/attempts.js": "./demo/attempts.js?v=5",
           "./demo/chart.js": "./demo/chart.js?v=1",
           "./demo/moment.js": "./demo/moment.js?v=4",
           "./demo/robot.js": "./demo/robot.js?v=4",
           "./demo/rounds.js": "./demo/rounds.js?v=4",
           "./demo/stage.js": "./demo/stage.js?v=1",
-          "./demo/study.js": "./demo/study.js?v=4"
+          "./demo/study.js": "./demo/study.js?v=5",
+          "./demo/tried.js": "./demo/tried.js?v=2"
         }
       }
     </script>
@@ -48,7 +49,7 @@
           <div>
             <h1>ExploreToImprove</h1>
             <p class="hero__line">A robot policy practises by itself, retries where it failed, and gets better without new demonstrations.</p>
-            <a class="watch" href="#video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i>Watch the video <span>5:00</span></a>
+            <a class="watch" href="#video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i>Watch the video <span>9:06</span></a>
           </div>
           <dl class="story">
             <div>
@@ -150,15 +151,36 @@
             </article>
           </div>
           <p class="key"><i class="key--alone"></i>policy alone <i class="key--explores"></i>exploration <i class="key--kept"></i>kept from the failed attempt</p>
+          <div class="chain">
+            <h3>From one experiment to the next</h3>
+            <div class="chain__row chain__row--head"><span></span><span>What we did</span><span>What we saw</span><span>What followed from it</span></div>
+            <div class="chain__row"><b>1</b><p>The policy practises for <a href="#practice">three rounds</a>.</p><p>The success rate rises from 59 to 71&nbsp;%, and then only to 73 and 74&nbsp;%. The policy's motions have become so similar that there is less and less to learn from its retries.</p><p>The retries have to differ more from the failure.</p></div>
+            <div class="chain__row"><b>2</b><p>We add <a href="#soe">exploration with SOE</a> to the retries.</p><p>The tries differ more, but the exploration also disturbs motions that would have worked.</p><p>We have to find out where exploration is worth it.</p></div>
+            <div class="chain__row"><b>3</b><p>We compare exploration in <a href="#explore">easy and hard scenes</a>.</p><p>In the hardest scenes, 48 instead of 33&nbsp;% of the retries work, and in the easiest ones 59 instead of 71&nbsp;%.</p><p>The robot should explore only where the policy is stuck. The same should hold within one attempt.</p></div>
+            <div class="chain__row"><b>4</b><p><a href="#idea">Our idea</a>: the robot goes back to the second of the mistake and explores only there.</p><p>This rescues 48 of 66 failures, and the policy alone rescues 14. Finding the second takes about 200 tries for each failure.</p><p>It would be cheaper to learn more from the attempts that one already has.</p></div>
+            <div class="chain__row"><b>5</b><p>We test <a href="#tried">three ideas from other papers</a> for this.</p><p>A memory of rescues, a verifier that chooses the motions, and marks for the good parts of failures do not make the policy better.</p><p>What the policy needs are <a href="#insights">complete successes in scenes where it has failed</a>.</p></div>
+          </div>
         </section>
 
         <section class="part" id="video">
           <h2>Video</h2>
           <p class="part__line">The video follows the overview above and goes through it step by step. It has a voice and captions.</p>
           <div class="told">
-            <video controls playsinline preload="none" width="1920" height="1080" poster="assets/explained.jpg?v=836f1452" src="assets/explained.mp4?v=836f1452"></video>
+            <video controls playsinline preload="none" width="1920" height="1080" poster="assets/explained.jpg?v=bbe7a9b1" src="assets/explained.mp4?v=bbe7a9b1"></video>
             <button type="button" aria-label="Play the video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i></button>
           </div>
+          <ol class="chapters" aria-label="Chapters of the video">
+            <li><button type="button" data-at="0"><span>0:00</span> Overview</button></li>
+            <li><button type="button" data-at="52"><span>0:52</span> Three rounds</button></li>
+            <li><button type="button" data-at="103"><span>1:43</span> Plain retries and SOE</button></li>
+            <li><button type="button" data-at="165"><span>2:45</span> When exploration helps</button></li>
+            <li><button type="button" data-at="197"><span>3:17</span> Our idea</button></li>
+            <li><button type="button" data-at="291"><span>4:51</span> Storing a rescue as a skill</button></li>
+            <li><button type="button" data-at="330"><span>5:30</span> Verifier</button></li>
+            <li><button type="button" data-at="421"><span>7:01</span> Credit for good parts</button></li>
+            <li><button type="button" data-at="461"><span>7:41</span> What the three have in common</button></li>
+            <li><button type="button" data-at="499"><span>8:19</span> Insights</button></li>
+          </ol>
         </section>
 
         <section class="part" id="practice">
@@ -182,12 +204,13 @@
             </dl>
             <p class="scenes__say" id="lesson"></p>
           </div>
-          <p class="fine"><span id="trainings"></span> On Square, a second network (a verifier, explained <a href="#data">below</a>) helped to choose the actions of the retries. Without it, the first round leads to 69&nbsp;%.</p>
+          <p class="fine"><span id="trainings"></span> On Square, a second network (a verifier, explained <a href="#tried">below</a>) helped to choose the actions of the retries. Without it, the first round leads to 69&nbsp;%.</p>
+          <p class="on">Most of the gain comes from the first round. The policy learns to repeat what has worked, so its motions become more and more similar, and its retries differ less from the failures. To learn more from a failure, the retries have to differ more from it. This is the purpose of exploration.</p>
         </section>
 
         <section class="part" id="soe">
           <h2>Background: exploration with SOE</h2>
-          <p class="part__line">The project started from <a href="https://arxiv.org/abs/2509.19292">SOE</a> (Jin et al., 2025), a published method for self-improvement. We reproduced it and then examined when it helps.</p>
+          <p class="part__line"><a href="https://arxiv.org/abs/2509.19292">SOE</a> (Jin et al., 2025) is a published method that makes the attempts of a policy differ more. Our project started from it. We first reproduced it and then examined when it helps.</p>
           <div class="how">
             <article>
               <div class="fans">
@@ -221,46 +244,9 @@
           </div>
         </section>
 
-        <section class="part" id="idea">
-          <h2>Our idea: go back to the mistake and change one second</h2>
-          <p class="part__line">SOE starts a failed scene again and explores during the whole attempt. But large parts of a failed attempt are often fine. The robot moves to the nut, picks it up and carries it to the peg, and only one part goes wrong. If the mistake is limited to one moment, the repair should be, too. Here you can see for three failures how we find this moment and change it.</p>
-          <div class="moment" id="moment">
-            <div class="moment__stage" data-label="One robot at its board; ten attempts start from the chosen second of the failed attempt"></div>
-            <div class="moment__side">
-              <div class="seg" id="moment-failure" role="group" aria-label="Failed attempt"></div>
-              <ol class="moment__steps" id="moment-steps">
-                <li><button type="button" data-step="0"><b>The failed attempt</b><span></span></button></li>
-                <li><button type="button" data-step="1"><b>Find the second of the mistake</b><span></span></button></li>
-                <li><button type="button" data-step="2"><b>Change only this second</b><span></span></button></li>
-              </ol>
-            </div>
-            <div class="moment__line" id="moment-line"></div>
-          </div>
-          <div class="took">
-            <div>
-              <h3>What it brings</h3>
-              <table class="small">
-                <thead><tr><th scope="col">Failures that were decided on the way</th><th scope="col">Square</th><th scope="col">Transport</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">number of failures</th><td>17</td><td>49</td></tr>
-                  <tr><th scope="row">rescued if the policy just tries again from there</th><td>2</td><td>12</td></tr>
-                  <tr class="is-ours"><th scope="row">rescued if one second is changed there</th><td>10</td><td>38</td></tr>
-                </tbody>
-              </table>
-              <p>A failure counts as rescued if at least one of the tries works. Exploring until the end of the attempt does not work better than one second. On Square, however, 66 of 83 failures were lost from the first second. There the idea helps little.</p>
-              <p>We chose the three failures above because they show the idea clearly. They come from a small policy, of whose 54 failures 37 were decided on the way. One changed second rescued 22 of them, and trying again without a change rescued 13.</p>
-            </div>
-            <div>
-              <h3>What we tried in addition</h3>
-              <p>A rescue could be stored as a small skill and used again in a similar situation. We tested this, and it did not help. If the robot is put back into exactly the same state, the noise that worked before works again in 74&nbsp;% of the tries on Square, compared with 40&nbsp;% for new noise. A rescue is therefore more than luck. At a similar moment of another failure, however, the stored noise is no better than new noise.</p>
-              <p>Finding the second needs a simulator and about 200 tries for each failure. We used it to understand the failures. Whether a policy improves more if it is trained on such rescues has not been tested yet.</p>
-            </div>
-          </div>
-        </section>
-
         <section class="part" id="explore">
           <h2>When exploration helps</h2>
-          <p class="part__line">The failures are sorted by how often plain retries solve them, from the hardest on the left to the easiest on the right. In hard scenes, exploration finds solutions that the policy alone rarely finds. In easy scenes, it spoils attempts that would have worked.</p>
+          <p class="part__line">The noise of SOE lets the robot try something new, but it also disturbs motions that would have worked without it. We therefore compared retries with and without exploration on the same failures. In the charts, the failures are sorted by how often plain retries solve them, from the hardest on the left to the easiest on the right.</p>
           <div class="crossing">
             <article id="exploring-0"><h3></h3><div></div></article>
             <article id="exploring-1"><h3></h3><div></div></article>
@@ -268,7 +254,7 @@
           <div class="took">
             <div>
               <h3>Only in hard scenes</h3>
-              <p>The lines cross where about half of the plain retries work, on both tasks. Where ten plain retries had all failed on Square, 4&nbsp;% of further plain retries worked, and <b>13&nbsp;%</b> of the retries with exploration.</p>
+              <p>In hard scenes, exploration finds solutions that the policy alone rarely finds. In easy scenes, it spoils attempts that would have worked. The lines cross where about half of the plain retries work, on both tasks. Where ten plain retries had all failed on Square, 4&nbsp;% of further plain retries worked, and <b>13&nbsp;%</b> of the retries with exploration.</p>
             </div>
             <div>
               <h3>Only in every other step</h3>
@@ -294,49 +280,179 @@
             </div>
           </div>
           <p class="fine">The bands are 95&nbsp;% confidence intervals. The crossing was found on Transport after the experiment and then tested again on Square with new tries. The difference between the two rounds, 3.4 points, has a confidence interval from 0.5 to 6.2.</p>
+          <p class="on">So exploration is worth it where the policy is stuck, and it costs something wherever the policy already knows what to do. We expected the same within a single attempt, and this led to our own idea.</p>
         </section>
 
-        <section class="part" id="data">
-          <h2>Choosing the training data</h2>
-          <p class="part__line">The successful retries are enough. We tried two ways to improve the training data further, and neither of them helped.</p>
-          <div class="took three-in-row">
+        <section class="part" id="idea">
+          <h2>Our idea: go back to the mistake and change one second</h2>
+          <p class="part__line">Large parts of a failed attempt are usually fine. The robot moves to the nut, picks it up and carries it to the peg, and only one part goes wrong. If it starts again and explores during the whole attempt, as in SOE, it can spoil the parts that already worked. If the mistake is limited to one moment, the repair should be, too. Here you can see for three failures how we find this moment and change it.</p>
+          <div class="moment" id="moment">
+            <div class="moment__stage" data-label="One robot at its board; ten attempts start from the chosen second of the failed attempt"></div>
+            <div class="moment__side">
+              <div class="seg" id="moment-failure" role="group" aria-label="Failed attempt"></div>
+              <ol class="moment__steps" id="moment-steps">
+                <li><button type="button" data-step="0"><b>The failed attempt</b><span></span></button></li>
+                <li><button type="button" data-step="1"><b>Find the second of the mistake</b><span></span></button></li>
+                <li><button type="button" data-step="2"><b>Change only this second</b><span></span></button></li>
+              </ol>
+            </div>
+            <div class="moment__line" id="moment-line"></div>
+          </div>
+          <div class="took">
             <div>
-              <h3>A verifier</h3>
-              <p>This is a small network that predicts which motion leads to success, as in <a href="https://arxiv.org/abs/2603.10282">UF-OPS</a>. The policy samples ten motions, and the verifier picks one. With it, 56 instead of 48&nbsp;% of the retries work. But the policy that is trained on them is not measurably better, because ten plain retries solve nearly the same scenes.</p>
+              <h3>What it brings</h3>
+              <table class="small">
+                <thead><tr><th scope="col">Failures that were decided on the way</th><th scope="col">Square</th><th scope="col">Transport</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">number of failures</th><td>17</td><td>49</td></tr>
+                  <tr><th scope="row">rescued if the policy just tries again from there</th><td>2</td><td>12</td></tr>
+                  <tr class="is-ours"><th scope="row">rescued if one second is changed there</th><td>10</td><td>38</td></tr>
+                </tbody>
+              </table>
+              <p>A failure counts as rescued if at least one of the tries works. Exploring until the end of the attempt does not work better than one second.</p>
+              <p>We chose the three failures above because they show the idea clearly. They come from a small policy, of whose 54 failures 37 were decided on the way. One changed second rescued 22 of them, and trying again without a change rescued 13.</p>
             </div>
             <div>
-              <h3>Credit for good parts</h3>
-              <p>A failed attempt also contains parts that went well. We let a second network mark the parts that brought the robot closer to success, and trained the policy on those, too. The success rate became 6 points lower.</p>
-            </div>
-            <div>
-              <h3>Compared with a person</h3>
-              <p>A small policy that was trained on about 50 of its own successful retries improved from 58 to <b>66&nbsp;%</b>. With a person's demonstrations of the same 50 scenes, it reached 79&nbsp;%.</p>
+              <h3>Limits</h3>
+              <p>On Square, 66 of the 83 failures were lost from the first second, because the policy could hardly solve these scenes at all. There the idea helps little.</p>
+              <p>Finding the second needs a simulator and about 200 tries for each failure. We used it to understand the failures, and not as a cheap way to collect training data. Whether a policy improves more if it is trained on such rescues has not been tested yet.</p>
+              <p>Since these tries are expensive, we also looked for ways to learn more from the attempts that are already there.</p>
             </div>
           </div>
         </section>
 
-        <section class="part" id="advice">
-          <h2>How we would set up self-improvement</h2>
-          <ol class="steps">
+        <section class="part" id="tried">
+          <h2>Three ideas that did not help</h2>
+          <p class="part__line">A round of practice leaves hundreds of attempts behind, and only the successful retries are used for the training. Recent papers suggest three ways to get more out of them. A rescue can be stored and used again, a network can learn from all attempts which motions succeed, and the good parts of failed attempts can be learned as well. We tested a simple version of each. None of them made the policy better, and for each one we looked for the reason.</p>
+
+          <article class="tried" id="tried-memory">
+            <header>
+              <h3>Storing a rescue as a skill</h3>
+              <p>If one changed second has rescued a failure, it could be used again in similar situations, like a small skill. Two recent methods work with such a memory. <a href="https://arxiv.org/abs/2605.10094">Retrieve-then-Steer</a> stores motions that have worked, and <a href="https://arxiv.org/abs/2604.16683">Rewind-IL</a> stores states to which the robot can return.</p>
+            </header>
+            <div>
+              <h4>What we did</h4>
+              <img src="assets/draw-memory.svg" width="428" height="135" alt="A memory with three entries. Each one holds a situation and the noise that worked in it. A rescued failure is added on the left. On the right, another failure looks up the most similar situation and uses its noise for one second." />
+              <p>We stored 120 moments on Transport in which one second of exploration had led to success, each with its situation and its noise. When the robot was stuck in another failure, it looked up the most similar situation, used the stored noise for one second and then went on as usual.</p>
+            </div>
+            <div>
+              <h4>Result</h4>
+              <div class="bars"></div>
+              <p>In exactly the same state, the stored noise works much more often than new noise. In another failure, there is no measurable difference.</p>
+            </div>
+            <div>
+              <h4>Why it did not help</h4>
+              <div class="tried__chart"></div>
+              <p>The noise is not a motion. It only says how the robot should deviate from its plan, and which deviation is right depends on small details, such as the side of the handle on which the fingers are. How similar the two situations were made no difference.</p>
+            </div>
+            <p class="tried__so"><b>Conclusion</b><span>It is worth knowing at which moment to explore. At these moments, new exploration works in 33&nbsp;% of the tries, and the policy alone in 14&nbsp;%. The noise itself is not worth storing.</span></p>
+          </article>
+
+          <article class="tried" id="tried-verifier">
+            <header>
+              <h3>Choosing the motions with a verifier</h3>
+              <p>A verifier is a small network that looks at the situation and at a planned motion and predicts whether the attempt will succeed. The robot can then compare several motions and carry out the most promising one. <a href="https://arxiv.org/abs/2603.10282">UF-OPS</a> trains such a network on the policy's own attempts and steers the robot with it while it acts. We hoped that retries chosen in this way would also be better training data.</p>
+            </header>
+            <div class="tried__net">
+              <div>
+                <h4>How the verifier is built</h4>
+                <img src="assets/draw-verifier-net.svg" width="560" height="365" alt="Above, two attempts cut into parts of 0.4 seconds. All parts of the successful attempt have the label 1, all parts of the failed one the label 0. Below, the network. The situation, 46 numbers, and the motion, 160 numbers, each pass through two layers of 64 units. The time is turned into 64 numbers. Joined, these are 192 numbers, followed by layers of 128 and 64 units and a sigmoid. The output is the probability that the attempt will succeed." />
+              </div>
+              <dl>
+                <div><dt>Examples</dt><dd>The policy first acts once in each of 6,048 new scenes. It plans a new motion every 0.4 seconds, and each of these decisions is one example, 268,944 in total.</dd></div>
+                <div><dt>Input</dt><dd>The situation (where the nut, the hand and the fingers are), the motion that the policy has planned, and the time since the start.</dd></div>
+                <div><dt>Label</dt><dd>1 if this attempt succeeded in the end, otherwise 0. All examples of an attempt have the same label, so nobody tells the network when an attempt went wrong.</dd></div>
+                <div><dt>Loss</dt><dd>Cross-entropy, and a term from UF-OPS that keeps successful and failed examples apart in the last layer <i>z</i>.</dd></div>
+                <div><dt>Accuracy</dt><dd>In scenes that it has not seen, it tells successes from failures well (AUC 0.91, where 0.5 is guessing and 1 is perfect).</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h4>What we did</h4>
+              <img src="assets/draw-verifier.svg" width="428" height="135" alt="The policy samples ten motions, the verifier gives each of them a score, and the best one is carried out. The ten scores are nearly the same." />
+              <p>In every decision of a retry, the policy sampled ten motions for the same situation. The verifier scored them, and the robot carried out 0.4 seconds of the best one. The policy itself was not changed for this. The successful retries were added to the training data.</p>
+            </div>
+            <div>
+              <h4>Result</h4>
+              <div class="bars"></div>
+              <p>More retries work, but the policy that is trained on them is not measurably better.</p>
+            </div>
+            <div>
+              <h4>Why it did not help</h4>
+              <div class="tried__chart"></div>
+              <p>The verifier solves nearly the same failures, so the policy learns from the same scenes.</p>
+              <div class="tried__best bars"></div>
+              <p>Its motions are clearly better chosen, but the two policies became equally good. For most decisions the ten scores are nearly the same, because the verifier mostly judges the situation. If it is shown the motion of another, similar situation, it is nearly as good as before (AUC 0.90).</p>
+            </div>
+            <p class="tried__so"><b>Conclusion</b><span>While the robot is doing the task, a verifier is useful. It raises the success rate by 7 points on Square and by 11 on Transport. For collecting training data it was not worth the effort. Its own training took seven times as many simulator steps as all plain retries, and we would rather use these steps for retries in more scenes.</span></p>
+          </article>
+
+          <article class="tried" id="tried-credit">
+            <header>
+              <h3>Credit for the good parts of failed attempts</h3>
+              <p>A failed attempt is normally thrown away, although parts of it may have been right. <a href="https://arxiv.org/abs/2511.14759">RECAP</a>, the method behind &pi;*<sub>0.6</sub>, keeps these parts and marks them as good or bad. <a href="https://arxiv.org/abs/2505.23458">CFGRL</a> does the same for diffusion and flow matching policies.</p>
+            </header>
+            <div>
+              <h4>What we did</h4>
+              <div class="value"></div>
+              <p>We cut 655 retries into parts of 0.4 seconds. The verifier from above estimated at every moment how likely the attempt was to succeed. Where this value rises, a part counts as good, otherwise as bad. The policy learned from all parts with their marks and was asked for good ones in the test. The curve belongs to one failed attempt.</p>
+            </div>
+            <div>
+              <h4>Result</h4>
+              <div class="bars"></div>
+              <p>The policy becomes worse than the one that learned only from the successful retries.</p>
+            </div>
+            <div>
+              <h4>Why it did not help</h4>
+              <div class="tried__chart"></div>
+              <p>In the example, the attempt is lost after 6.4 seconds. The robot goes on, the value still moves a little by chance, and every small rise counts as good. If small changes are ignored, most good marks lie in the first eight seconds, where the value cannot tell yet how an attempt will end.</p>
+            </div>
+            <p class="tried__so"><b>Conclusion</b><span>We would train only on complete attempts that succeeded, because their outcome is certain. Marks for single parts need a value function that is reliable at every moment.</span></p>
+          </article>
+          <div class="common">
+            <div>
+              <h3>What the three ideas have in common</h3>
+              <p>All three start from attempts that the policy has already made, and none of them led to successes in scenes that had not been solved before. The stored noise did not solve new failures, the verifier solved nearly the same ones, and the marks added parts of attempts that had failed.</p>
+              <p>The table compares this with two changes that did help. They give the policy something new, namely successes in more of its failed scenes, or motions that it would not have made by itself.</p>
+            </div>
+            <table class="small">
+              <thead><tr><th scope="col">Where the successes come from</th><th scope="col">What is new for the policy</th><th scope="col">Gain over plain retries</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">a verifier chooses among the policy's motions</th><td>almost nothing</td><td>+1.0 and +2.2 <small>not measurable</small></td></tr>
+                <tr><th scope="row">exploration in every other step</th><td>more failures solved, 76 instead of 69&nbsp;%</td><td>+3.4 <small>0.5 to 6.2</small></td></tr>
+                <tr><th scope="row">a person demonstrates the same scenes</th><td>other motions</td><td>+13.3 <small>8.8 to 17.7</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">The gains are in points of success, with 95&nbsp;% confidence intervals. The first row was measured on Transport and Square, the other two on Square with the small policy. The bands in the first chart are confidence intervals, too. Point at a curve to read its values, or at a bar to see its interval. The <a href="https://github.com/JerryPlain/ExploreToImprove#three-ideas-that-did-not-help">repository</a> describes the three ideas in more detail.</p>
+        </section>
+
+        <section class="part" id="insights">
+          <h2>Insights</h2>
+          <p class="part__line">Taken together, the experiments say that <b>a policy gets better from complete successes in scenes where it has failed, and that choosing more carefully among its own motions hardly helps</b>. This is what we would do in the next project, and why.</p>
+          <ol class="steps steps--three">
             <li>
-              <h3>Check the variety</h3>
-              <p>Sample ten motions for the same situation and measure how much they differ. If they are nearly the same, exploration is useful from the start.</p>
+              <h3>Use the tries to solve more failures, instead of choosing better motions</h3>
+              <p>With a verifier, the retries contained far more of the policy's best motions, 75 instead of 19&nbsp;% where its scores differ. The new policy was no better. With exploration, more failures were solved, and it gained 11.1 instead of 7.7 points. We would retry every failure up to ten times, add every success, and spend the remaining time on new scenes.</p>
             </li>
             <li>
-              <h3>Retry the failures</h3>
-              <p>Retry every failed scene from its start, up to ten times. This alone brought 10 to 15 points in the first round.</p>
+              <h3>Measure after every round how similar the motions have become</h3>
+              <p>Practice uses up what the policy can learn from. Over three rounds, ten motions for the same situation went from 2.5 to 1.0&nbsp;mm apart. The scenes that are always solved rose from 22 to 53&nbsp;%, and those that are never solved stayed at 10 to 12&nbsp;%. Then another round of the same kind brings little, and it is time for exploration or a few demonstrations.</p>
             </li>
             <li>
-              <h3>Explore in hard scenes</h3>
-              <p>Where fewer than half of the retries work, switch on exploration in every other step.</p>
+              <h3>Explore only where the policy is stuck, and only briefly</h3>
+              <p>Ten plain retries show which scenes these are. There, exploration raised the share of successful retries from 33 to 48&nbsp;%, and in the easiest scenes it lowered it from 71 to 59&nbsp;%. In a simulator one can also find the second of the mistake. One second of exploration there is enough.</p>
             </li>
             <li>
-              <h3>Train on the successes</h3>
-              <p>Add the successful retries to the demonstrations and train the policy again. Nothing else is needed.</p>
+              <h3>Try it out instead of predicting it, wherever a state can be restored</h3>
+              <p>Our predictions were never good enough. Noise from a similar situation worked no better than new noise. A network that should name the second of the mistake was worse than a rule that only looks at the clock. Of the parts that a value function called good, 62&nbsp;% came from attempts that were already lost.</p>
             </li>
             <li>
-              <h3>Test in new scenes</h3>
-              <p>Try each test scene several times. If the scenes that are never solved do not become fewer, record new demonstrations instead.</p>
+              <h3>Test a verifier within one situation before relying on it</h3>
+              <p>A high accuracy can come from the situation alone. To find out, exchange the motions between similar situations in the test data. Ours was nearly as good as before, so it hardly looked at the motion. While the robot was doing the task, it still brought 7 to 11 points.</p>
+            </li>
+            <li>
+              <h3>Test in scenes in which the policy has not practised</h3>
+              <p>In its practice scenes, the gain of SOE looked like 16.5 points. In new scenes it was 7.0. It has learned from successes in exactly these scenes, so only new ones show how much better it has become.</p>
             </li>
           </ol>
         </section>
@@ -417,5 +533,6 @@
     </div>
     <script type="module" src="demo/app.js?v=4"></script>
     <script type="module" src="demo/told.js?v=1"></script>
+    <script type="module" src="demo/chapters.js?v=1"></script>
   </body>
 </html>

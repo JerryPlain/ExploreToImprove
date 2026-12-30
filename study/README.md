@@ -57,10 +57,52 @@ and what comes from others is written in [code/THIRD_PARTY.md](code/THIRD_PARTY.
 | fresh noise | The policy goes on by itself, only with new random numbers. |
 | perturbation | SOE's way to explore: random *latent noise* (scale 2) is added to the policy's inner description of the situation, which is then turned into actions. |
 | point of no return | The first measured step from which fresh noise surely succeeds in fewer than 20 % of the attempts, there and at every later measured step. |
-| scorer | A small network, trained on the policy's own episodes, that predicts success from the state and the proposed actions. The main README calls it a verifier. |
+| scorer | A small network, trained on the policy's own episodes, that predicts success from the state and the proposed actions. The main README calls it a verifier. [How it is built](#how-the-scorer-is-built) |
 | picking | At every decision the policy proposes 10 candidates and the scorer picks the one with the best score. |
 | plain retries | The policy retries its failures by itself, without a scorer. |
 | AUC | The chance that a random success gets a higher score than a random failure. 0.5 is guessing, 1 is perfect. |
+
+## How the scorer is built
+
+The scorer follows the classifier of UF-OPS. The [code](code/selfimprove/verifier.py) and the
+[settings](code/configs/square_lowdim.yaml) are in this repository, and the main README has a
+[figure](../README.md#choosing-the-motions-with-a-verifier).
+
+**What it learns from.** The policy acts once in each scene of a set that is used for nothing else. Every decision of these
+episodes is one example: the state, the chunk that was predicted, and the step. All examples of an episode carry its
+outcome as the label, 1 for a success and 0 for a failure. Nothing tells the scorer which of the decisions caused it. After
+a round of practice the policy has changed, so a new scorer is trained on new episodes of the new policy.
+
+| | Square | Transport |
+|---|---|---|
+| Episodes | 6,048 | 12,000 |
+| Examples | 268,944 before practice | 933,123 |
+| State | 46 numbers: two steps with the pose of the nut, the pose of the hand and the two fingers | 4,132 numbers: the output of the policy's image encoder and the poses of the hands, for two steps |
+| Chunk | 160 numbers: 16 steps with position (3), rotation (6) and gripper (1) | 320 numbers: the same for two arms |
+| Step in the episode | 64 numbers, sines and cosines of different frequencies | the same |
+| AUC on held-out scenes | 0.908 before practice | 0.852 |
+
+**The network.** State and chunk each pass through two linear layers with 64 units. The results are joined with the 64
+numbers of the step to 192 numbers, followed by a layer with 128 units and one with 64 units, whose output is called `z`. A
+last linear layer turns `z` into one number, and a sigmoid turns this into the probability of success `p`. On Square the
+network has about 55,000 weights. On Transport, with its many inputs, the layers are also regularized (spectral norm, layer
+norm, a little noise on the state).
+
+**The loss.** Cross-entropy between `p` and the label, plus a second term from UF-OPS, which pushes the `z` of successful and
+of failed examples at least a distance of 1 apart:
+
+```math
+\mathcal L = -\,y \log p - (1-y)\log(1-p) \;+\; 0.1\, \max\!\big(0,\; 1 - \lVert z^{+} - z^{-} \rVert\big)^2
+```
+
+It is trained for 200 epochs with AdamW. A fifth of the scenes is held out, and the epoch with the lowest loss there is kept.
+
+**How it is used.** At every decision, the policy proposes ten candidates from ten different random noises. The scorer gives
+each of them a score for the same state and step, and the robot plays the first 8 of the 16 steps of the best one. The policy
+is not changed.
+
+**What it costs.** The episodes for the scorer of the first round took 2.13 million simulator steps. All plain retries of
+that round took 0.31 million.
 
 ## Questions, rules and answers
 
@@ -164,6 +206,61 @@ This matters when every failure is to be rescued at least once. Within three tri
 81.9 % [78.5, 85.2] of the failures and exploring in every other decision 88.3 % [85.5, 90.8]; within ten tries it is
 97.6 % [95.6, 99.2] and all of them. Whether a policy also learns more from such rescues was tested later, on a CPU: see
 [below](#afterwards-on-a-cpu).
+
+**Why did three ideas from other papers not help?** These numbers were also computed after the study.
+
+*A rescue borrowed from another failure (question 3).* It does not matter how alike the two moments are. In every group,
+the borrowed noise works about as often as new noise at the same moments. The first group is the one of the rule:
+
+| Distance between the two moments | moments | borrowed noise | new noise there |
+|---|---|---|---|
+| below 1.48 | 34 | 35.8 % [24.2, 46.4] | 33.1 % [26.0, 40.2] |
+| 1.48 to 2 | 40 | 36.3 % [22.9, 51.3] | 34.7 % [24.5, 46.1] |
+| 2 to 2.6 | 26 | 29.1 % [14.8, 44.3] | 35.1 % [24.5, 45.1] |
+| 2.6 and more | 20 | 27.2 % [14.9, 41.0] | 24.4 % [17.3, 32.4] |
+
+The moments themselves are worth knowing. At all 120 of them, the policy alone succeeds in 14.4 % [10.8, 18.1] of the
+tries.
+
+*Rescues of policy and scorer as training data (questions 8 and 12).* They work more often, but they solve nearly the same
+failures, so the new policy learns from nearly the same scenes:
+
+| Failures solved by | Transport, ten tries | Square, 20 tries |
+|---|---|---|
+| the policy alone | 124 of 131 | 92 of 110 |
+| policy and scorer | 129 of 131 | 97 of 110 |
+| both | 123 | 87 |
+| only policy and scorer | 6 | 10 |
+| only the policy alone | 1 | 5 |
+
+The scorer did choose, however, and the choice made no difference for the new policy. On Transport, its scores for the ten
+candidates differ by more than 0.01 in 7.7 % of all decisions, which is about seven times in an attempt. To see how well the
+motions of the training data had been chosen at these moments, 100 retries of each kind were taken from those that the
+policies learned from, and 100 that failed. At every decision, the policy sampled ten new candidates, and the scorer ranked
+the motion that had been made among them (`verifier_choices.csv`). By chance, 18 % of the motions are in the best tenth:
+
+| Where the scores differ by more than 0.01 | share of the decisions | motion in the best tenth | in the worst tenth |
+|---|---|---|---|
+| plain retries that worked | 8.7 % [7.5, 9.9] | 19.0 % [16.1, 21.9] | 16.7 % [13.5, 20.1] |
+| plain retries that failed | 10.5 % [9.1, 11.9] | 17.5 % [14.9, 20.0] | 18.1 % [16.0, 20.4] |
+| retries with the scorer that worked | 8.9 % [7.7, 10.1] | 75.3 % [71.5, 79.1] | 0 % |
+| retries with the scorer that failed | 8.3 % [7.0, 9.6] | 76.8 % [74.0, 79.4] | 0 % |
+
+So one policy learned from motions that the scorer had chosen, and the other one from motions as they came, and both became
+equally good. What the two sets of training data have in common are the failures that were solved. This is why the main
+README says that a policy learns from having a success where it failed before, and hardly from how well each motion in it was
+chosen. The scores are those of the scorer itself, so this is not an independent judgement of the motions.
+
+The scorer also judges the situation much more than the motion. If the segments of its validation episodes exchange their
+motions with segments in similar situations, its AUC on Square falls from 0.908 to 0.903. If they exchange them with any
+other segment, it falls to 0.887 (`verifier_check.csv`).
+
+*Credit for the good parts of failures (question 13).* A value near zero means that the attempt is lost. It still moves up
+and down by a very small amount, and every small rise is marked as good. Of all segments of failed attempts,
+70.2 % [63.8, 75.9] begin with a value below 0.02. Of these, 37.8 % [35.7, 39.8] are marked as good, and they make up
+61.6 % [54.1, 68.0] of all good marks. The second version ignores small changes and thus most of these marks. Then
+61.3 % [58.0, 64.7] of the good marks lie in the first eight seconds, where the value cannot tell yet how the attempt will
+end. `value_example.csv` shows one attempt.
 
 **Do practised scenes flatter the gain?** SOE's public code scores every policy on the same 100 scenes on which it
 practises. We did the same, and also tested on 200 scenes that no policy had practised. This comparison was made after the study, too:
@@ -455,6 +552,49 @@ their label and is asked for good ones at test time.
 | `segments` | number of segments |
 | `good_credit_1` | segments over which the value rises; all others are bad (policy `credit_1`) |
 | `good_credit_2`, `bad_credit_2` | segments over which it rises or falls by more than 0.015, twice its noise; all others are unknown (policy `credit_2`) |
+| `low_value`, `good_credit_1_low_value` | segments that begin with a value below 0.02, and how many of them are good for `credit_1` |
+| `good_credit_2_early` | segments that are good for `credit_2` and begin in the first 160 steps, which are eight seconds |
+
+### `value_example.csv` (63 rows)
+
+Question 13. One failed attempt of `credited_segments.csv`, segment by segment, as an example of how the marks come about.
+
+| Column | Meaning |
+|---|---|
+| `scene`, `attempt` | the attempt |
+| `step` | first step of the segment |
+| `value` | value at that step |
+| `good_credit_1` | 1 if the value rises over the segment, so that `credit_1` learns it as good |
+
+### `verifier_choices.csv` (400 rows)
+
+Question 8. How well were the motions chosen in the retries that the policies on Transport learned from? For 100 attempts of
+each kind, the scorer ranks the motion that was made at every decision among ten new candidates of the policy.
+
+| Column | Meaning |
+|---|---|
+| `arm` | `policy` for plain retries, `teacher` for retries with the scorer |
+| `scene`, `attempt` | practice scene and number of the try, 0 to 4 |
+| `success` | 1 if the attempt succeeded |
+| `decisions` | number of decisions in the attempt |
+| `matter` | those in which the scores of the ten candidates differ by more than 0.01; the other columns count only these |
+| `rank_sum` | sum of the ranks of the motions that were made, from 0 (the worst) to 1 (the best) |
+| `best`, `worst` | number of motions with a rank of 0.9 and more, and of 0.1 and less |
+
+### `verifier_check.csv` (6 rows)
+
+Questions 6 and 12. Does a scorer look at the motion or only at the situation? Each scorer judges the segments of its own
+validation episodes three times: as they are, and with the motions exchanged between segments.
+
+| Column | Meaning |
+|---|---|
+| `task` | `square` or `transport` |
+| `policy` | on Square `base`, `round_1`, `round_2` and `round_3`; on Transport `base_20_demonstrations` |
+| `scorer` | the scorer that was trained on episodes of this policy |
+| `segments` | number of segments it judges |
+| `auc` | AUC of its predictions with the motions that were really made |
+| `auc_swapped_alike` | the same with motions exchanged between similar situations: one of 500 groups of alike states, and the same 100 steps of the episode |
+| `auc_swapped_any` | the same with motions exchanged between any two segments |
 
 ### `cpu_tests.csv` (9,000 rows)
 
@@ -522,15 +662,15 @@ test scenes. Each attempt is put back to each of its 20 seconds.
 | `alone` | successes among ten tries of the policy from there |
 | `changed` | successes among ten tries that explore for one second and then leave the rest to the policy |
 
-### `quoted.csv` (9 rows)
+### `quoted.csv` (15 rows)
 
-Numbers copied from the notes of the study, because the data behind them were not kept.
+Numbers copied from the notes of the study, because the data behind them were not kept or are too large.
 
 | Column | Meaning |
 |---|---|
-| `number` | `auc_past_the_point_of_no_return` (question 5) or `candidate_spread_by_epoch` (question 12, policy with 144 demonstrations) |
-| `setting` | which model, or how long the policy was trained |
-| `value`, `unit` | the number. This spread is the distance of the candidates from their average, the median over 20 states. |
+| `number` | `auc_past_the_point_of_no_return` (question 5), `candidate_spread_by_epoch` (question 12, policy with 144 demonstrations), `examples_for_the_scorer` and `auc_on_held_out_scenes` ([the scorer](#how-the-scorer-is-built)), or `decisions_with_scores_apart` (question 8: in how many decisions the scores of ten candidates differ by more than 0.01) |
+| `setting` | which model or policy, or how long the policy was trained |
+| `value`, `unit` | the number. The spread is the distance of the candidates from their average, the median over 20 states. |
 
 ## How the intervals are made
 
@@ -563,7 +703,8 @@ Numbers copied from the notes of the study, because the data behind them were no
 ## `results.json`
 
 One entry per topic: `reproduction`, `practised_scenes`, `saved_from_the_middle`, `skill_or_luck`, `transfer`,
-`which_rescue`, `when_to_step_in`, `picking`, `first_loop`, `exploring`, `practice`, `value_credit`, `surer`, and for the
+`which_rescue`, `when_to_step_in`, `picking`, `first_loop`, `exploring`, `practice`, `scorer_and_motion`, `value_credit`,
+`surer`, and for the
 CPU `yardstick`, `explained` and `repaired`. Every number has the same fields:
 
 ```json

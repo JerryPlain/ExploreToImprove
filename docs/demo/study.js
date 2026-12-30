@@ -1,5 +1,6 @@
 // The numbers of the study: the charts of the page and the list of all comparisons.
 import { lineChart } from "./chart.js";
+import { tried } from "./tried.js";
 
 const $ = (id) => document.getElementById(id);
 const signed = (v) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(1)}`;
@@ -8,6 +9,7 @@ export function study(told) {
   loop(told.loop);
   exploring(told.exploring);
   learning(told.learning);
+  tried(told.tried);
   ideas(told.ideas);
 }
 

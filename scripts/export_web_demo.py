@@ -229,7 +229,7 @@ def ideas(study: dict) -> list[dict]:
         ends = [round(number[end], 1) for end in ("low", "high")]
         return {"name": name, "against": against, "task": task, "value": round(number["value"], 1), "ends": ends}
 
-    plain, there = "plain retries", "new exploration there"
+    plain, new = "plain retries", "new noise"
     return [
         {
             "title": "Retrying",
@@ -260,20 +260,20 @@ def ideas(study: dict) -> list[dict]:
             "rows": [
                 row("One changed second", "the policy alone from there", "Square", middle["square"]["one_chunk_gain_checked"]),
                 row("", "", "Transport", middle["transport"]["one_chunk_gain_checked"]),
-                row("Its noise stored and used again there", there, "Square", luck["square"]["same_latent_noise_gain"]),
-                row("", "", "Transport", luck["transport"]["same_latent_noise_gain"]),
-                row("Its noise used in a similar failure", there, "Transport", study["transfer"]["borrowed_gain"]),
             ],
         },
         {
-            "title": "Choosing the training data",
-            "about": "A verifier is a network that predicts which motion leads to success.",
+            "title": "Three ideas from other papers",
+            "about": "A rescue stored as a skill, motions chosen by a verifier, and credit for the good parts of failures.",
             "rows": [
-                row("Retries that a verifier has guided", plain, "Square", practised["plain"]["scorer_minus_plain"]),
+                row("The noise of a rescue, in the same state", new, "Square", luck["square"]["same_latent_noise_gain"]),
+                row("", "", "Transport", luck["transport"]["same_latent_noise_gain"]),
+                row("The same noise in another failure", new, "Transport", study["transfer"]["borrowed_gain"]),
+                row("Training on retries with a verifier", plain, "Square", practised["plain"]["scorer_minus_plain"]),
                 row("", "", "Transport", study["first_loop"]["teacher_minus_own"]),
-                row("Also the good parts of failed attempts", plain, "Square", study["value_credit"]["credit_1"]["minus_plain"]),
                 row("The verifier while the robot acts", "the policy alone", "Square", practised["picking"]["60"]),
                 row("", "", "Transport", study["picking"]["gain"]),
+                row("Training also on good parts of failures", plain, "Square", study["value_credit"]["credit_1"]["minus_plain"]),
             ],
         },
     ]  # fmt: skip
@@ -321,6 +321,43 @@ def exploring(study: dict) -> list[dict]:
     ]
 
 
+def tried(study: dict) -> dict:
+    """Three ideas from other papers that did not help: the results, and the numbers that explain them."""
+    stored, transfer, credit = study["skill_or_luck"]["transport"], study["transfer"], study["value_credit"]
+    first, practised, chosen = study["first_loop"], study["practice"], study["scorer_and_motion"]["chosen"]
+
+    def numbers(*told: dict) -> list[list[float]]:
+        return [[round(number[end], 1) for end in ("value", "low", "high")] for number in told]
+
+    groups = [transfer["by_distance"][name] for name in ("alike", "near", "far", "very_far")]
+    with (ROOT / "study/tables/value_example.csv").open() as file:
+        parts = [(round(float(row["value"]), 3), int(row["good_credit_1"])) for row in csv.DictReader(file)]
+    failed, lost = credit["credit_1"]["good_from_failures"]["value"], credit["lost"]["of_good"]["value"]
+    return {
+        "memory": {
+            "same": numbers(stored["fresh_perturbation"], stored["same_latent_noise"]),
+            "other": numbers(transfer["fresh_there"], transfer["borrowed"]),
+            "fresh": numbers(*(group["fresh"] for group in groups)),
+            "borrowed": numbers(*(group["borrowed"] for group in groups)),
+        },
+        "verifier": {
+            "retries": numbers(first["retries"]["policy"], first["retries"]["teacher"]),
+            "transport": numbers(first["own_retries"]["success"], first["teacher_retries"]["success"]),
+            "square": numbers(practised["plain"]["success"], practised["rounds"]["1"]["success"]),
+            "best": numbers(chosen["policy"]["worked"]["best"], chosen["teacher"]["worked"]["best"]),
+            "solved": {
+                way: round(first["solved"][way]["value"]) for way in ("both", "only_teacher", "only_policy", "neither")
+            },
+        },
+        "credit": {
+            "success": numbers(practised["plain"]["success"], credit["credit_1"]["success"], credit["credit_2"]["success"]),
+            "marks": [round(100 - failed, 1), round(failed - lost, 1), round(lost, 1)],
+            "seconds": 0.4,
+            "parts": parts,
+        },
+    }  # fmt: skip
+
+
 def learning(study: dict) -> dict:
     """How many failures are rescued within one to ten tries, when the policy tries again and when it explores."""
     within = study["practised_exploring"]["rescued_within"]
@@ -348,6 +385,7 @@ def main() -> None:
         "loop": loop(study),
         "exploring": exploring(study),
         "learning": learning(study),
+        "tried": tried(study),
         "ideas": ideas(study),
         "rounds": rounds(study),
     }

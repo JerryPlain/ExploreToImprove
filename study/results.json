@@ -1113,6 +1113,14 @@
    "low": -5.8548,
    "high": 6.366
   },
+  "alone_everywhere": {
+   "what": "the policy alone, all 120 moments",
+   "value": 14.375,
+   "unit": "%",
+   "table": "middle_retries.csv",
+   "low": 10.8471,
+   "high": 18.1145
+  },
   "own_gain": {
    "what": "the failure's own rescue minus a fresh perturbation, at the similar moments",
    "value": 13.8455,
@@ -1120,6 +1128,104 @@
    "table": "stored_rescues.csv",
    "low": 3.8618,
    "high": 24.2622
+  },
+  "by_distance": {
+   "alike": {
+    "moments": {
+     "what": "distance 0 to 1.48: moments",
+     "value": 34.0,
+     "unit": "",
+     "table": "borrowed_rescues.csv"
+    },
+    "borrowed": {
+     "what": "distance 0 to 1.48: borrowed rescue",
+     "value": 35.8456,
+     "unit": "%",
+     "table": "borrowed_rescues.csv",
+     "low": 24.2498,
+     "high": 46.3542
+    },
+    "fresh": {
+     "what": "distance 0 to 1.48: a fresh perturbation",
+     "value": 33.0882,
+     "unit": "%",
+     "table": "stored_rescues.csv",
+     "low": 26.0135,
+     "high": 40.2028
+    }
+   },
+   "near": {
+    "moments": {
+     "what": "distance 1.48 to 2: moments",
+     "value": 40.0,
+     "unit": "",
+     "table": "borrowed_rescues.csv"
+    },
+    "borrowed": {
+     "what": "distance 1.48 to 2: borrowed rescue",
+     "value": 36.25,
+     "unit": "%",
+     "table": "borrowed_rescues.csv",
+     "low": 22.8571,
+     "high": 51.25
+    },
+    "fresh": {
+     "what": "distance 1.48 to 2: a fresh perturbation",
+     "value": 34.6875,
+     "unit": "%",
+     "table": "stored_rescues.csv",
+     "low": 24.4643,
+     "high": 46.1436
+    }
+   },
+   "far": {
+    "moments": {
+     "what": "distance 2 to 2.6: moments",
+     "value": 26.0,
+     "unit": "",
+     "table": "borrowed_rescues.csv"
+    },
+    "borrowed": {
+     "what": "distance 2 to 2.6: borrowed rescue",
+     "value": 29.0865,
+     "unit": "%",
+     "table": "borrowed_rescues.csv",
+     "low": 14.8148,
+     "high": 44.25
+    },
+    "fresh": {
+     "what": "distance 2 to 2.6: a fresh perturbation",
+     "value": 35.0962,
+     "unit": "%",
+     "table": "stored_rescues.csv",
+     "low": 24.5192,
+     "high": 45.0893
+    }
+   },
+   "very_far": {
+    "moments": {
+     "what": "distance 2.6 and more: moments",
+     "value": 20.0,
+     "unit": "",
+     "table": "borrowed_rescues.csv"
+    },
+    "borrowed": {
+     "what": "distance 2.6 and more: borrowed rescue",
+     "value": 27.1875,
+     "unit": "%",
+     "table": "borrowed_rescues.csv",
+     "low": 14.881,
+     "high": 40.9722
+    },
+    "fresh": {
+     "what": "distance 2.6 and more: a fresh perturbation",
+     "value": 24.375,
+     "unit": "%",
+     "table": "stored_rescues.csv",
+     "low": 17.3295,
+     "high": 32.3547
+    }
+   }
   }
  },
  "which_rescue": {
@@ -1384,6 +1490,44 @@
    "value": 6.0,
    "unit": "of 131",
    "table": "transport_retries.csv"
+  },
+  "solved": {
+   "policy": {
+    "what": "failures solved within ten tries: the policy alone",
+    "value": 124.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   },
+   "teacher": {
+    "what": "failures solved within ten tries: policy and scorer",
+    "value": 129.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   },
+   "both": {
+    "what": "failures solved within ten tries: both",
+    "value": 123.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   },
+   "only_policy": {
+    "what": "failures solved within ten tries: only the policy alone",
+    "value": 1.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   },
+   "only_teacher": {
+    "what": "failures solved within ten tries: only policy and scorer",
+    "value": 6.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   },
+   "neither": {
+    "what": "failures solved within ten tries: neither",
+    "value": 1.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   }
   },
   "base": {
    "what": "the policy before",
@@ -2695,6 +2839,44 @@
    "unit": "of 110",
    "table": "square_retries.csv"
   },
+  "solved": {
+   "policy": {
+    "what": "failures solved within 20 tries: the policy alone",
+    "value": 92.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   },
+   "teacher": {
+    "what": "failures solved within 20 tries: policy and scorer",
+    "value": 97.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   },
+   "both": {
+    "what": "failures solved within 20 tries: both",
+    "value": 87.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   },
+   "only_policy": {
+    "what": "failures solved within 20 tries: only the policy alone",
+    "value": 5.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   },
+   "only_teacher": {
+    "what": "failures solved within 20 tries: only policy and scorer",
+    "value": 10.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   },
+   "neither": {
+    "what": "failures solved within 20 tries: neither",
+    "value": 8.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   }
+  },
   "only_teacher": {
    "first_ten": {
     "what": "round 1, rescued by policy and scorer only, first ten tries",
@@ -3102,6 +3284,289 @@
    }
   }
  },
+ "scorer_and_motion": {
+  "title": "12b. Does the scorer look at the motion, and does it matter how well the motions were chosen?",
+  "square": {
+   "base": {
+    "auc": {
+     "what": "square, scorer scorer_0 of base: as they are",
+     "value": 0.9081,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_alike": {
+     "what": "square, scorer scorer_0 of base: motions exchanged in similar situations",
+     "value": 0.9031,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_any": {
+     "what": "square, scorer scorer_0 of base: motions exchanged in any situation",
+     "value": 0.8869,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    }
+   },
+   "round_1": {
+    "auc": {
+     "what": "square, scorer scorer_1 of round_1: as they are",
+     "value": 0.9041,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_alike": {
+     "what": "square, scorer scorer_1 of round_1: motions exchanged in similar situations",
+     "value": 0.8987,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_any": {
+     "what": "square, scorer scorer_1 of round_1: motions exchanged in any situation",
+     "value": 0.8755,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    }
+   },
+   "round_2": {
+    "auc": {
+     "what": "square, scorer scorer_2 of round_2: as they are",
+     "value": 0.926,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_alike": {
+     "what": "square, scorer scorer_2 of round_2: motions exchanged in similar situations",
+     "value": 0.9148,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_any": {
+     "what": "square, scorer scorer_2 of round_2: motions exchanged in any situation",
+     "value": 0.8844,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    }
+   },
+   "round_3": {
+    "auc": {
+     "what": "square, scorer scorer_3 of round_3: as they are",
+     "value": 0.8995,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_alike": {
+     "what": "square, scorer scorer_3 of round_3: motions exchanged in similar situations",
+     "value": 0.8916,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_any": {
+     "what": "square, scorer scorer_3 of round_3: motions exchanged in any situation",
+     "value": 0.8648,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    }
+   }
+  },
+  "transport": {
+   "base_20_demonstrations_a": {
+    "auc": {
+     "what": "transport, scorer a of base_20_demonstrations: as they are",
+     "value": 0.9056,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_alike": {
+     "what": "transport, scorer a of base_20_demonstrations: motions exchanged in similar situations",
+     "value": 0.899,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_any": {
+     "what": "transport, scorer a of base_20_demonstrations: motions exchanged in any situation",
+     "value": 0.8665,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    }
+   },
+   "base_20_demonstrations_b": {
+    "auc": {
+     "what": "transport, scorer b of base_20_demonstrations: as they are",
+     "value": 0.9143,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_alike": {
+     "what": "transport, scorer b of base_20_demonstrations: motions exchanged in similar situations",
+     "value": 0.9103,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    },
+    "auc_swapped_any": {
+     "what": "transport, scorer b of base_20_demonstrations: motions exchanged in any situation",
+     "value": 0.8984,
+     "unit": "AUC",
+     "table": "verifier_check.csv"
+    }
+   },
+   "base": {
+    "auc": {
+     "what": "Transport with 300 demonstrations: scorer on held-out scenes (copied)",
+     "value": 0.852,
+     "unit": "AUC",
+     "table": "quoted.csv"
+    }
+   }
+  },
+  "examples": {
+   "square": {
+    "what": "Square before practice: examples for the scorer, from 6,048 episodes (copied)",
+    "value": 268944.0,
+    "unit": "",
+    "table": "quoted.csv"
+   },
+   "transport": {
+    "what": "Transport with 300 demonstrations: examples for the scorer, from 12,000 episodes (copied)",
+    "value": 933123.0,
+    "unit": "",
+    "table": "quoted.csv"
+   }
+  },
+  "apart": {
+   "square": {
+    "base": {
+     "what": "Square before practice: decisions in which the scores of ten candidates differ by more than 0.01 (copied)",
+     "value": 35.8,
+     "unit": "%",
+     "table": "quoted.csv"
+    },
+    "round_1": {
+     "what": "Square after round 1: decisions in which the scores of ten candidates differ by more than 0.01 (copied)",
+     "value": 22.5,
+     "unit": "%",
+     "table": "quoted.csv"
+    }
+   },
+   "transport": {
+    "base": {
+     "what": "Transport with 300 demonstrations: decisions in which the scores of ten candidates differ by more than 0.01 (copied)",
+     "value": 7.7,
+     "unit": "%",
+     "table": "quoted.csv"
+    }
+   }
+  },
+  "chosen": {
+   "policy": {
+    "worked": {
+     "matter": {
+      "what": "plain retries that worked: decisions in which the scores differ",
+      "value": 8.6657,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 7.4676,
+      "high": 9.9046
+     },
+     "best": {
+      "what": "plain retries that worked: motion among the best tenth in these decisions",
+      "value": 18.9627,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 16.111,
+      "high": 21.8869
+     },
+     "worst": {
+      "what": "plain retries that worked: motion among the worst tenth in these decisions",
+      "value": 16.6937,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 13.535,
+      "high": 20.0788
+     }
+    },
+    "failed": {
+     "matter": {
+      "what": "plain retries that failed: decisions in which the scores differ",
+      "value": 10.4659,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 9.0906,
+      "high": 11.8977
+     },
+     "best": {
+      "what": "plain retries that failed: motion among the best tenth in these decisions",
+      "value": 17.481,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 14.9383,
+      "high": 20.02
+     },
+     "worst": {
+      "what": "plain retries that failed: motion among the worst tenth in these decisions",
+      "value": 18.1325,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 15.9635,
+      "high": 20.3975
+     }
+    }
+   },
+   "teacher": {
+    "worked": {
+     "matter": {
+      "what": "retries with the scorer that worked: decisions in which the scores differ",
+      "value": 8.8967,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 7.707,
+      "high": 10.0951
+     },
+     "best": {
+      "what": "retries with the scorer that worked: motion among the best tenth in these decisions",
+      "value": 75.3289,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 71.4719,
+      "high": 79.1072
+     },
+     "worst": {
+      "what": "retries with the scorer that worked: motion among the worst tenth in these decisions",
+      "value": 0.0,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 0.0,
+      "high": 0.0
+     }
+    },
+    "failed": {
+     "matter": {
+      "what": "retries with the scorer that failed: decisions in which the scores differ",
+      "value": 8.2614,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 6.9853,
+      "high": 9.5834
+     },
+     "best": {
+      "what": "retries with the scorer that failed: motion among the best tenth in these decisions",
+      "value": 76.7538,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 74.0113,
+      "high": 79.3941
+     },
+     "worst": {
+      "what": "retries with the scorer that failed: motion among the worst tenth in these decisions",
+      "value": 0.0,
+      "unit": "%",
+      "table": "verifier_choices.csv",
+      "low": 0.0,
+      "high": 0.0
+     }
+    }
+   }
+  }
+ },
  "value_credit": {
   "title": "13. Credit for the good parts of failed attempts (Square, the same attempts as the plain retries)",
   "credit_1": {
@@ -3154,6 +3619,40 @@
     "table": "credited_segments.csv",
     "low": 62.3485,
     "high": 76.6209
+   },
+   "good_early": {
+    "what": "good = the value rises clearly: good segments in the first eight seconds",
+    "value": 61.3231,
+    "unit": "%",
+    "table": "credited_segments.csv",
+    "low": 58.0311,
+    "high": 64.7038
+   }
+  },
+  "lost": {
+   "of_failed": {
+    "what": "already lost (value below 0.02): share of the segments of failed attempts",
+    "value": 70.1937,
+    "unit": "%",
+    "table": "credited_segments.csv",
+    "low": 63.795,
+    "high": 75.8776
+   },
+   "called_good": {
+    "what": "already lost (value below 0.02): of these, segments called good (the value rises)",
+    "value": 37.8479,
+    "unit": "%",
+    "table": "credited_segments.csv",
+    "low": 35.7249,
+    "high": 39.8496
+   },
+   "of_good": {
+    "what": "already lost (value below 0.02): their share of all good segments",
+    "value": 61.5641,
+    "unit": "%",
+    "table": "credited_segments.csv",
+    "low": 54.068,
+    "high": 68.007
    }
   },
   "segments_from_failures": {

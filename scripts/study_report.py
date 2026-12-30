@@ -380,6 +380,9 @@ def skill_or_luck(report: Report) -> None:
             report.add(f"{task}.{way}_gain", text, difference, "points", table)
 
 
+NEARNESS = ("alike", "near", "far", "very_far")  # by distance, split afterwards
+
+
 def transfer(report: Report) -> None:
     """Question 3: a rescue borrowed from a similar moment of another failed episode."""
     report.section("transfer", "3. Does a rescue transfer to another failure? (Transport)")
@@ -395,9 +398,20 @@ def transfer(report: Report) -> None:
     text = "borrowed rescue minus a fresh perturbation"
     report.add("borrowed_gain", text, moment_gain(near, fresh), "points", table)
     report.add("borrowed_gain_everywhere", f"{text}, all 120 moments", moment_gain(everywhere, fresh), "points", table)
+    alone = pick(read("middle_retries.csv"), task="transport", arm="fresh_noise_again")
+    alone = success(at_moments(alone, moments_of(everywhere)))
+    report.add("alone_everywhere", "the policy alone, all 120 moments", alone, "%", "middle_retries.csv")
     difference = moment_gain(at_moments(own, moments_of(near)), fresh)
     text = "the failure's own rescue minus a fresh perturbation, at the similar moments"
     report.add("own_gain", text, difference, "points", "stored_rescues.csv")
+    limits = (0, NEAR, 2.0, 2.6, np.inf)
+    for key, low, high in zip(NEARNESS, limits, limits[1:], strict=False):
+        there = where(everywhere, (everywhere["distance"] >= low) & (everywhere["distance"] < high))
+        text = f"distance {low:g} and more" if high == np.inf else f"distance {low:g} to {high:g}"
+        report.add(f"by_distance.{key}.moments", f"{text}: moments", len(there["scene"]), "", table)
+        report.add(f"by_distance.{key}.borrowed", f"{text}: borrowed rescue", success(there), "%", table)
+        new = success(at_moments(fresh, moments_of(there)))
+        report.add(f"by_distance.{key}.fresh", f"{text}: a fresh perturbation", new, "%", "stored_rescues.csv")
 
 
 def which_rescue(report: Report) -> None:
@@ -535,6 +549,7 @@ def first_loop(report: Report) -> None:
         report.add(f"retries.{name}_gain", text, gain(arm[name], arm["policy"]), "points", table)
     only = (arm["policy"]["successes"] == 0) & (arm["teacher"]["successes"] > 0)
     report.add("only_teacher", "failures rescued by policy and scorer only", int(only.sum()), f"of {count}", table)
+    same_failures(report, "solved", arm["policy"]["successes"], arm["teacher"]["successes"], "ten tries", table)
 
     retries, table = table, "transport_tests.csv"
     names = ("base", "picked", "teacher_retries", "own_retries", "teacher_retries_328")
@@ -554,6 +569,20 @@ def first_loop(report: Report) -> None:
     report.add("equal_amount.teacher_minus_own", text, gain(fewer, own), "points", table)
     text = "the retrained policy alone minus the old one with its scorer"
     report.add("student_minus_picking", text, gain(teacher, picked), "points", table)
+
+
+def same_failures(report: Report, key: str, plain: np.ndarray, guided: np.ndarray, tries: str, table: str) -> None:
+    """How many failures the policy alone and the policy with its scorer solve, and how many of them are the same."""
+    plain, guided, of_all = plain > 0, guided > 0, f"of {len(plain)}"
+    for name, text, solved in (
+        ("policy", "the policy alone", plain),
+        ("teacher", "policy and scorer", guided),
+        ("both", "both", plain & guided),
+        ("only_policy", "only the policy alone", plain & ~guided),
+        ("only_teacher", "only policy and scorer", guided & ~plain),
+        ("neither", "neither", ~plain & ~guided),
+    ):
+        report.add(f"{key}.{name}", f"failures solved within {tries}: {text}", int(solved.sum()), of_all, table)
 
 
 KINDS = {"unlucky": (4, 10), "hard": (1, 3), "never_saved": (0, 0)}  # of ten other plain retries, fixed beforehand
@@ -748,6 +777,7 @@ def practice_retries(report: Report) -> None:
                 report.add(f"{key}.{name}.{tries}", text, count(arm[name], tries), of_all, table)
     never = (arm["policy"]["successes"] == 0) & (arm["teacher"]["successes"] == 0)
     report.add("never_rescued", "round 1, failures that none of the 40 tries rescues", int(never.sum()), of_all, table)
+    same_failures(report, "solved", arm["policy"]["successes"], arm["teacher"]["successes"], "20 tries", table)
     first = {name: rows["successes_first_10"] for name, rows in arm.items()}
     second = {name: rows["successes"] - first[name] for name, rows in arm.items()}
     for key, wins in (("first", first), ("second", second)):
@@ -826,6 +856,67 @@ def practice_without_scorer(report: Report) -> None:
     report.add("plain.steps.scorer", text, int(read(table)["scorer_steps"][0]), "steps", table)
 
 
+def scorer_and_motion(report: Report) -> None:
+    """Asked when picking brought no better training data: does the scorer look at the motion, or at the situation?"""
+    title = "12b. Does the scorer look at the motion, and does it matter how well the motions were chosen?"
+    report.section("scorer_and_motion", title)
+    table, rows = "verifier_check.csv", read("verifier_check.csv")
+    ways = {
+        "auc": "as they are",
+        "auc_swapped_alike": "motions exchanged in similar situations",
+        "auc_swapped_any": "motions exchanged in any situation",
+    }
+    for row, (task, policy) in enumerate(zip(rows["task"], rows["policy"], strict=True)):
+        name = f"{policy}_{rows['scorer'][row]}" if task == "transport" else policy
+        for column, text in ways.items():
+            what = f"{task}, scorer {rows['scorer'][row]} of {policy}: {text}"
+            report.add(f"{task}.{name}.{column}", what, rows[column][row], "AUC", table)
+
+    # what it does with ten candidates, and whether the retries that a policy learned from were chosen well
+    copied = read("quoted.csv")
+    settings = {
+        "square.base": "Square before practice",
+        "square.round_1": "Square after round 1",
+        "transport.base": "Transport with 300 demonstrations",
+    }
+    for name, setting, episodes in (
+        ("square", "Square before practice", 6048),
+        ("transport", settings["transport.base"], 12000),
+    ):
+        examples = pick(copied, number="examples_for_the_scorer", setting=f"{setting}: from {episodes} episodes")[
+            "value"
+        ]
+        report.add(
+            f"examples.{name}",
+            f"{setting}: examples for the scorer, from {episodes:,} episodes (copied)",
+            float(examples[0]),
+            "",
+            "quoted.csv",
+        )
+    auc = pick(copied, number="auc_on_held_out_scenes", setting=settings["transport.base"])["value"]
+    report.add(
+        "transport.base.auc",
+        f"{settings['transport.base']}: scorer on held-out scenes (copied)",
+        float(auc[0]),
+        "AUC",
+        "quoted.csv",
+    )
+    for name, setting in settings.items():
+        apart = pick(copied, number="decisions_with_scores_apart", setting=setting)["value"]
+        text = f"{setting}: decisions in which the scores of ten candidates differ by more than 0.01 (copied)"
+        report.add(f"apart.{name}", text, float(apart[0]), "%", "quoted.csv")
+    table = "verifier_choices.csv"
+    for arm, who in (("policy", "plain retries"), ("teacher", "retries with the scorer")):
+        for ended, how in ((1, "that worked"), (0, "that failed")):
+            tries = pick(read(table), arm=arm, success=ended)
+            name, matter = f"chosen.{arm}.{'worked' if ended else 'failed'}", scene_sums(tries, tries["matter"])
+            share = bootstrap_ratio(matter, scene_sums(tries, tries["decisions"])).times(100)
+            report.add(f"{name}.matter", f"{who} {how}: decisions in which the scores differ", share, "%", table)
+            for column, text in (("best", "among the best tenth"), ("worst", "among the worst tenth")):
+                share = bootstrap_ratio(scene_sums(tries, tries[column]), matter).times(100)
+                report.add(f"{name}.{column}", f"{who} {how}: motion {text} in these decisions", share, "%", table)
+
+
 def value_credit(report: Report) -> None:
     """Experiment 13: learn from the good parts of failed attempts too."""
     title = "13. Credit for the good parts of failed attempts (Square, the same attempts as the plain retries)"
@@ -840,6 +931,19 @@ def value_credit(report: Report) -> None:
         share = bootstrap_ratio(scene_sums(segments, good * failed), scene_sums(segments, good)).times(100)
         text = f"{text}: good segments that come from failed attempts"
         report.add(f"{name}.good_from_failures", text, share, "%", "credited_segments.csv")
+    count, low, good_low = (segments[column] for column in ("segments", "low_value", "good_credit_1_low_value"))
+    good = segments["good_credit_1"]
+    for key, text, top, bottom in (
+        ("of_failed", "share of the segments of failed attempts", low * failed, count * failed),
+        ("called_good", "of these, segments called good (the value rises)", good_low * failed, low * failed),
+        ("of_good", "their share of all good segments", good_low * failed, good),
+    ):
+        share = bootstrap_ratio(scene_sums(segments, top), scene_sums(segments, bottom)).times(100)
+        report.add(f"lost.{key}", f"already lost (value below 0.02): {text}", share, "%", "credited_segments.csv")
+    early, clear = segments["good_credit_2_early"], segments["good_credit_2"]
+    share = bootstrap_ratio(scene_sums(segments, early), scene_sums(segments, clear)).times(100)
+    text = "good = the value rises clearly: good segments in the first eight seconds"
+    report.add("credit_2.good_early", text, share, "%", "credited_segments.csv")
     count = segments["segments"]
     share = bootstrap_ratio(scene_sums(segments, count * failed), scene_sums(segments, count)).times(100)
     text = "for comparison: all segments that come from failed attempts"
@@ -1142,6 +1246,7 @@ QUESTIONS = (
     first_loop,
     exploring,
     practice,
+    scorer_and_motion,
     value_credit,
     surer,
     yardstick,

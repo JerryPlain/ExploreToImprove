@@ -8,3 +8,9 @@ candidate_spread_by_epoch,epoch 200,5.6,mm
 candidate_spread_by_epoch,epoch 250,4.1,mm
 candidate_spread_by_epoch,epoch 300,3.1,mm
 candidate_spread_by_epoch,epoch 350,2.6,mm
+examples_for_the_scorer,Square before practice: from 6048 episodes,268944,
+examples_for_the_scorer,Transport with 300 demonstrations: from 12000 episodes,933123,
+decisions_with_scores_apart,Square before practice,35.8,%
+decisions_with_scores_apart,Square after round 1,22.5,%
+decisions_with_scores_apart,Transport with 300 demonstrations,7.7,%
+auc_on_held_out_scenes,Transport with 300 demonstrations,0.852,AUC

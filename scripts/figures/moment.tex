@@ -56,15 +56,8 @@
     \fill[\secondColour] (0.95,6.46) rectangle ++(0.2,0.2);
     \node[tiny text, anchor=base west] at (1.2,6.5) {one changed second};
     \savedBars
-
-    % -------------------------------------------------------------- (c) the stored rescue
-    \node[title] at (-1.2,3.72) {(c) A rescue stored as a skill (\%)};
-    \def\firstColour{explores!88!paper}\def\secondColour{ink!78!paper}
-    \fill[\firstColour] (-1.2,3.18) rectangle ++(0.2,0.2);
-    \node[tiny text, anchor=base west] at (-0.95,3.22) {new exploration};
-    \fill[\secondColour] (0.95,3.18) rectangle ++(0.2,0.2);
-    \node[tiny text, anchor=base west] at (1.2,3.22) {the stored noise};
-    \storedBars
+    \node[small, align=left, anchor=north west, inner sep=0pt] at (-1.2,1.85)
+      {These are all failures that were\\decided on the way. One counts as\\rescued if at least one try from its\\decisive second on works.};
   \end{scope}
 \end{paperfigure}
 \end{document}

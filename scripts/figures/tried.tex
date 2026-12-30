@@ -1,0 +1,77 @@
+% Three ideas from other papers that did not help: how each one works, the result, and why: docs/assets/tried.
+% Built by draw_figures.py.
+\input{style}
+\input{results}
+\input{drawings}
+
+\newcommand{\head}[2]{\node[title, font=\fontsize{8.6}{10}\selectfont\bfseries] at (0,#1) {#2};}
+\newcommand{\source}[3]{\node[small, dim, anchor=base east] at (#1,#2) {#3};}
+\newcommand{\why}[2]{\node[small, anchor=base west, inner sep=0pt] at (0,#1) {#2};}
+
+% A bar with its name on the left and its value on the right. #1 y, #2 name, #3 length, #4 colour, #5 value
+\newcommand{\bars}[5]{%
+  \node[tiny text, anchor=base east, align=right] at (-0.08,#1+0.045) {#2};
+  \fill[#4] (0,#1) rectangle ++(#3,0.2);
+  \node[tiny text, anchor=base west] at (#3+0.03,#1+0.035) {#5};}
+
+\begin{document}
+\begin{paperfigure}
+  \useasboundingbox (0,-0.35) rectangle (17.5,12.15);
+  \def\results{9.95}\def\reasons{13.25}
+
+  % ================================================================ (a) a rescue as a skill
+  \begin{scope}[shift={(0,8.5)}]
+    \head{3.35}{(a) Store a rescue as a skill}
+    \source{8.35}{3.35}{after Retrieve-then-Steer, Rewind-IL}
+    \drawMemory
+  \end{scope}
+  \begin{scope}[shift={(\results,8.5)}]
+    \node[small, anchor=base west, inner sep=0pt] at (-1.02,3.35) {\textbf{Tries that work} (\%)};
+    \fill[explores!88!paper] (-1.02,2.82) rectangle ++(0.18,0.18); \node[tiny text, anchor=base west] at (-0.8,2.845) {new noise};
+    \fill[ink!78!paper] (0.45,2.82) rectangle ++(0.18,0.18); \node[tiny text, anchor=base west] at (0.67,2.845) {stored noise};
+    \resultsA
+  \end{scope}
+  \begin{scope}[shift={(\reasons,8.5)}]
+    \why{3.35}{\textbf{Why:} it makes no difference how}
+    \why{3.02}{similar the two states are}
+    \reasonsA
+  \end{scope}
+  \draw[line, line width=0.4pt] (0,8.12) -- (17.5,8.12);
+
+  % ================================================================ (b) a verifier
+  \begin{scope}[shift={(0,4.3)}]
+    \head{3.35}{(b) Choose the motions with a verifier}
+    \source{8.35}{3.35}{after UF-OPS}
+    \drawVerifier
+  \end{scope}
+  \begin{scope}[shift={(\results,4.3)}]
+    \node[small, anchor=base west, inner sep=0pt] at (-1.02,3.35) {\textbf{Success} (\%)};
+    \fill[ink!40!paper] (-1.02,2.82) rectangle ++(0.18,0.18); \node[tiny text, anchor=base west] at (-0.8,2.845) {plain retries};
+    \fill[ink!78!paper] (0.45,2.82) rectangle ++(0.18,0.18); \node[tiny text, anchor=base west] at (0.67,2.845) {with the verifier};
+    \resultsB
+  \end{scope}
+  \begin{scope}[shift={(\reasons,4.3)}]
+    \why{3.35}{\textbf{Why:} it solves the same failures, and}
+    \why{3.02}{better-chosen motions teach no more}
+    \reasonsB
+  \end{scope}
+  \draw[line, line width=0.4pt] (0,3.95) -- (17.5,3.95);
+
+  % ================================================================ (c) credit
+  \begin{scope}
+    \head{3.35}{(c) Learn from the good parts of failures, too}
+    \source{8.35}{3.35}{after RECAP, CFGRL}
+    \theValue
+  \end{scope}
+  \begin{scope}[shift={(\results,0)}]
+    \node[small, anchor=base west, inner sep=0pt] at (-1.02,3.35) {\textbf{Success} (\%)};
+    \node[tiny text, anchor=base west, inner sep=0pt] at (-1.02,2.95) {of the policy trained on};
+    \resultsC
+  \end{scope}
+  \begin{scope}[shift={(\reasons,0)}]
+    \why{3.35}{\textbf{Why:} most good marks come from}
+    \why{3.02}{attempts that were already lost}
+    \reasonsC
+  \end{scope}
+\end{paperfigure}
+\end{document}

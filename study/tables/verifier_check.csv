@@ -1,0 +1,7 @@
+task,policy,scorer,segments,auc,auc_swapped_alike,auc_swapped_any
+square,base,scorer_0,53921,0.9081,0.9031,0.8869
+square,round_1,scorer_1,51464,0.9041,0.8987,0.8755
+square,round_2,scorer_2,50200,0.926,0.9148,0.8844
+square,round_3,scorer_3,50433,0.8995,0.8916,0.8648
+transport,base_20_demonstrations,a,92462,0.9056,0.899,0.8665
+transport,base_20_demonstrations,b,185229,0.9143,0.9103,0.8984

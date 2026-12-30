@@ -1,0 +1,30 @@
+% The verifier: what it learns from, how it is built, and how it is used: docs/assets/verifier. Built by draw_figures.py.
+\input{style}
+\input{results}
+\input{drawings}
+
+\begin{document}
+\begin{paperfigure}
+  \useasboundingbox (0,-0.95) rectangle (17.5,4.35);
+  % ---------------------------------------------------------------- (a) the examples
+  \node[title] at (0,4.05) {(a) What it learns from};
+  \begin{scope}
+    \node[small, anchor=base west, inner sep=0pt] at (0,3.45) {one attempt in each of \theVerifierEpisodes\ new scenes};
+    \theAttempts
+  \end{scope}
+
+  % ---------------------------------------------------------------- (b) the network
+  \begin{scope}[shift={(5.95,0)}]
+    \node[title] at (0,4.05) {(b) How it is built};
+    \drawVerifierNet
+    \node[small, anchor=base west, inner sep=0pt] at (0,-0.18) {two layers for each input, then two for everything together};
+    \node[small, anchor=base west, inner sep=0pt] at (0,-0.68) {trained with $\;-\,y\log p-(1-y)\log(1-p)\;+\;0.1\,\max\!\big(0,\,1-\lVert z^{+}-z^{-}\rVert\big)^{2}$};
+  \end{scope}
+
+  % ---------------------------------------------------------------- (c) while the robot acts
+  \begin{scope}[shift={(14.05,0)}]
+    \node[title] at (-0.35,4.05) {(c) How it is used};
+    \theChoice
+  \end{scope}
+\end{paperfigure}
+\end{document}

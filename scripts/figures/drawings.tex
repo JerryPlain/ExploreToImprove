@@ -80,3 +80,79 @@
   \draw[flow, explores] (noise) -- (unfold);
   \draw[flow, explores] (unfold) -| node[pos=0.72, right, small, text=explores] {$\tilde c$} (act.south);
   \node[tiny text, text=explores, anchor=north, align=center] at (2.72,0.98) {16 numbers};}
+
+% ---------------------------------------------------------------- three ideas from other papers: a memory of rescues, and a verifier
+% What the policy sees, or noise, as 16 small bars. #1 x, #2 y; draw_figures.py draws the bars
+\newcommand{\frameof}[2]{\draw[line, line width=0.4pt] (#1-0.05,#2-0.21) rectangle ++(1.43,0.42);}
+\newcommand{\drawMemory}{%
+  % the memory
+  \draw[line width=0.6pt, fill=ink!4!paper] (2.35,0.15) rectangle (5.95,2.45);
+  \node[small, anchor=base] at (4.15,2.6) {memory};
+  \node[tiny text, anchor=base] at (3.15,2.16) {situation};
+  \node[tiny text, anchor=base] at (4.85,2.16) {noise that worked};
+  \draw[works, line width=1pt] (2.41,0.83) rectangle (5.89,1.39);
+  \theMemory
+  % what comes in
+  \node[small, anchor=base west, inner sep=0pt] at (0,1.98) {\textbf{a rescued failure}};
+  \node[small, anchor=north west, align=left, inner sep=0pt] at (0,1.85) {saved by one\\second of\\exploration};
+  \draw[flow] (1.65,1.67) -- (2.32,1.67);
+  % what goes out
+  \node[small, anchor=base west, inner sep=0pt] at (6.75,1.98) {\textbf{another failure}};
+  \node[tiny text, anchor=base west, inner sep=0pt] at (6.75,1.755) {in a similar state};
+  \theQuery
+  \draw[flow] (6.72,1.5) -- (5.98,1.22);
+  \draw[flow, explores] (5.98,0.98) -- (6.72,0.62);
+  \node[small, anchor=north west, align=left, inner sep=0pt, text=explores] at (6.8,0.9) {use this noise\\for one second};}
+% Ten sampled motions with their scores as bars, which are nearly equally long. draw_figures.py draws them
+\newcommand{\drawVerifier}{%
+  \node[base, minimum width=13mm] (policy) at (0.65,1.75) {policy};
+  \begin{scope}[shift={(1.95,0.95)}]
+    \theMotions
+  \end{scope}
+  \draw[flow] (policy) -- (1.95,1.75);
+  \node[tiny text, anchor=base] at (2.95,2.72) {ten motions};
+  \node[tiny text, anchor=base] at (4.35,2.72) {scores};
+  \node[base, minimum width=13mm] (verifier) at (6.05,1.75) {verifier};
+  \draw[flow] (verifier) -- (4.72,1.75);
+  \draw[flow, works] (4.2,0.9) -- (4.2,0.5);
+  \node[small, anchor=north, inner sep=0pt, text=works] at (3.95,0.42) {the best one is carried out};
+  \node[small, anchor=west, align=left, inner sep=0pt] at (6.85,1.75) {learned from\\\theVerifierEpisodes\ attempts};}
+
+% ---------------------------------------------------------------- the verifier: a layer as a bar. #1 x, #2 middle, #3 height, #4 units, #5 look
+\newcommand{\layer}[5]{%
+  \draw[#5, line width=0.5pt] (#1-0.085,#2-0.5*#3) rectangle ++(0.17,#3);
+  \node[tiny text, anchor=base] at (#1,#2+0.5*#3+0.07) {#4};}
+\newcommand{\encoder}[1]{%
+  \layer{2.75}{#1}{0.46}{64}{draw=ink, fill=ink!14!paper}\layer{3.3}{#1}{0.46}{64}{draw=ink, fill=ink!14!paper}
+  \draw[flow] (2.12,#1) -- (2.65,#1); \draw[flow] (2.85,#1) -- (3.2,#1);}
+\newcommand{\drawVerifierNet}{%
+  \node[small, anchor=west, align=left, inner sep=0pt] at (0,3.05) {\textbf{situation} $s$\\[-0.6pt]\fontsize{6.4}{7.4}\selectfont hand, fingers, nut};
+  \node[small, anchor=west, align=left, inner sep=0pt] at (0,1.95) {\textbf{motion} $a$\\[-0.6pt]\fontsize{6.4}{7.4}\selectfont the next 16 steps};
+  \node[small, anchor=west, align=left, inner sep=0pt] at (0,0.85) {\textbf{time} $t$\\[-0.6pt]\fontsize{6.4}{7.4}\selectfont in the attempt};
+  \layer{2.03}{3.05}{0.4}{46}{draw=ink, fill=paper}\encoder{3.05}
+  \layer{2.03}{1.95}{0.72}{160}{draw=ink, fill=paper}\encoder{1.95}
+  \node[base, minimum height=4.6mm, inner sep=2pt] (sine) at (2.55,0.85) {$\sin,\cos$};
+  \draw[flow] (1.62,0.85) -- (sine);
+  \layer{3.3}{0.85}{0.46}{64}{draw=ink, fill=ink!14!paper}\draw[flow] (sine) -- (3.2,0.85);
+  % joined
+  \draw[flow] (3.4,3.05) -- (4.02,2.55); \draw[flow] (3.4,1.95) -- (4.02,1.95); \draw[flow] (3.4,0.85) -- (4.02,1.35);
+  \layer{4.12}{1.95}{1.9}{192}{draw=ink, fill=ink!14!paper}
+  \draw[line width=0.4pt] (4.035,2.583) -- ++(0.17,0) (4.035,1.317) -- ++(0.17,0);
+  \draw[flow] (4.22,1.95) -- (4.7,1.95); \layer{4.8}{1.95}{1.15}{128}{draw=ink, fill=ink!14!paper}
+  \draw[flow] (4.9,1.95) -- (5.38,1.95); \layer{5.48}{1.95}{0.66}{64}{draw=ink, fill=ink!14!paper}
+  \node[small, anchor=north, inner sep=0pt] at (5.48,1.52) {$z$};
+  \node[circle, draw=ink, line width=0.6pt, fill=paper, minimum size=4.6mm, inner sep=0pt] (sigma) at (6.2,1.95) {$\sigma$};
+  \draw[flow] (5.58,1.95) -- (sigma);
+  \draw[flow, works] (sigma) -- ++(0.55,0);
+  \node[small, anchor=west, align=left, inner sep=0pt, text=works] at (6.82,1.95) {$p$: how likely\\the attempt is\\to succeed};}
+
+% The examples of two attempts, for the page: every 0.4 seconds one, all with the outcome as the label
+\newcommand{\drawVerifierData}{%
+  \node[small, anchor=base west, inner sep=0pt] at (0,0.98) {an attempt that succeeds: $y=1$};
+  \node[small, anchor=base west, inner sep=0pt] at (4.45,0.98) {an attempt that fails: $y=0$};
+  \foreach \k in {0,...,15} {
+    \fill[works!85!paper] (0.235*\k,0.6) rectangle ++(0.195,0.22);
+    \fill[fails!80!paper] (4.45+0.235*\k,0.6) rectangle ++(0.195,0.22);}
+  \draw[line width=0.6pt] (5.59,0.565) rectangle ++(0.265,0.29);
+  \draw[flow] (5.7225,0.55) -- ++(0,-0.4);
+  \node[small, anchor=north, align=center, inner sep=0pt] at (5.7225,0.08) {one example every 0.4 seconds, with $s$, $a$ and $t$};}

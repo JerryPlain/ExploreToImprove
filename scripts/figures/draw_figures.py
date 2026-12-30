@@ -1,6 +1,6 @@
 """Set the paper figures of the README with LaTeX, as PDF and PNG in docs/assets, and the drawings of the page as SVG.
 
-    python scripts/figures/draw_figures.py [overview rounds soe moment explore learn sources ideas page]
+    python scripts/figures/draw_figures.py [overview rounds soe moment explore learn verifier tried sources ideas page]
 
 All numbers come from study/results.json and docs/demo/data. The pictures of the robot show attempts of the small policy
 on RoboMimic's Square. Needs ``pdflatex`` with TikZ, and PyMuPDF for PNG and SVG.
@@ -8,9 +8,11 @@ on RoboMimic's Square. Needs ``pdflatex`` with TikZ, and PyMuPDF for PNG and SVG
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -159,30 +161,19 @@ def places(number: dict) -> str:
 
 
 def moment() -> str:
-    """One failure second by second, the failures that one changed second rescues, and what a stored rescue is worth."""
-    failure, middle, stored = REPAIRED, STUDY["saved_from_the_middle"], STUDY["skill_or_luck"]
-    saved, again = [], []
-    for row, task in enumerate(("square", "transport")):
-        numbers, many = middle[task]["lost_midway_saved_beyond"], round(middle[task]["lost_midway"]["value"])
-        alone, changed = (round(numbers[way]["value"]) for way in ("fresh_noise_again", "one_chunk"))
+    """One failure second by second, and the failures that one changed second rescues."""
+    failure, middle = REPAIRED, STUDY["saved_from_the_middle"]
+    counts = {}
+    for task in ("square", "transport"):
+        numbers = middle[task]["lost_midway_saved_beyond"]
+        ways = [round(numbers[way]["value"]) for way in ("fresh_noise_again", "one_chunk")]
+        counts[task.capitalize()] = (*ways, round(middle[task]["lost_midway"]["value"]))
+    counts["together"] = tuple(map(sum, zip(*counts.values(), strict=True)))
+    saved = []
+    for row, (task, (alone, changed, many)) in enumerate(counts.items()):
         width = [f"{BAR * number / many:.2f}" for number in (alone, changed)]
-        saved.append(
-            pair(5.3 - 0.76 * row, task.capitalize(), width, [f"{number} of {many}" for number in (alone, changed)])
-        )
-    transfer = STUDY["transfer"]
-    for row, (name, new, same) in enumerate(
-        (
-            ("Square,\\\\same state", stored["square"]["fresh_perturbation"], stored["square"]["same_latent_noise"]),
-            (
-                "Transport,\\\\same state",
-                stored["transport"]["fresh_perturbation"],
-                stored["transport"]["same_latent_noise"],
-            ),
-            ("Transport,\\\\similar state", transfer["fresh_there"], transfer["borrowed"]),
-        )
-    ):
-        width = [f"{BAR * number['value'] / 100:.2f}" for number in (new, same)]
-        again.append(pair(2.12 - 0.78 * row, name, width, [whole(number["value"]) for number in (new, same)]))
+        says = [f"{number} of {many}" for number in (alone, changed)]
+        saved.append(pair(5.15 - 1.25 * row, task, width, says))
     tries = {
         way: "\n".join(f"\\tries{{{s}}}{{{y}}}{{{n}}}" for s, n in enumerate(failure[way]))
         for way, y in (("alone", 2.52), ("changed", 0.92))
@@ -196,16 +187,263 @@ def moment() -> str:
             "aloneTries": tries["alone"],
             "changedTries": tries["changed"],
             "savedBars": "\n".join(saved),
-            "storedBars": "\n".join(again),
         }
     )
 
 
-BAR = 2.75  # cm for all failures, or for 100 %
+BAR = 2.75  # cm for all failures
 
 
 def pair(y: float, name: str, widths: list[str], says: list[str]) -> str:
     return f"\\pair{{{y:.2f}}}{{{name}}}{{{widths[0]}}}{{{widths[1]}}}{{{says[0]}}}{{{says[1]}}}"
+
+
+def tried() -> str:
+    """Three ideas from other papers: a drawing of each, its result, and the numbers that explain it."""
+    stored, transfer, loop = STUDY["skill_or_luck"]["transport"], STUDY["transfer"], STUDY["first_loop"]
+    practised, credit = STUDY["practice"], STUDY["value_credit"]
+    rng = random.Random(4)
+    rows = [[rng.uniform(-1, 1) for _ in range(NUMBERS)] for _ in range(6)]  # three situations and their noise
+
+    def numbers(x: float, y: float, heights: list[float], colour: str) -> str:
+        each = [
+            f"\\fill[{colour}] ({x + 0.084 * k:.3f},{y:.2f}) rectangle ++(0.058,{0.17 * h:.3f});"
+            for k, h in enumerate(heights)
+        ]
+        return f"\\frameof{{{x}}}{{{y}}}" + "".join(each)
+
+    memory = []
+    for row, y in enumerate((1.75, 1.11, 0.47)):
+        memory.append(numbers(2.48, y, rows[2 * row], "ink!60!paper"))
+        memory.append(numbers(4.2, y, rows[2 * row + 1], "explores!90!paper"))
+    alike = [h + rng.uniform(-0.18, 0.18) for h in rows[2]]
+    same = [stored["fresh_perturbation"], stored["same_latent_noise"]]
+    other = [transfer["fresh_there"], transfer["borrowed"]]
+    both = ("explores!88!paper", "ink!78!paper")
+
+    def pairs(groups: list[tuple[str, list[dict]]], colours: tuple[str, str], top: float, gap: float) -> str:
+        drawn = []
+        for k, (name, values) in enumerate(groups):
+            y = top - gap * k
+            drawn.append(f"\\node[tiny text, anchor=base west, inner sep=0pt] at (-1.02,{y + 0.33:.2f}) {{{name}}};")
+            for n, (number, colour) in enumerate(zip(values, colours, strict=True)):
+                bold = f"\\textbf{{{whole(number['value'])}}}" if n else whole(number["value"])
+                drawn.append(
+                    f"\\begin{{scope}}[shift={{(-1.02,0)}}]\\bars{{{y + 0.05 - 0.22 * n:.2f}}}{{}}{{{0.03 * number['value']:.2f}}}{{{colour}}}{{{bold}}}\\end{{scope}}"
+                )
+        return "\n".join(drawn)
+
+    # (a) does it matter how similar the other situation is?
+    chart = ["\\draw[line width=0.5pt] (0.45,0.5) -- (0.45,2.42) (0.45,0.5) -- (4.1,0.5);"]
+    high = lambda value: 0.5 + 0.031 * value  # noqa: E731
+    for tick in (0, 20, 40, 60):
+        chart.append(f"\\node[tiny text, anchor=east] at (0.4,{high(tick):.2f}) {{{tick}}};")
+        if tick:
+            chart.append(f"\\draw[line!60, line width=0.4pt] (0.45,{high(tick):.2f}) -- (4.1,{high(tick):.2f});")
+    near = transfer["by_distance"]
+    for way, colour in (("fresh", both[0]), ("borrowed", both[1])):
+        points = [
+            (0.95 + 0.88 * k, high(near[key][way]["value"]))
+            for k, key in enumerate(("alike", "near", "far", "very_far"))
+        ]
+        chart.append(f"\\draw[{colour}, line width=1.1pt] {' -- '.join(f'({x:.2f},{y:.2f})' for x, y in points)};")
+        chart += [
+            f"\\fill[{colour}, draw=paper, line width=0.4pt] ({x:.2f},{y:.2f}) circle[radius=0.75mm];"
+            for x, y in points
+        ]
+    chart.append("\\node[tiny text, anchor=base west, inner sep=0pt] at (0.0,2.64) {tries that work (\\%)};")
+    chart.append("\\node[tiny text, anchor=base west] at (0.5,0.2) {most similar};")
+    chart.append("\\node[tiny text, anchor=base east] at (4.15,0.2) {least similar};")
+
+    # (b) ten motions with scores; the failures that are solved; and how well the motions of the training data were chosen
+    motions = ["\\draw[line, line width=0.4pt] (0,0) rectangle (2.72,1.62);", ten_motions()]
+    solved, failures = loop["solved"], loop["failures"]["value"]
+    reasons, x = (
+        [
+            "\\node[tiny text, anchor=base west, inner sep=0pt] at (0,2.55) {failures solved within ten tries (Transport)};"
+        ],
+        0.0,
+    )
+    for key, colour in (
+        ("both", "works!80!paper"),
+        ("only_teacher", "ink!78!paper"),
+        ("only_policy", "ink!40!paper"),
+        ("neither", "ink!12!paper"),
+    ):
+        width = 4.2 * solved[key]["value"] / failures
+        reasons.append(f"\\fill[{colour}] ({x:.3f},2.12) rectangle ++({width:.3f},0.28);")
+        x += width
+    both_solved, only = round(solved["both"]["value"]), round(solved["only_teacher"]["value"])
+    reasons.append(
+        f"\\node[tiny text, anchor=base, text=paper] at (1.95,2.2) {{both ways: {both_solved} of {round(failures)}}};"
+    )
+    reasons.append(
+        f"\\draw[line width=0.4pt] (4.04,2.1) -- (4.04,1.95); \\node[tiny text, anchor=base east, inner sep=0pt] at (4.2,1.75) {{only with the verifier: {only}}};"
+    )
+    chosen = STUDY["scorer_and_motion"]["chosen"]
+    reasons.append(
+        "\\node[tiny text, anchor=base west, inner sep=0pt] at (0,1.33) {decisions with one of the best motions (\\%)};"
+    )
+    for k, (key, colour) in enumerate((("policy", "ink!40!paper"), ("teacher", "ink!78!paper"))):
+        y, value = 0.98 - 0.27 * k, chosen[key]["worked"]["best"]["value"]
+        reasons.append(f"\\fill[{colour}] (0,{y:.2f}) rectangle ++({0.045 * value:.2f},0.2);")
+        reasons.append(
+            f"\\node[tiny text, anchor=base west] at ({0.045 * value + 0.04:.2f},{y + 0.035:.2f}) {{\\textbf{{{whole(value)}}}}};"
+        )
+    reasons.append(
+        "\\node[tiny text, dim, anchor=base west, align=left, inner sep=0pt] at (0,0.42) {successful retries on Transport, only where};"
+    )
+    reasons.append(
+        "\\node[tiny text, dim, anchor=base west, align=left, inner sep=0pt] at (0,0.14) {the scores of the ten motions differ};"
+    )
+
+    # (c) the value over one failed attempt, and which parts are marked as good
+    with open(ROOT / "study/tables/value_example.csv", newline="") as file:
+        parts = [(int(row["step"]), float(row["value"]), row["good_credit_1"] == "1") for row in csv.DictReader(file)]
+    across, up = (lambda step: 0.62 + 7.6 * step / 504), (lambda value: 0.95 + 1.75 * value)
+    lost = next(step for step, value, _ in parts if value < LOST)
+    curve = [f"\\fill[fails!12!paper] ({across(lost):.2f},0.95) rectangle ({across(504):.2f},2.78);"]
+    curve.append("\\draw[line width=0.5pt] (0.62,0.95) -- (0.62,2.78) (0.62,0.95) -- (8.22,0.95);")
+    curve += [f"\\node[tiny text, anchor=east] at (0.57,{up(value):.2f}) {{{value}}};" for value in (0, 1)]
+    curve.append("\\node[tiny text, rotate=90, anchor=base] at (0.32,1.83) {value};")
+    curve.append(
+        f"\\draw[ink, line width=1pt, line join=round] {' -- '.join(f'({across(step):.3f},{up(value):.3f})' for step, value, _ in parts)};"
+    )
+    for step, _, good in parts:
+        curve.append(
+            f"\\fill[{'works!85!paper' if good else 'fails!35!paper'}] ({across(step) + 0.006:.3f},0.6) rectangle ({across(step + 8) - 0.006:.3f},0.84);"
+        )
+    curve += [
+        f"\\node[tiny text, anchor=base] at ({across(20 * second):.2f},0.32) {{{second}}};"
+        for second in (0, 5, 10, 15, 20, 25)
+    ]
+    curve.append("\\node[tiny text, anchor=base west] at (8.32,0.32) {s};")
+    after = [good for step, _, good in parts if step >= lost]
+    curve.append(
+        f"\\node[small, text=fails, anchor=base west] at ({across(lost) + 0.12:.2f},2.42) {{the attempt is lost, but {sum(after)} of the}};"
+    )
+    curve.append(
+        f"\\node[small, text=fails, anchor=base west] at ({across(lost) + 0.12:.2f},2.1) {{{len(after)} parts from here on are marked good}};"
+    )
+    curve.append(
+        "\\fill[works!85!paper] (0.62,-0.1) rectangle ++(0.18,0.18); \\node[tiny text, anchor=base west] at (0.84,-0.07) {good: the value rises};"
+    )
+    curve.append(
+        "\\fill[fails!35!paper] (3.35,-0.1) rectangle ++(0.18,0.18); \\node[tiny text, anchor=base west] at (3.57,-0.07) {bad: it falls};"
+    )
+    learned = [
+        ("successful retries", practised["plain"]["success"], "ink!40!paper"),
+        ("also good parts of failures", credit["credit_1"]["success"], "ink!78!paper"),
+        ("also, but only clearly good parts", credit["credit_2"]["success"], "ink!78!paper"),
+    ]
+    bars = []
+    for k, (name, number, colour) in enumerate(learned):
+        y = 2.2 - 0.72 * k
+        bars.append(f"\\node[tiny text, anchor=base west, inner sep=0pt] at (-1.02,{y + 0.33:.2f}) {{{name}}};")
+        bars.append(
+            f"\\begin{{scope}}[shift={{(-1.02,0)}}]\\bars{{{y:.2f}}}{{}}{{{0.03 * number['value']:.2f}}}{{{colour}}}{{\\textbf{{{whole(number['value'])}}}}}\\end{{scope}}"
+        )
+    failed, gone = credit["credit_1"]["good_from_failures"]["value"], credit["lost"]["of_good"]["value"]
+    shares = [
+        ("from successful attempts", 100 - failed, "works!80!paper"),
+        ("from failed attempts, not lost yet", failed - gone, "ink!40!paper"),
+        ("from failed attempts, already lost", gone, "fails!85!paper"),
+    ]
+    marks, x = ["\\node[tiny text, anchor=base west, inner sep=0pt] at (0,2.55) {all parts marked good (\\%)};"], 0.0
+    for k, (name, share, colour) in enumerate(shares):
+        width = 4.2 * share / 100
+        marks.append(f"\\fill[{colour}] ({x:.3f},2.05) rectangle ++({width:.3f},0.34);")
+        marks.append(
+            f"\\node[tiny text, anchor=base, text=paper] at ({x + width / 2:.3f},2.16) {{\\textbf{{{whole(share)}}}}};"
+        )
+        marks.append(
+            f"\\fill[{colour}] (0,{1.52 - 0.36 * k:.2f}) rectangle ++(0.18,0.18); \\node[tiny text, anchor=base west] at (0.22,{1.55 - 0.36 * k:.2f}) {{{name}}};"
+        )
+        x += width
+    episodes = "6,048"
+    return macros(
+        {
+            "theMemory": "\n".join(memory),
+            "theQuery": numbers(6.8, 1.4, alike, "ink!60!paper"),
+            "resultsA": pairs(
+                [("in the same state", same), ("in a similar state of another failure", other)], both, 1.95, 1.1
+            ),
+            "reasonsA": "\n".join(chart),
+            "theMotions": "\n".join(motions),
+            "theVerifierEpisodes": episodes,
+            "resultsB": pairs(
+                [
+                    ("of the retries (Transport)", [loop["retries"]["policy"], loop["retries"]["teacher"]]),
+                    (
+                        "of the policy trained on them (Transport)",
+                        [loop["own_retries"]["success"], loop["teacher_retries"]["success"]],
+                    ),
+                    (
+                        "of the policy trained on them (Square)",
+                        [practised["plain"]["success"], practised["rounds"]["1"]["success"]],
+                    ),
+                ],
+                ("ink!40!paper", "ink!78!paper"),
+                2.05,
+                0.82,
+            ),
+            "reasonsB": "\n".join(reasons),
+            "theValue": "\n".join(curve),
+            "resultsC": "\n".join(bars),
+            "reasonsC": "\n".join(marks),
+        }
+    )
+
+
+def ten_motions(wide: float = 2.05, bar: float = 0.5) -> str:
+    """Ten sampled motions and their scores as bars. No scores were recorded one by one, so none are written here."""
+    drawn = []
+    for k, more in enumerate((0.4, 0.1, 0.6, 0.3, 0.5, 1.0, 0.2, 0.6, 0.3, 0.1)):
+        end, best = 0.13 + 0.151 * k, more == 1.0
+        look = "works, line width=1.3pt" if best else "ink!45!paper, line width=0.6pt"
+        drawn.append(
+            f"\\draw[{look}] (0.1,0.72) .. controls (0.75,{0.72 + 0.25 * (end - 0.8):.2f}) and (1.25,{end:.2f}) .. ({wide:.2f},{end:.2f});"
+        )
+        colour = "works" if best else "ink!45!paper"
+        drawn.append(
+            f"\\fill[{colour}] ({wide + 0.09:.2f},{end - 0.045:.3f}) rectangle ++({bar * (0.9 + 0.1 * more):.3f},0.09);"
+        )
+    return "\n".join(drawn)
+
+
+def verifier() -> str:
+    """The verifier: its examples, the network and its use."""
+    told = STUDY["scorer_and_motion"]
+    rows = []
+    for y, colour, label, name in ((2.55, "works!85!paper", 1, "succeeds"), (1.45, "fails!80!paper", 0, "fails")):
+        rows.append(
+            f"\\node[small, anchor=base west, inner sep=0pt] at (0,{y + 0.36:.2f}) {{it {name}: all examples get the label $y={label}$}};"
+        )
+        rows += [f"\\fill[{colour}] ({0.29 * k:.2f},{y:.2f}) rectangle ++(0.24,0.24);" for k in range(16)]
+    rows.append("\\draw[line width=0.6pt] (1.43,1.42) rectangle ++(0.3,0.3); \\draw[flow] (1.58,1.4) -- (1.58,0.98);")
+    rows.append(
+        "\\node[small, anchor=north west, align=left, inner sep=0pt] at (0,0.9) {one example every 0.4 seconds: the situation,\\\\the motion that was planned, and the time};"
+    )
+    rows.append(
+        f"\\node[small, anchor=base west, inner sep=0pt] at (0,-0.18) {{{told['examples']['square']['value']:,.0f} examples on Square,}};"
+    )
+    rows.append(
+        f"\\node[small, anchor=base west, inner sep=0pt] at (0,-0.5) {{{told['examples']['transport']['value']:,.0f} on Transport}};"
+    )
+    apart = told["apart"]
+    choice = [
+        "\\begin{scope}[shift={(0,1.75)}]" + ten_motions(2.1, 0.75) + "\\end{scope}",
+        "\\node[tiny text, anchor=base] at (1.02,3.45) {ten motions};",
+        "\\node[tiny text, anchor=base] at (2.56,3.45) {scores $p$};",
+        "\\draw[flow, works] (1.6,1.7) -- (1.6,1.3);",
+        "\\node[small, anchor=north west, align=left, inner sep=0pt, text=works] at (-0.35,1.22) {the robot carries out 0.4 seconds\\\\of the best one, then again};",
+        f"\\node[small, anchor=north west, align=left, inner sep=0pt] at (-0.35,0.32) {{In {whole(100 - apart['transport']['base']['value'])}\\,\\% of the decisions on\\\\Transport and {whole(100 - apart['square']['base']['value'])}\\,\\% on Square,\\\\the ten scores differ by less than 0.01.}};",
+    ]
+    return macros({"theVerifierEpisodes": "6,048", "theAttempts": "\n".join(rows), "theChoice": "\n".join(choice)})
+
+
+NUMBERS = 16  # in which SOE explores
+LOST = 0.02  # below this value, an attempt counts as lost
 
 
 def ideas() -> str:
@@ -380,6 +618,9 @@ PAGE = {
     "varied": SIDE_BY_SIDE.format(1.66) + "\\bench\\varied\\hand",
     "loop": "\\drawLoop",
     "path": "\\drawPath",
+    "memory": "\\drawMemory",
+    "verifier": "\\drawVerifier",
+    "verifier-net": "\\begin{scope}[shift={(0,4.25)}]\\drawVerifierData\\end{scope}\\drawVerifierNet",
 }
 
 
@@ -417,7 +658,7 @@ def draw_for_the_page() -> None:
                 "\\def\\dark{1}\\input{style}\\input{results}\\input{drawings}"
                 f"\\begin{{document}}\\begin{{paperfigure}}{what}\\end{{paperfigure}}\\end{{document}}"
             )
-            with typeset(document, soe()) as drawing:
+            with typeset(document, tried() if name.startswith(("memory", "verifier")) else soe()) as drawing:
                 (ASSETS / f"draw-{name}.svg").write_text(drawing[0].get_svg_image(text_as_path=True))
     print(", ".join(f"draw-{name}.svg" for name in PAGE))
 
@@ -430,6 +671,8 @@ if __name__ == "__main__":
         "moment",
         "explore",
         "learn",
+        "verifier",
+        "tried",
         "sources",
         "ideas",
         "page",
