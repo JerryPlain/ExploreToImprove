@@ -99,7 +99,7 @@ class NutWorld:
         return over & (nut[..., 2] < 0.02) & (jaws > 0.6 * OPEN)
 
     def observe(self, states: np.ndarray) -> np.ndarray:
-        """What a policy sees, (n, 24): the hand, the nut, the way from the hand to the handle and from the peg to the nut."""
+        """What a policy sees, (n, 23): the hand, the nut, the way from the hand to the handle and from the peg to the nut."""
         yaw, middle, axes = states[:, 4], states[:, 7:10], turn(states[:, 10:14])
         nut_yaw = np.arctan2(axes[:, 1, 0], axes[:, 0, 0])
         way = middle + 0.055 * axes[:, :, 0] - states[:, 1:4]

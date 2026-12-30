@@ -657,6 +657,82 @@ def value_credit(report: Report) -> None:
     report.tree["value_credit"]["auc_curve"] = dict(zip(columns, map(list, zip(*curve, strict=True)), strict=True))
 
 
+def solved_scenes(rows: Table) -> np.ndarray:
+    """One row per scene: the share of the training seeds that solve it in 0, 1, ... 5 of their five tries."""
+    if set(rows["trials"].tolist()) != {5}:
+        raise ValueError("every scene needs five tries")
+    scenes = np.unique(rows["scene"], return_inverse=True)[1]
+    counts = np.zeros((scenes.max() + 1, 6))
+    np.add.at(counts, (scenes, rows["successes"]), 1)
+    return counts / counts.sum(axis=1, keepdims=True)
+
+
+def surer(report: Report) -> None:
+    """Asked after the study: does practice make a policy able to do more, or only surer of what it can do?"""
+    title = "What practice changes: scenes solved in none, some or all of five tries (asked after the study)"
+    report.section("surer", title)
+    trained = {f"round_{number}": f"after round {number}" for number in (1, 2, 3)}
+    policies = {name: square(policy=name) for name in ("base", *trained, "plain_retries")}
+    policies |= {f"people_{count}": square(policy="base", demonstrations=count) for count in (144, 300)}
+    texts = {"base": "before practice", **trained, "plain_retries": "after plain retries"}
+    texts |= {f"people_{count}": f"{count} demonstrations" for count in (144, 300)}
+    against_base = [name for name in policies if name != "base"]
+    surer_on(report, "square", policies, texts, [(name, "base") for name in against_base], "square_tests.csv")
+
+    table = "square_tests.csv"
+    rescued = np.cumsum(read("square_rounds.csv")["rescued"])
+    for own, people in (("round_1", "people_144"), ("round_3", "people_300")):
+        episodes = 60 + int(rescued[int(own[-1]) - 1])
+        text = f"Square, {texts[own]}: episodes learned from, 60 of them from people"
+        report.add(f"square.{own}.episodes", text, episodes, "", "square_rounds.csv")
+        difference = gain(policies[people], policies[own])
+        text = f"Square, {texts[people]} minus {texts[own]}: test success"
+        report.add(f"square.{people}_minus_{own}.success", text, difference, "points", table)
+    minus = [("people_300", "round_3")]
+    surer_on(report, "square", {}, texts, minus, table, policies)
+
+    twice = scene_sums(rows := square(policy="base", group=(1, 2)), rows["successes"])
+    lost = tuple(np.flatnonzero(twice == 0).tolist())
+    text = "Square: scenes that the policy never solves in ten tries before practice"
+    report.add("square.lost.scenes", text, len(lost), "of 200", table)
+    for name in ("round_1", "round_3", "people_144", "people_300"):
+        text = f"Square, {texts[name]}: test success on these scenes"
+        report.add(f"square.lost.{name}", text, success(pick(policies[name], scene=lost)), "%", table)
+
+    table = "transport_tests.csv"
+    policies = {name: pick(read(table), policy=name) for name in ("base", "own_retries", "teacher_retries")}
+    texts = {"base": "before", "own_retries": "after its own rescues", "teacher_retries": "after those with scorer"}
+    pairs = [("own_retries", "base"), ("teacher_retries", "base")]
+    surer_on(report, "transport", policies, texts, pairs, table)
+
+
+def surer_on(
+    report: Report,
+    task: str,
+    shown: dict[str, Table],
+    texts: dict[str, str],
+    pairs: list[tuple[str, str]],
+    table: str,
+    policies: dict[str, Table] | None = None,
+) -> None:
+    """The scenes that every policy in ``shown`` solves never and always, and how pairs of policies differ in them."""
+    solved = {name: solved_scenes(rows) for name, rows in (policies or shown).items()}
+    ends = {"never": 0, "always": 5}
+    for name in shown:
+        for end, column in ends.items():
+            number = bootstrap_mean(solved[name][:, column]).times(100)
+            report.add(
+                f"{task}.{name}.{end}", f"{task.capitalize()}, {texts[name]}: scenes {end} solved", number, "%", table
+            )
+        shares = [round(100 * share, 2) for share in solved[name].mean(axis=0).tolist()]
+        report.tree["surer"][task][name]["scenes_solved_in_0_to_5_tries"] = shares
+    for after, before in pairs:
+        for end, column in ends.items():
+            difference = bootstrap_mean(solved[after][:, column] - solved[before][:, column]).times(100)
+            text = f"{task.capitalize()}, {texts[after]} minus {texts[before]}: scenes {end} solved"
+            report.add(f"{task}.{after}_minus_{before}.{end}", text, difference, "points", table)
+
+
 QUESTIONS = (
     reproduction,
     saved_from_the_middle,
@@ -668,6 +744,7 @@ QUESTIONS = (
     first_loop,
     practice,
     value_credit,
+    surer,
 )
 
 

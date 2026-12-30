@@ -1,8 +1,8 @@
 """The small task from start to end: learn from 40 demonstrations, fail, look back, practise, learn again.
 
     python scripts/nut_study.py                            # one training and one round of practice: minutes on a laptop
-    python scripts/nut_study.py --seeds 10-19 --rounds 3 --ways failures solved human --look-back --jobs 14
-                                                           # the numbers of the README: about eight hours of one core
+    python scripts/nut_study.py --seeds 10-19 --rounds 3 --ways own_failed own_solved shown_failed shown_solved \\
+                                --look-back --jobs 14      # the numbers of the README: about ten hours of one core
 
 Every line of work is one file in results/nut. A file that is already there is not computed again. At the end, the script
 sums up all files of the folder, and with --write it also saves the summary. docs/small_task.md explains the comparisons
@@ -34,11 +34,19 @@ DEMOS = 40  # demonstrations for the first policy
 PRACTICE, TRIES = 200, 10  # new scenes in every round, and more tries at each failure
 TEST, REPEAT = 200, 5  # test scenes, the same for every policy, and tries on each
 LOOK, BACK, AGAIN = 100, 20, 10  # scenes to look back at, tries from every moment, tries with the same first plan
-WAYS = {
-    "failures": "own rescues of failed scenes",
-    "solved": "own successes on scenes it solves at once",
-    "human": "demonstrations of the rescued scenes",
+WAYS = {  # where the new episodes of a round come from: who solves the scene, and what the policy had made of it before
+    "own_failed": "failed scenes, solved by the policy itself after more tries",
+    "own_solved": "as many scenes it had solved at once, by the policy itself",
+    "shown_failed": "the same failed scenes, shown by the demonstrator",
+    "shown_solved": "the same solved scenes, shown by the demonstrator",
 }
+
+COMPARED = (  # does it matter where the scenes come from, and who solves them?
+    ("own_failed", "own_solved"),
+    ("shown_failed", "own_failed"),
+    ("shown_failed", "shown_solved"),
+    ("shown_solved", "own_solved"),
+)
 
 
 def demonstrations(world: NutWorld, seed: int) -> list[np.ndarray]:
@@ -61,10 +69,13 @@ def examine(world: NutWorld, policy) -> dict:
     return {"solved": done.reshape(TEST, REPEAT).sum(axis=1).tolist(), "spread": spread(world, policy, moments)}
 
 
-def practise(world: NutWorld, seed: int, way: str, rounds: int) -> dict:
-    """Rounds of practice. The three ways differ in one thing only: which episodes are added to the lessons."""
-    learned = demonstrations(world, seed)
-    policy = train(world, learned, seed)
+def practise(world: NutWorld, seed: int, way: str, rounds: int, keep: dict | None = None) -> dict:
+    """Rounds of practice. The four ways differ in one thing only: which episodes are added to the lessons.
+
+    The policy of every round is put into ``keep``, if there is one.
+    """
+    learned, keep = demonstrations(world, seed), {} if keep is None else keep
+    policy = keep[0] = train(world, learned, seed)
     result = [{"episodes": len(learned), **examine(world, policy)}]
     for number in range(1, rounds + 1):
         rng = np.random.default_rng([seed, number])
@@ -72,15 +83,18 @@ def practise(world: NutWorld, seed: int, way: str, rounds: int) -> dict:
         paths, done = go_on(world, policy, states, 0, rng)
         failed = np.flatnonzero(~done)
         rescued, used = try_again(world, policy, states[failed], TRIES, rng)
-        if way == "failures":
-            new = list(rescued.values())
-        elif way == "solved":  # as many, but from scenes that need no practice
-            new = [cut(world, paths[row]) for row in rng.permutation(np.flatnonzero(done))[: len(rescued)]]
-        else:  # the same scenes, but somebody shows how it is done
-            shown = demonstrate(world, states[failed[sorted(rescued)]], 1_000 * number + seed)
+        who, where = way.split("_")
+        if where == "failed":  # those that were rescued: a scene that no try has solved is not shown either
+            scenes = failed[sorted(rescued)]
+        else:  # as many of those that needed no practice
+            scenes = rng.permutation(np.flatnonzero(done))[: len(rescued)]
+        if who == "shown":
+            shown = demonstrate(world, states[scenes], 1_000 * number + seed)
             new = [cut(world, path) for path in shown[world.solved(shown).any(axis=1)]]
+        else:
+            new = list(rescued.values()) if where == "failed" else [cut(world, paths[scene]) for scene in scenes]
         learned += new
-        policy = train(world, learned, 1_000 * number + seed)
+        policy = keep[number] = train(world, learned, 1_000 * number + seed)
         practice = {"failed": len(failed), "used": used.tolist(), "added": len(new)}
         result.append({**practice, "episodes": len(learned), **examine(world, policy)})
     return {"rounds": result}
@@ -145,6 +159,12 @@ def share(rounds: list[dict], number: int, times: int) -> float:
     return 100 * float(np.mean(np.array(rounds[number]["solved"]) == times))
 
 
+def rate_where_never(rounds: list[dict], number: int) -> float:
+    """Success in the test scenes that the first policy has solved in none of its tries."""
+    never = np.array(rounds[0]["solved"]) == 0
+    return 100 * float(np.mean(np.array(rounds[number]["solved"])[never])) / REPEAT
+
+
 def estimate(values: list[float]) -> dict:
     """The mean of one value per seed, with an interval where there are enough of them."""
     names = ("value", "low", "high")
@@ -177,6 +197,7 @@ def summary(folder: Path) -> dict:
             for name in ("spread", "episodes"):
                 row[name] = estimate([run[number][name] for run in runs.values()])
             if number:
+                row["where_never_before"] = estimate([rate_where_never(run, number) for run in runs.values()])
                 row["gain"] = estimate([rate(run, number) - rate(run, number - 1) for run in runs.values()])
                 row["gain_so_far"] = estimate([rate(run, number) - rate(run, 0) for run in runs.values()])
                 row["failed"] = estimate([run[number]["failed"] for run in runs.values()])
@@ -186,7 +207,7 @@ def summary(folder: Path) -> dict:
                 )
             rounds.append(row)
         told["practice"][way] = rounds
-    for one, other in (("solved", "failures"), ("human", "failures")):
+    for one, other in COMPARED:
         both = sorted(files[one].keys() & files[other].keys())
         pairs = [(files[one][seed]["rounds"], files[other][seed]["rounds"]) for seed in both]
         last = min((min(len(a), len(b)) for a, b in pairs), default=0)
@@ -268,16 +289,17 @@ def tell(told: dict) -> None:
             if number:
                 line += f", gain {text(row['gain'], '', '+')}, {row['failed']['value']:.0f} failures, {row['rescued']['value']:.0f} % rescued"
             print(line)
-    for name in ("solved_minus_failures", "human_minus_failures"):
-        if told[name]:
-            print(f"\n{name.replace('_', ' ')}, round by round: " + "; ".join(text(row, "", "+") for row in told[name]))
+    for one, other in COMPARED:
+        if told[f"{one}_minus_{other}"]:
+            rows = "; ".join(text(row, "", "+") for row in told[f"{one}_minus_{other}"])
+            print(f"\n{one} minus {other}, round by round: {rows}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seeds", default="0", help="for example 0, 0,1,2 or 10-19")
     parser.add_argument("--rounds", type=int, default=1)
-    parser.add_argument("--ways", nargs="*", default=["failures"], choices=list(WAYS))
+    parser.add_argument("--ways", nargs="*", default=["own_failed"], choices=list(WAYS))
     parser.add_argument("--look-back", action="store_true", help="also go back to every moment of some failures")
     parser.add_argument("--jobs", type=int, default=1, help="how many to compute at the same time, with one core each")
     parser.add_argument("--folder", type=Path, default=Path("results/nut"))

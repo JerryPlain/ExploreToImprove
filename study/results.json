@@ -2211,5 +2211,504 @@
     4
    ]
   }
+ },
+ "surer": {
+  "title": "What practice changes: scenes solved in none, some or all of five tries (asked after the study)",
+  "square": {
+   "base": {
+    "never": {
+     "what": "Square, before practice: scenes never solved",
+     "value": 10.5,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 6.5,
+     "high": 15.0
+    },
+    "always": {
+     "what": "Square, before practice: scenes always solved",
+     "value": 21.5,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 16.0,
+     "high": 27.5
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     10.5,
+     10.5,
+     15.0,
+     21.5,
+     21.0,
+     21.5
+    ]
+   },
+   "round_1": {
+    "never": {
+     "what": "Square, after round 1: scenes never solved",
+     "value": 11.6667,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 7.8333,
+     "high": 16.0
+    },
+    "always": {
+     "what": "Square, after round 1: scenes always solved",
+     "value": 44.3333,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 39.0,
+     "high": 50.0
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     11.67,
+     4.83,
+     8.17,
+     11.17,
+     19.83,
+     44.33
+    ],
+    "episodes": {
+     "what": "Square, after round 1: episodes learned from, 60 of them from people",
+     "value": 157.0,
+     "unit": "",
+     "table": "square_rounds.csv"
+    }
+   },
+   "round_2": {
+    "never": {
+     "what": "Square, after round 2: scenes never solved",
+     "value": 10.1667,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 6.6667,
+     "high": 14.0
+    },
+    "always": {
+     "what": "Square, after round 2: scenes always solved",
+     "value": 50.8333,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 45.5,
+     "high": 56.1667
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     10.17,
+     6.67,
+     7.0,
+     10.33,
+     15.0,
+     50.83
+    ]
+   },
+   "round_3": {
+    "never": {
+     "what": "Square, after round 3: scenes never solved",
+     "value": 12.0,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 8.1667,
+     "high": 16.3333
+    },
+    "always": {
+     "what": "Square, after round 3: scenes always solved",
+     "value": 52.5,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 46.8333,
+     "high": 58.1667
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     12.0,
+     5.17,
+     6.5,
+     8.0,
+     15.83,
+     52.5
+    ],
+    "episodes": {
+     "what": "Square, after round 3: episodes learned from, 60 of them from people",
+     "value": 293.0,
+     "unit": "",
+     "table": "square_rounds.csv"
+    }
+   },
+   "plain_retries": {
+    "never": {
+     "what": "Square, after plain retries: scenes never solved",
+     "value": 12.0,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 8.1667,
+     "high": 16.1667
+    },
+    "always": {
+     "what": "Square, after plain retries: scenes always solved",
+     "value": 43.8333,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 38.3333,
+     "high": 49.3333
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     12.0,
+     7.67,
+     8.0,
+     12.0,
+     16.5,
+     43.83
+    ]
+   },
+   "people_144": {
+    "never": {
+     "what": "Square, 144 demonstrations: scenes never solved",
+     "value": 7.5,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 4.0,
+     "high": 11.5
+    },
+    "always": {
+     "what": "Square, 144 demonstrations: scenes always solved",
+     "value": 51.5,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 44.5,
+     "high": 58.5
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     7.5,
+     2.0,
+     7.0,
+     11.0,
+     21.0,
+     51.5
+    ]
+   },
+   "people_300": {
+    "never": {
+     "what": "Square, 300 demonstrations: scenes never solved",
+     "value": 4.0,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 1.5,
+     "high": 7.0
+    },
+    "always": {
+     "what": "Square, 300 demonstrations: scenes always solved",
+     "value": 64.0,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 57.5,
+     "high": 70.5
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     4.0,
+     5.5,
+     5.0,
+     4.0,
+     17.5,
+     64.0
+    ]
+   },
+   "round_1_minus_base": {
+    "never": {
+     "what": "Square, after round 1 minus before practice: scenes never solved",
+     "value": 1.1667,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -2.5,
+     "high": 4.8333
+    },
+    "always": {
+     "what": "Square, after round 1 minus before practice: scenes always solved",
+     "value": 22.8333,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 16.5,
+     "high": 29.0
+    }
+   },
+   "round_2_minus_base": {
+    "never": {
+     "what": "Square, after round 2 minus before practice: scenes never solved",
+     "value": -0.3333,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -4.0,
+     "high": 3.1667
+    },
+    "always": {
+     "what": "Square, after round 2 minus before practice: scenes always solved",
+     "value": 29.3333,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 22.5,
+     "high": 36.0
+    }
+   },
+   "round_3_minus_base": {
+    "never": {
+     "what": "Square, after round 3 minus before practice: scenes never solved",
+     "value": 1.5,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -2.3333,
+     "high": 5.3333
+    },
+    "always": {
+     "what": "Square, after round 3 minus before practice: scenes always solved",
+     "value": 31.0,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 24.5,
+     "high": 37.5
+    }
+   },
+   "plain_retries_minus_base": {
+    "never": {
+     "what": "Square, after plain retries minus before practice: scenes never solved",
+     "value": 1.5,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -1.8333,
+     "high": 4.6667
+    },
+    "always": {
+     "what": "Square, after plain retries minus before practice: scenes always solved",
+     "value": 22.3333,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 15.5,
+     "high": 29.0
+    }
+   },
+   "people_144_minus_base": {
+    "never": {
+     "what": "Square, 144 demonstrations minus before practice: scenes never solved",
+     "value": -3.0,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -8.0,
+     "high": 2.0
+    },
+    "always": {
+     "what": "Square, 144 demonstrations minus before practice: scenes always solved",
+     "value": 30.0,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 21.5,
+     "high": 38.5
+    }
+   },
+   "people_300_minus_base": {
+    "never": {
+     "what": "Square, 300 demonstrations minus before practice: scenes never solved",
+     "value": -6.5,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -11.5,
+     "high": -1.5
+    },
+    "always": {
+     "what": "Square, 300 demonstrations minus before practice: scenes always solved",
+     "value": 42.5,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 33.5,
+     "high": 51.0
+    }
+   },
+   "people_144_minus_round_1": {
+    "success": {
+     "what": "Square, 144 demonstrations minus after round 1: test success",
+     "value": 6.9667,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 2.0667,
+     "high": 11.8667
+    }
+   },
+   "people_300_minus_round_3": {
+    "success": {
+     "what": "Square, 300 demonstrations minus after round 3: test success",
+     "value": 9.9,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 4.5,
+     "high": 15.2667
+    },
+    "never": {
+     "what": "Square, 300 demonstrations minus after round 3: scenes never solved",
+     "value": -8.0,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -12.8333,
+     "high": -3.3333
+    },
+    "always": {
+     "what": "Square, 300 demonstrations minus after round 3: scenes always solved",
+     "value": 11.5,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 3.3333,
+     "high": 19.5
+    }
+   },
+   "lost": {
+    "scenes": {
+     "what": "Square: scenes that the policy never solves in ten tries before practice",
+     "value": 17.0,
+     "unit": "of 200",
+     "table": "square_tests.csv"
+    },
+    "round_1": {
+     "what": "Square, after round 1: test success on these scenes",
+     "value": 19.6078,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 5.8824,
+     "high": 36.4706
+    },
+    "round_3": {
+     "what": "Square, after round 3: test success on these scenes",
+     "value": 30.9804,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 14.1176,
+     "high": 49.0196
+    },
+    "people_144": {
+     "what": "Square, 144 demonstrations: test success on these scenes",
+     "value": 50.5882,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 32.9412,
+     "high": 69.4118
+    },
+    "people_300": {
+     "what": "Square, 300 demonstrations: test success on these scenes",
+     "value": 70.5882,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 52.9412,
+     "high": 87.0588
+    }
+   }
+  },
+  "transport": {
+   "base": {
+    "never": {
+     "what": "Transport, before: scenes never solved",
+     "value": 7.5,
+     "unit": "%",
+     "table": "transport_tests.csv",
+     "low": 4.0,
+     "high": 11.5
+    },
+    "always": {
+     "what": "Transport, before: scenes always solved",
+     "value": 11.0,
+     "unit": "%",
+     "table": "transport_tests.csv",
+     "low": 7.0,
+     "high": 15.5
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     7.5,
+     12.0,
+     24.5,
+     24.0,
+     21.0,
+     11.0
+    ]
+   },
+   "own_retries": {
+    "never": {
+     "what": "Transport, after its own rescues: scenes never solved",
+     "value": 1.0,
+     "unit": "%",
+     "table": "transport_tests.csv",
+     "low": 0.0,
+     "high": 2.5
+    },
+    "always": {
+     "what": "Transport, after its own rescues: scenes always solved",
+     "value": 26.0,
+     "unit": "%",
+     "table": "transport_tests.csv",
+     "low": 20.0,
+     "high": 32.0
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     1.0,
+     9.0,
+     13.5,
+     23.5,
+     27.0,
+     26.0
+    ]
+   },
+   "teacher_retries": {
+    "never": {
+     "what": "Transport, after those with scorer: scenes never solved",
+     "value": 2.5,
+     "unit": "%",
+     "table": "transport_tests.csv",
+     "low": 0.5,
+     "high": 5.0
+    },
+    "always": {
+     "what": "Transport, after those with scorer: scenes always solved",
+     "value": 25.0,
+     "unit": "%",
+     "table": "transport_tests.csv",
+     "low": 19.0,
+     "high": 31.0
+    },
+    "scenes_solved_in_0_to_5_tries": [
+     2.5,
+     4.0,
+     18.0,
+     17.5,
+     33.0,
+     25.0
+    ]
+   },
+   "own_retries_minus_base": {
+    "never": {
+     "what": "Transport, after its own rescues minus before: scenes never solved",
+     "value": -6.5,
+     "unit": "points",
+     "table": "transport_tests.csv",
+     "low": -10.5,
+     "high": -2.5
+    },
+    "always": {
+     "what": "Transport, after its own rescues minus before: scenes always solved",
+     "value": 15.0,
+     "unit": "points",
+     "table": "transport_tests.csv",
+     "low": 8.0,
+     "high": 22.0
+    }
+   },
+   "teacher_retries_minus_base": {
+    "never": {
+     "what": "Transport, after those with scorer minus before: scenes never solved",
+     "value": -5.0,
+     "unit": "points",
+     "table": "transport_tests.csv",
+     "low": -9.0,
+     "high": -1.0
+    },
+    "always": {
+     "what": "Transport, after those with scorer minus before: scenes always solved",
+     "value": 14.0,
+     "unit": "points",
+     "table": "transport_tests.csv",
+     "low": 7.0,
+     "high": 21.0
+    }
+   }
+  }
  }
 }

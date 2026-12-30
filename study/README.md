@@ -85,6 +85,24 @@ interval is on that side.
 | 13. Can the good parts of failed attempts teach something? | At step 96 the value model tells later success from later failure with an AUC surely above 0.6. | no; the next step was run all the same | 0.626 [0.583, 0.669] |
 | | Learning from the parts called good is surely better than plain retries. | no, surely worse, twice | -6.0 points [-9.5, -2.6] and -7.7 points [-11.2, -4.3] |
 
+One more question was asked after the study, when the tables were complete, so no rule was fixed beforehand: **what does
+practice change?** Every test scene was tried five times by every policy. Counting the scenes that are solved in none and
+in all of these tries shows it:
+
+| | never solved | always solved |
+|---|---|---|
+| Square, before practice | 10.5 % [6.5, 15.0] | 21.5 % [16.0, 27.5] |
+| Square, after round 3 | 12.0 % [8.2, 16.3] | 52.5 % [46.8, 58.2] |
+| Square, 300 demonstrations instead of 60 | 4.0 % [1.5, 7.0] | 64.0 % [57.5, 70.5] |
+| Transport, before practice | 7.5 % [4.0, 11.5] | 11.0 % [7.0, 15.5] |
+| Transport, after one round on its own rescues | 1.0 % [0.0, 2.5] | 26.0 % [20.0, 32.0] |
+
+On both tasks, practice more than doubles the scenes that the policy always solves. On Square, that is all it does: the
+scenes it never solves stay (+1.5 points [-2.3, +5.3]), while more demonstrations from people surely remove some of them
+(-6.5 points [-11.5, -1.5]). On Transport, the few scenes that were never solved nearly vanish (-6.5 points [-10.5, -2.5]).
+After three rounds, the policy on Square has learned from nearly as many episodes, 293, as the one with 300
+demonstrations, and that one is surely better (+9.9 points [+4.5, +15.3]). It was trained with one seed only.
+
 Question 8 also had side experiments that are not in these tables. In short: without a scorer, no gentler use of SOE's
 perturbation was surely better than plain retries, and a scorer that could also pick SOE's candidates did no better than
 one that picked among the policy's own.
@@ -339,11 +357,12 @@ Numbers copied from the notes of the study, because the data behind them were no
 ## `results.json`
 
 One entry per topic: `reproduction`, `saved_from_the_middle`, `skill_or_luck`, `transfer`, `which_rescue`,
-`when_to_step_in`, `picking`, `first_loop`, `practice` and `value_credit`. Every number has the same fields:
+`when_to_step_in`, `picking`, `first_loop`, `practice`, `value_credit` and `surer`. Every number has the same fields:
 
 ```json
 {"what": "gain from picking", "value": 11.3, "unit": "points", "table": "transport_tests.csv", "low": 7.3, "high": 15.4}
 ```
 
 `low` and `high` are the 95 % interval; plain counts have none. Shares are in percent and differences in points.
-`value_credit.auc_curve` holds the whole curve of the value model, step by step.
+`value_credit.auc_curve` holds the whole curve of the value model, step by step, and `scenes_solved_in_0_to_5_tries` the
+share of the scenes that a policy solves in none, one, ... all of its five tries.

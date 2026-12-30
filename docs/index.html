@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FailForward: What Makes a Robot Policy Improve from Its Own Failures</title>
+    <meta name="description" content="A robot misses. Go back to any moment and let it try again: the physics and the policy run live in your browser. And a study of what its failures can teach it." />
+    <meta property="og:title" content="FailForward: What Makes a Robot Policy Improve from Its Own Failures" />
+    <meta property="og:description" content="A robot misses. Go back to any moment and let it try again: the physics and the policy run live in your browser." />
+    <meta property="og:image" content="https://jerryplain.github.io/assets/img/projects/failforward.jpg" />
+    <meta name="theme-color" content="#0e141c" />
+    <link rel="icon" href="https://jerryplain.github.io/assets/img/sz-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap" />
+    <link rel="stylesheet" href="demo/showcase.css?v=1" />
+    <link rel="stylesheet" href="demo/chart.css?v=1" />
+    <link rel="stylesheet" href="demo/demo.css?v=1" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "mujoco": "https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.2.0/mujoco.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="bar">
+        <a class="bar__me" href="https://jerryplain.github.io/"><img src="https://jerryplain.github.io/assets/img/sz-mark.svg" alt="" />Shijie Zhou</a>
+        <nav class="bar__links">
+          <a href="https://github.com/JerryPlain/FailForward">Code</a>
+          <a href="#video">Video</a>
+          <a href="#blog">Blog</a>
+        </nav>
+      </header>
+
+      <main>
+        <div class="hero">
+          <div>
+            <h1>FailForward</h1>
+            <p class="hero__line">A robot misses. Go back to any moment, and let it try again.</p>
+            <a class="watch" href="#video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i>Watch it explained <span>2:59</span></a>
+          </div>
+          <dl class="story">
+            <div>
+              <dt>Why</dt>
+              <dd>A robot that has learned from a few demonstrations still fails in every second attempt. These failures are expensive, and usually they are <b>thrown away</b>.</dd>
+            </div>
+            <div>
+              <dt>Goal</dt>
+              <dd>Find out what a failure is good for: <b>can it be saved</b>, what does a rescue teach, and how far does a robot get that practises on its own failures?</dd>
+            </div>
+            <div>
+              <dt>Outcome</dt>
+              <dd>One round of retries and learning brings <b>10 to 16 points</b> more success. It makes the robot surer, but not abler: after two rounds, only new demonstrations help.</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="stage" id="stage" data-label="A gantry robot puts a square nut on a square peg; drag the nut to move or turn it, drag the board to look around">
+          <p class="stage__wait">Waking the robot</p>
+          <p class="say" id="say" aria-live="polite"></p>
+          <p class="hint" id="hint">Your turn: drag the white dot back, or the nut to another place</p>
+          <div class="desk">
+            <div class="time">
+              <div class="time__line">
+                <div id="bars" aria-hidden="true"></div>
+                <input type="range" id="time" min="0" max="300" value="0" step="1" aria-label="Moment of the attempt" />
+              </div>
+              <output id="clock">0.0 s</output>
+            </div>
+            <div class="acts">
+              <button type="button" class="btn btn--go" id="again">Try again <em id="from">from the start</em></button>
+              <button type="button" class="btn" id="many">20 tries from here</button>
+              <button type="button" class="btn" id="every">20 from every moment</button>
+              <button type="button" class="btn" id="new">New scene</button>
+            </div>
+          </div>
+        </div>
+        <div class="under">
+          <div class="brains">
+            <span>The robot</span>
+            <div class="seg" role="group" aria-label="Which policy acts">
+              <button type="button" data-policy="base" class="is-on">before practice</button>
+              <button type="button" data-policy="own_1">after round 1</button>
+              <button type="button" data-policy="own_2">2</button>
+              <button type="button" data-policy="own_3">3</button>
+              <button type="button" data-policy="shown_1">shown instead</button>
+            </div>
+          </div>
+          <p>Live, not a video: the physics and the network run in your browser.</p>
+        </div>
+
+        <section class="part" id="video">
+          <h2>The project, explained</h2>
+          <p class="part__line">What the problem is, how it is solved, and what comes out of it. With a voice, and with captions.</p>
+          <div class="told">
+            <video controls playsinline preload="none" width="1920" height="1080" poster="assets/explained.jpg?v=1" src="assets/explained.mp4?v=1"></video>
+            <button type="button" aria-label="Play the video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i></button>
+          </div>
+        </section>
+
+        <section class="part" id="practice">
+          <h2>Practice makes it surer, not abler</h2>
+          <p class="part__line">The robot tries its failures again, keeps what works and learns from it. Every dot is one of 200 test scenes, and each scene is tried five times.</p>
+          <div class="choose">
+            <div class="seg" id="task" role="group" aria-label="Task">
+              <button type="button" data-task="small">The small task above</button>
+              <button type="button" data-task="square">Square, from RoboMimic</button>
+            </div>
+            <div class="seg" id="round" role="group" aria-label="Policy"></div>
+          </div>
+          <div class="scenes">
+            <div id="dots"></div>
+            <dl class="counts">
+              <div style="--c: var(--other)"><i></i><dt>never solved</dt><dd id="never"></dd></div>
+              <div style="--c: rgb(111 171 236 / 0.4)"><i></i><dt>sometimes</dt><dd id="sometimes"></dd></div>
+              <div style="--c: #8fc2f8"><i></i><dt>always solved</dt><dd id="always"></dd></div>
+            </dl>
+            <p class="scenes__say"><b><span id="rate"></span> % of all tries succeed.</b> <span id="lesson"></span></p>
+          </div>
+          <p class="fine" id="dots-note"></p>
+        </section>
+
+        <section class="part" id="ideas">
+          <h2>What helps, and what does not</h2>
+          <p class="part__line">Every idea of the study, measured against the simplest thing one could do instead. The dot is the effect in points of success, the line the range that holds it with 95 % certainty.</p>
+          <div class="ideas" id="ideas-list"></div>
+          <p class="fine">
+            RoboMimic's tasks Square (one arm puts a nut on a peg) and Transport (two arms hand over a hammer). The rule for each idea was written down before its runs.
+            <a href="https://github.com/JerryPlain/FailForward/blob/main/study/README.md">All rules, tables and numbers</a>
+          </p>
+        </section>
+
+        <section class="part" id="real">
+          <h2>Failures of the study</h2>
+          <p class="part__line">Left, an attempt that failed. Right, the same attempt up to the gold dot, and from there the policy goes on with other random numbers for a second.</p>
+          <div class="choose"><div class="seg" id="failure" role="group" aria-label="Failure"></div></div>
+          <div class="real">
+            <figure><video muted playsinline preload="none"></video><figcaption style="--c: var(--other)"><b>failed</b></figcaption></figure>
+            <figure><video muted playsinline preload="none"></video><figcaption style="--c: var(--ours)"><b>rescued</b> <span id="failure-from"></span></figcaption></figure>
+            <div id="failure-chart"></div>
+          </div>
+          <p class="real__say" id="failure-about"></p>
+        </section>
+
+        <section class="part" id="how">
+          <h2>How it works</h2>
+          <div class="how"></div>
+        </section>
+
+        <section class="part blog" id="blog">
+          <div>
+            <h2>Behind the project</h2>
+            <p class="part__line">Curious about the implementation details, the dead ends, and my thoughts on where this goes next? I am writing them up on my blog.</p>
+          </div>
+          <a class="blog__go" href="https://jerryplain.github.io/blog/">
+            <span>Visit my blog<svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg></span>
+            <em>Post coming soon</em>
+          </a>
+        </section>
+
+        <section class="part">
+          <h2>More projects</h2>
+          <div class="more">
+            <a href="https://jerryplain.github.io/RecoveryLadder/">
+              <span class="more__pic"><img src="https://jerryplain.github.io/assets/img/projects/recoveryladder.jpg" alt="" loading="lazy" width="960" height="600" /></span>
+              <b>RecoveryLadder</b>
+              <span>Recovery of failed robot tasks</span>
+            </a>
+            <a href="https://jerryplain.github.io/AiNexGym/">
+              <span class="more__pic"><img src="https://jerryplain.github.io/assets/img/projects/ainexgym.jpg" alt="" loading="lazy" width="960" height="600" /></span>
+              <b>AiNexGym</b>
+              <span>A small humanoid that learned to walk</span>
+            </a>
+            <a href="https://jerryplain.github.io/TreeTutor/">
+              <span class="more__pic"><img src="https://jerryplain.github.io/assets/img/projects/treetutor.jpg" alt="" loading="lazy" width="960" height="600" /></span>
+              <b>TreeTutor</b>
+              <span>Training a language model with its own mistakes</span>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span>Shijie Zhou, 2026</span>
+        <a href="https://jerryplain.github.io/projects/">All projects</a>
+      </footer>
+    </div>
+    <script type="module" src="demo/app.js?v=1"></script>
+    <script type="module" src="demo/told.js?v=1"></script>
+  </body>
+</html>

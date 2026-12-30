@@ -66,6 +66,13 @@ REPORTED = {
     "value_credit.credit_1.minus_plain": [-6.0, -9.5, -2.6],
     "value_credit.credit_2.minus_plain": [-7.7, -11.2, -4.3],
     "value_credit.auc_by_step.96": [0.626, 0.582, 0.670],
+    "surer.square.round_3_minus_base.never": [1.5, -2.3, 5.3],
+    "surer.square.round_3_minus_base.always": [31.0, 24.5, 37.5],
+    "surer.square.people_300_minus_round_3.never": [-8.0, -12.8, -3.3],
+    "surer.square.people_300_minus_round_3.success": [9.9, 4.5, 15.3],
+    "surer.square.round_3.episodes": [293],
+    "surer.transport.own_retries_minus_base.never": [-6.5, -10.5, -2.5],
+    "surer.transport.own_retries_minus_base.always": [15.0, 8.0, 22.0],
 }
 
 
