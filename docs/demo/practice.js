@@ -7,7 +7,7 @@ const LESSONS = {
     own_1: "It has learned from its own rescues. This one round brings the most: twice as many scenes always work.",
     own_2: "The second round adds little.",
     own_3: "So does the third. What is left are scenes that it cannot solve by itself, or only by luck.",
-    shown_1: "As many new episodes as in round 1, but a demonstrator has solved the scenes, not the robot. Now even the pink ones are gone.",
+    shown_1: "As many new episodes as in round 1, but a demonstrator has solved the scenes, not the robot. Hardly a pink one is left.",
   },
   square: {
     base: "It has learned from 60 demonstrations by people. Most scenes are a matter of luck here, too.",
@@ -19,7 +19,7 @@ const LESSONS = {
 };
 const NOTES = {
   small: "Click a dot to watch the scene live. This is one of ten trainings, the one nearest to the average.",
-  square: "Policies that see the positions of robot and nut. In the retries, a learned scorer picked the actions; without it, the first round brings the same. Of three trainings, this is the first.",
+  square: "Policies that see the positions of robot and nut. In the retries, a learned scorer picked the actions; without it, the first round brings about as much. Of three trainings, this is the first.",
 };
 
 export async function practice(results, open) {
@@ -82,4 +82,30 @@ export async function practice(results, open) {
       draw();
     });
   draw();
+  who(told.tasks.small);
+}
+
+/** Four sources of new episodes: solved by the robot itself or shown, in scenes it had failed or solved before. */
+function who({ ways, order }) {
+  const host = $("who-solves");
+  const head = (words, name) => {
+    const el = document.createElement("p");
+    el.className = name;
+    el.innerHTML = words;
+    host.append(el);
+  };
+  head("", "who__corner");
+  head("solved by the robot itself", "who__col");
+  head("shown by a demonstrator", "who__col");
+  for (const [scenes, words] of [["failed", "scenes where it had <b>failed</b>"], ["solved", "scenes where it had <b>succeeded</b>"]]) {
+    head(words, "who__row");
+    for (const by of ["own", "shown"]) {
+      const { solved, average } = ways[`${by}_${scenes}`];
+      const cell = document.createElement("div");
+      cell.className = `who__cell is-${by}`;
+      const times = order.map((scene) => solved[scene]).sort((a, b) => a - b);
+      cell.innerHTML = `<div class="who__dots">${times.map((n) => `<i data-times="${n}"></i>`).join("")}</div><p><b>${average.toFixed(0)}<small> %</small></b> <span>of all tries succeed</span></p>`;
+      host.append(cell);
+    }
+  }
 }

@@ -87,7 +87,13 @@ def small_task() -> dict:
             "solved": solved,
             "average": {name: row[name]["value"] for name in ("solved", "never", "always")},
         }
-    return {"order": in_order(policies["base"]["solved"], policies["own_3"]["solved"]), "policies": policies}
+    # who solves the scenes of one round, and which scenes they are
+    ways = {}
+    for way in WAYS:
+        solved = json.loads((RESULTS / f"{way}_{SEED}.json").read_text())["rounds"][1]["solved"]
+        ways[way] = {"solved": solved, "average": told[way][1]["solved"]["value"]}
+    order = in_order(policies["base"]["solved"], policies["own_3"]["solved"])
+    return {"order": order, "policies": policies, "ways": ways}
 
 
 def square_task() -> dict:

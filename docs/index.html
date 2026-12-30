@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap" />
-    <link rel="stylesheet" href="demo/showcase.css?v=1" />
+    <link rel="stylesheet" href="demo/showcase.css?v=d87dbe57ab" />
     <link rel="stylesheet" href="demo/chart.css?v=1" />
     <link rel="stylesheet" href="demo/demo.css?v=1" />
     <script type="importmap">
@@ -42,7 +42,7 @@
           <div>
             <h1>FailForward</h1>
             <p class="hero__line">A robot misses. Go back to any moment, and let it try again.</p>
-            <a class="watch" href="#video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i>Watch it explained <span>2:59</span></a>
+            <a class="watch" href="#video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i>Watch it explained <span>2:31</span></a>
           </div>
           <dl class="story">
             <div>
@@ -55,7 +55,7 @@
             </div>
             <div>
               <dt>Outcome</dt>
-              <dd>One round of retries and learning brings <b>10 to 16 points</b> more success. It makes the robot surer, but not abler: after two rounds, only new demonstrations help.</dd>
+              <dd>One round of plain retries brings <b>10 to 15 points</b>, and nothing cleverer beats it. Then it dries up. From there on, <b>who solves the scene</b> counts most: somebody has to show it.</dd>
             </div>
           </dl>
         </div>
@@ -98,13 +98,13 @@
           <h2>The project, explained</h2>
           <p class="part__line">What the problem is, how it is solved, and what comes out of it. With a voice, and with captions.</p>
           <div class="told">
-            <video controls playsinline preload="none" width="1920" height="1080" poster="assets/explained.jpg?v=1" src="assets/explained.mp4?v=1"></video>
+            <video controls playsinline preload="none" width="1920" height="1080" poster="assets/explained.jpg?v=1b26ae2e" src="assets/explained.mp4?v=1b26ae2e"></video>
             <button type="button" aria-label="Play the video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i></button>
           </div>
         </section>
 
         <section class="part" id="practice">
-          <h2>Practice makes it surer, not abler</h2>
+          <h2>What practice changes</h2>
           <p class="part__line">The robot tries its failures again, keeps what works and learns from it. Every dot is one of 200 test scenes, and each scene is tried five times.</p>
           <div class="choose">
             <div class="seg" id="task" role="group" aria-label="Task">
@@ -125,19 +125,30 @@
           <p class="fine" id="dots-note"></p>
         </section>
 
+        <section class="part" id="who">
+          <h2>Who should solve the scene?</h2>
+          <p class="part__line">After one round, practice brings little more. So where should the next episodes come from? Four sources, as many episodes from each, and the same 200 test scenes afterwards.</p>
+          <div class="who" id="who-solves"></div>
+          <p class="who__say">
+            <b>Who solves a scene matters most, and which scene it is matters little.</b> The robot's own rescues work, but they also teach the detours: in 18 % of them it had
+            to grasp the nut a second time, in demonstrations never.
+          </p>
+          <p class="fine">The small task above, one round. The dots show one of ten trainings, the numbers are the average of all ten. The demonstrator is a program that moves like a person with a joystick.</p>
+        </section>
+
         <section class="part" id="ideas">
-          <h2>What helps, and what does not</h2>
-          <p class="part__line">Every idea of the study, measured against the simplest thing one could do instead. The dot is the effect in points of success, the line the range that holds it with 95 % certainty.</p>
+          <h2>Every idea, one by one</h2>
+          <p class="part__line">Each is measured against the simplest thing one could do instead. The dot is the effect in points of success, and the line holds it with 95 % certainty.</p>
           <div class="ideas" id="ideas-list"></div>
           <p class="fine">
-            RoboMimic's tasks Square (one arm puts a nut on a peg) and Transport (two arms hand over a hammer). The rule for each idea was written down before its runs.
+            Square (one arm puts a nut on a peg) and Transport (two arms hand over a hammer) come from RoboMimic. The rule for each idea was written down before its runs.
             <a href="https://github.com/JerryPlain/FailForward/blob/main/study/README.md">All rules, tables and numbers</a>
           </p>
         </section>
 
         <section class="part" id="real">
-          <h2>Failures of the study</h2>
-          <p class="part__line">Left, an attempt that failed. Right, the same attempt up to the gold dot, and from there the policy goes on with other random numbers for a second.</p>
+          <h2>Three failures from RoboMimic, and how they were saved</h2>
+          <p class="part__line">Left, an attempt that failed. Right, the same attempt up to the gold dot. There, one second is changed by <a href="https://arxiv.org/abs/2509.19292">SOE</a>'s exploration, and then the robot goes on alone.</p>
           <div class="choose"><div class="seg" id="failure" role="group" aria-label="Failure"></div></div>
           <div class="real">
             <figure><video muted playsinline preload="none"></video><figcaption style="--c: var(--other)"><b>failed</b></figcaption></figure>
@@ -145,11 +156,56 @@
             <div id="failure-chart"></div>
           </div>
           <p class="real__say" id="failure-about"></p>
+          <p class="fine">The curves show how many tries succeed when they start at different moments of this failure. The three were chosen to be seen well. Of all failures, one changed second saves 33 % on Square and 90 % on Transport.</p>
         </section>
 
         <section class="part" id="how">
           <h2>How it works</h2>
-          <div class="how"></div>
+          <div class="how">
+            <article>
+              <img src="assets/how-flow.webp" width="900" height="700" loading="lazy" alt="Above, two good ways around an obstacle, and their average, which runs into it. Below, three pictures of the hand: 16 sets of random numbers as tangled lines, the same half way, and the 16 plans they have become, all leading to the nut." />
+              <div>
+                <h3>Why a second try can work: flow matching</h3>
+                <p>The nut can be turned one way or the other, and both are good. A network that learns the average of the demonstrations learns neither.</p>
+                <p>So the policy uses <b>flow matching</b>, the simplest relative of a diffusion policy. It begins with random numbers, and in ten small steps a network turns them into a plan: five actions, the next half second. Other random numbers, another plan.</p>
+                <p>Most plans differ by only 1 to 2 mm. The peg leaves 4 mm of play, so that can be enough to miss it, or to save a failure.</p>
+                <img class="eq" src="assets/eq-flow.svg" width="180" height="65" alt="The change of the numbers x is what the network v says for x, for the progress tau and for what the robot sees, s." />
+                <p class="signs"><i>x</i> the numbers that become the plan, <i>τ</i> how far they have got, <i>s</i> what the robot sees, <i>v</i> the network</p>
+              </div>
+            </article>
+            <article>
+              <img src="assets/how-back.webp" width="900" height="846" loading="lazy" alt="The robot holds the nut, three seconds into a failure. Lines show 20 new tries from here, four of them work. Below, bars show how many tries work from each moment: 45 percent at the start, 80 after one and a half seconds, then fewer and fewer, and none after four seconds." />
+              <div>
+                <h3>Until when: back to every moment</h3>
+                <p>A failure is seen at the end, but it is made before. To find out where, the simulator saves every moment of it. From each one, the robot tries again, 20 times.</p>
+                <p>The last moment from which a try still works is the <b>point of no return</b>. The picture shows the tries from the <b style="--c: var(--gold)">gold bar</b>, a second before it.</p>
+                <p>Most failures have such a way out: 88 % can still be saved after the start.</p>
+              </div>
+            </article>
+            <article>
+              <img src="assets/how-practise.webp" width="900" height="642" loading="lazy" alt="Twenty robots after practice. Twelve have solved their scene at the first try, six after more tries, and two still fail." />
+              <div>
+                <h3>Practise: self-imitation</h3>
+                <p>A rescue belongs to its place, so it cannot be copied. The robot has to learn from it, just as it learns from a demonstration.</p>
+                <p>It acts in 200 new scenes and tries each of its failures again, up to ten times. What works is <b style="--c: var(--ours)">added to the lessons</b>, and a new policy learns from all of them. This is <b>self-imitation</b>, the plainest kind of reinforcement learning: a try that succeeds counts, a try that fails does not.</p>
+                <p class="eqs">
+                  <img class="eq" src="assets/eq-add.svg" width="238" height="36" alt="The rescues are added to the lessons D." />
+                  <img class="eq" src="assets/eq-learn.svg" width="381" height="67" alt="Training makes the squared difference between what the network v says and the straight way from the random numbers to the actions as small as possible, over all lessons D." />
+                </p>
+                <p class="signs"><i>D</i> all lessons, demonstrations and rescues, <i>x</i><sub>0</sub> random numbers, <i>x</i><sub>1</sub> the actions of the lesson</p>
+              </div>
+            </article>
+            <article>
+              <img src="assets/how-ideas.webp" width="900" height="560" loading="lazy" alt="Three small drawings. SOE: ways close to one that was shown. Verifier: ten plans from one point, one of them chosen. Credit: a way that misses the peg, its first part marked as good." />
+              <div>
+                <h3>Cleverer: three ideas on top</h3>
+                <p><a href="https://arxiv.org/abs/2509.19292"><b>SOE</b></a> explores close to what was shown. After 20 demonstrations, one such step saves a failure more often than a plain new try, by 4 and 14 points. After 300, it disturbs more than it finds: 17 points fewer of the retries work.</p>
+                <p>A <a href="https://arxiv.org/abs/2603.10282"><b>verifier</b></a> has learned which plans succeed, and picks one of ten. While the robot acts, that brings 7 to 11 points. As lessons, its rescues are no better than plain ones.</p>
+                <p><b>Credit</b> does not throw failed tries away. A value network finds the parts where success became more likely, and the policy learns from these, too. The robot gets 6 points worse.</p>
+              </div>
+            </article>
+          </div>
+          <p class="fine"><a href="https://github.com/JerryPlain/FailForward/blob/main/docs/small_task.md">The small task in detail</a> &nbsp; <a href="https://github.com/JerryPlain/FailForward/blob/main/study/README.md">The study in detail</a></p>
         </section>
 
         <section class="part blog" id="blog">

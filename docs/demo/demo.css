@@ -218,22 +218,28 @@
 #dots button:enabled:hover {
   transform: scale(1.35);
 }
-#dots button[data-times="0"] {
+#dots button[data-times="0"],
+.who__dots i[data-times="0"] {
   background: var(--other);
 }
-#dots button[data-times="1"] {
+#dots button[data-times="1"],
+.who__dots i[data-times="1"] {
   background: rgb(111 171 236 / 0.16);
 }
-#dots button[data-times="2"] {
+#dots button[data-times="2"],
+.who__dots i[data-times="2"] {
   background: rgb(111 171 236 / 0.26);
 }
-#dots button[data-times="3"] {
+#dots button[data-times="3"],
+.who__dots i[data-times="3"] {
   background: rgb(111 171 236 / 0.38);
 }
-#dots button[data-times="4"] {
+#dots button[data-times="4"],
+.who__dots i[data-times="4"] {
   background: rgb(111 171 236 / 0.52);
 }
-#dots button[data-times="5"] {
+#dots button[data-times="5"],
+.who__dots i[data-times="5"] {
   background: #8fc2f8;
 }
 .counts {
@@ -272,6 +278,72 @@
   color: var(--text);
 }
 .scenes__say b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---- who solves the scene, and which scene */
+.who {
+  display: grid;
+  grid-template-columns: 9.5em repeat(2, minmax(0, 1fr));
+  gap: 26px 56px;
+  margin-top: 40px;
+}
+.who > p {
+  margin: 0;
+}
+.who__col {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.who__row {
+  padding-top: 2px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.who__row b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.who__dots {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  gap: clamp(2px, 0.34vw, 5px);
+}
+.who__dots i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.who__cell p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 14px 0 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+.who__cell p b {
+  font-size: 44px;
+  font-weight: 560;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+.who__cell.is-shown p b {
+  color: var(--ours);
+}
+.who__cell p small {
+  font-size: 0.5em;
+  font-weight: 400;
+}
+.who__say {
+  margin: 30px 0 0;
+  max-width: 46em;
+  color: var(--text);
+}
+.who__say b {
   font-weight: 600;
   color: var(--ink);
 }
@@ -418,6 +490,12 @@
   height: auto;
   margin: 20px 0 0 -5px;
 }
+.how .eqs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 40px;
+}
 .how .signs {
   margin: 10px 0 0;
   font-size: 15px;
@@ -455,12 +533,24 @@
   }
   .idea {
     grid-template-columns: minmax(0, 1fr) 3.6em;
-    gap: 4px 16px;
+    gap: 2px 16px;
     padding: 10px 0;
   }
-  .idea__line {
-    grid-row: 2;
+  .idea.is-same {
+    padding-top: 0;
+  }
+  .idea__name {
     grid-column: 1 / -1;
+  }
+  .idea__name:empty {
+    display: none;
+  }
+  .idea__line {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .idea.is-same .idea__line {
+    grid-row: 2;
   }
 }
 @media (max-width: 760px) {
@@ -498,14 +588,51 @@
   .under > p {
     text-align: left;
   }
+  .who {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 22px;
+  }
+  .who__corner {
+    display: none;
+  }
+  .who__col {
+    font-size: 17px;
+  }
+  .who__row {
+    grid-column: 1 / -1;
+    padding-top: 10px;
+  }
+  .who__dots {
+    grid-template-columns: repeat(20, 1fr);
+  }
+  .who__cell p {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    font-size: 15px;
+  }
+  .who__cell p b {
+    font-size: 34px;
+  }
   .counts {
-    gap: 12px 22px;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 12px;
   }
   .counts div {
-    gap: 8px;
+    grid-template-columns: 12px auto;
+    gap: 2px 8px;
+  }
+  .counts i {
+    width: 12px;
+    height: 12px;
   }
   .counts dd {
-    font-size: 26px;
+    grid-area: 1 / 2;
+    font-size: 28px;
+  }
+  .counts dt {
+    grid-area: 2 / 2;
+    font-size: 15px;
   }
   .real {
     gap: 14px;
