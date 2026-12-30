@@ -1,0 +1,66 @@
+% What an episode is worth, and which scenes practice changes: docs/assets/practice. Built by draw_figures.py.
+\input{style}
+\input{results}
+
+\tikzset{rounds/.style={line width=1.1pt, line join=round}, their failures/.style={}, their successes/.style={dash pattern=on 2.6pt off 1.5pt}}
+
+% Axes from 40 to 100 %. #1 the numbers of episodes, #2 the last one
+\newcommand{\axes}[2]{%
+  \foreach \v in {40,60,80,100} {
+    \draw[line!55, line width=0.4pt] (0,\v) -- (#2,\v);
+    \node[tiny text, anchor=east, xshift=-0.5mm] at (0,\v) {\v};
+  }
+  \draw[line width=0.6pt] (0,40) -- (#2,40);
+  \foreach \n in {#1} {
+    \draw[line width=0.5pt] (\n,40) -- ++(0,-0.06cm);
+    \node[tiny text, anchor=base, yshift=-3mm] at (\n,40) {\n};
+  }}
+
+% A policy on all test scenes. #1 y, #2 name, #3 never, #4 sometimes, #5 always, #6 #7 never and always in words
+\newcommand{\scenes}[7]{%
+  \node[small, anchor=base east] at (-2.5,#1+0.055) {#2};
+  \fill[fails!80] (0,#1) rectangle (#3,#1+0.27);
+  \fill[black!16] (#3,#1) rectangle (#3+#4,#1+0.27);
+  \fill[works!85] (#3+#4,#1) rectangle (100,#1+0.27);
+  \draw[white, line width=0.7pt] (#3,#1) -- ++(0,0.27) (#3+#4,#1) -- ++(0,0.27);
+  \node[tiny text, anchor=base, text=white] at (100-0.5*#5,#1+0.07) {#7};
+  \node[tiny text, anchor=base, text=white] at (0.5*#3,#1+0.07) {#6};}
+
+\begin{document}
+\begin{paperfigure}
+  % ---------------------------------------------------------------- (a) the small task
+  \node[title] at (0,4.95) {(a) Small task: success (\%)};
+  \begin{scope}[shift={(0.42,-1.45)}, x=0.0168cm, y=0.0605cm]
+    \axes{0,50,100,150,200}{215}
+    \curvesSmall
+  \end{scope}
+  \node[small, anchor=base] at (2.23,0.22) {episodes it has learned from};
+  % the names of the curves. #1 y, #2 colour, #3 dashed or not, #4 words
+  \foreach \y/\colour/\look/\words in {4.16/shown/their failures/where it failed, 3.88/shown/their successes/where it worked, 2.96/works/their successes/where it worked, 2.68/works/their failures/where it failed} {
+    \draw[rounds, \colour, \look] (4.18,\y+0.075) -- ++(0.36,0);
+    \node[tiny text, anchor=base west, text=\colour] at (4.6,\y) {\words};
+  }
+  \node[small, anchor=base west, text=shown] at (4.14,4.45) {\textbf{shown}};
+  \node[small, anchor=base west, text=works] at (4.14,3.25) {\textbf{its own}};
+
+  % ---------------------------------------------------------------- (b) RoboMimic
+  \node[title] at (6.4,4.95) {(b) Square: success (\%)};
+  \begin{scope}[shift={(6.82,-1.45)}, x=0.0112cm, y=0.0605cm]
+    \axes{0,100,200,300}{322}
+    \curvesSquare
+    \node[small, anchor=base, text=shown] at (212,87) {\textbf{from people}};
+    \node[small, anchor=base, text=works] at (238,62.5) {\textbf{its own}};
+  \end{scope}
+  \node[small, anchor=base] at (8.62,0.22) {episodes it has learned from};
+
+  % ---------------------------------------------------------------- (c) which scenes
+  \begin{scope}[shift={(14.35,0)}, x=0.0325cm]
+    \node[title] at (-108,4.95) {(c) Scenes solved in five tries (\%)};
+    \foreach \x/\colour/\words in {0/fails!80/never, 28/black!16/sometimes, 69/works!85/always} {
+      \fill[\colour] (\x,4.52) rectangle ++(0.2cm,0.2);
+      \node[tiny text, anchor=base west] at ([xshift=0.25cm]\x,4.555) {\words};
+    }
+    \sceneRows
+  \end{scope}
+\end{paperfigure}
+\end{document}

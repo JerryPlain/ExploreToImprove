@@ -156,9 +156,9 @@ def ideas() -> list[dict]:
                 row("The first round", "Square", study["practice"]["plain"]["gain"]),
                 row("", "Transport", study["first_loop"]["own_retries"]["gain"]),
                 row("", "small task", practice["own_failed"][1]["gain"]),
-                row("The second round", "Square, with a scorer", rounds["2"]["gain"]),
+                row("The second round", "Square, with a verifier", rounds["2"]["gain"]),
                 row("", "small task", practice["own_failed"][2]["gain"]),
-                row("The third round", "Square, with a scorer", rounds["3"]["gain"]),
+                row("The third round", "Square, with a verifier", rounds["3"]["gain"]),
                 row("", "small task", practice["own_failed"][3]["gain"]),
             ],
         },
@@ -166,7 +166,7 @@ def ideas() -> list[dict]:
             "title": "Cleverer practice is not better",
             "about": "Four ways to make more of a failure, each against plain retries.",
             "rows": [
-                row("A learned scorer picks the actions of the retries", "Square", study["practice"]["plain"]["scorer_minus_plain"]),
+                row("A learned verifier picks the actions of the retries", "Square", study["practice"]["plain"]["scorer_minus_plain"]),
                 row("", "Transport", study["first_loop"]["teacher_minus_own"]),
                 row("SOE's exploration while it retries: retries that work", "Transport", study["first_loop"]["retries"]["perturbed_gain"]),
                 row("Learn also from the good parts of failed tries", "Square", study["value_credit"]["credit_1"]["minus_plain"]),
@@ -175,9 +175,10 @@ def ideas() -> list[dict]:
         },
         {
             "title": "What it needs then is somebody who shows it",
-            "about": "The same number of episodes, but from a demonstrator.",
+            "about": "As many episodes, but from a demonstrator. On Square they come from people, and show other scenes.",
             "rows": [
                 row("Shown instead of tried", "small task", small["shown_failed_minus_own_failed"][0]),
+                row("", "Square, other scenes", study["surer"]["square"]["people_144_minus_round_1"]["success"]),
                 row("Shown where it failed, not where it did well", "small task", small["shown_failed_minus_shown_solved"][0]),
             ],
         },

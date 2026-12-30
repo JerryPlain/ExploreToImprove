@@ -30,4 +30,4 @@ jobs:
       - name: Test
         run: pytest -q
       - name: The numbers of the study
-        run: python scripts/study_report.py
+        run: python scripts/study_report.py && git diff --exit-code study/results.json

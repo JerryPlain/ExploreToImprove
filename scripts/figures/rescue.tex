@@ -1,0 +1,56 @@
+% A failure can be saved, and the rescue is a skill: docs/assets/rescue. Built by draw_figures.py.
+\input{style}
+\input{results}
+\newlength{\wide}\setlength{\wide}{1.93cm}
+
+% Five pictures of one episode. #1 y, #2 failed or rescued
+\newcommand{\strip}[2]{%
+  \foreach \i in {0,...,4} \node[photo] at (1.32+\i*1.98,#1) {\includegraphics[width=\wide]{photos/square-21-#2-\i}};}
+
+% A bar with its interval. #1 y, #2 name, #3 value, #4 low, #5 high, #6 the value in words
+\newcommand{\share}[6]{%
+  \node[small, anchor=base east] at (-3,#1-0.09) {#2};
+  \fill[works!75] (0,#1-0.14) rectangle (#3,#1+0.14);
+  \draw[ink, line width=0.6pt] (#4,#1) -- (#5,#1);
+  \node[small, anchor=base west] at (#5+2.5,#1-0.09) {#6};}
+
+% Two dots: a new try, and the rescue again. #1 y, #2 name, #3 #4 #5 the new try, #6 #7 #8 the rescue
+\newcommand{\again}[8]{%
+  \node[small, anchor=base east] at (-3,#1-0.09) {#2};
+  \draw[line, line width=0.7pt] (#3,#1) -- (#6,#1);
+  \interval{soft}{#3,#1}{#4,#1}{#5,#1}
+  \interval{works}{#6,#1}{#7,#1}{#8,#1}}
+
+% The axis below. #1 y
+\newcommand{\percent}[1]{%
+  \draw[line width=0.6pt] (0,#1) -- (100,#1);
+  \foreach \v in {0,25,50,75,100} {
+    \draw[line width=0.5pt] (\v,#1) -- ++(0,-0.06cm);
+    \node[tiny text, anchor=base] at (\v,#1-0.3) {\v};
+  }}
+
+\begin{document}
+\begin{paperfigure}
+  % ---------------------------------------------------------------- (a) one failure, twice
+  \node[title] at (0,4.95) {(a) One second decides};
+  \strip{2.68}{failed}
+  \strip{0.74}{rescued}
+  \draw[works, line width=1.2pt] (3.3,0.74) rectangle ++(\wide,1.84);
+  \node[small, align=left, anchor=west, text=fails] at (0,3.6) {\textbf{as it}\\\textbf{was}};
+  \node[small, align=left, anchor=west, text=works] at (0,1.66) {\textbf{second 2--3}\\\textbf{changed}};
+  \foreach \t [count=\i from 0] in {1, 2.5, 5, 6.6, 9} \node[tiny text, anchor=base] at (2.285+\i*1.98,0.4) {\t\,s};
+
+  % ---------------------------------------------------------------- (b) how many can be saved
+  \begin{scope}[shift={(13.35,0)}, x=0.031cm]
+    \node[title] at (-47,4.95) {(b) Failures that can be saved (\%)};
+    \sharesSaved
+    \draw[line width=0.6pt] (0,3.36) -- (0,4.64);
+
+    % -------------------------------------------------------------- (c) again
+    \node[title] at (-47,2.62) {(c) A rescue works again (\%)};
+    \node[small, anchor=base west] at (-47,2.2) {\textcolor{soft}{a new try}, and \textcolor{works}{\textbf{the same rescue again}}};
+    \sharesAgain
+    \percent{0.48}
+  \end{scope}
+\end{paperfigure}
+\end{document}

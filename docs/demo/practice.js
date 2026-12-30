@@ -19,7 +19,7 @@ const LESSONS = {
 };
 const NOTES = {
   small: "Click a dot to watch the scene live. This is one of ten trainings, the one nearest to the average.",
-  square: "Policies that see the positions of robot and nut. In the retries, a learned scorer picked the actions; without it, the first round brings about as much. Of three trainings, this is the first.",
+  square: "Policies that see the positions of robot and nut. In the retries, a learned verifier picked the actions; without it, the first round brings about as much. Of three trainings, this is the first.",
 };
 
 export async function practice(results, open) {

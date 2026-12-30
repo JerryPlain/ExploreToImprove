@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use FailForward, please cite it as below."
+type: software
+title: "FailForward: What Makes a Robot Policy Improve from Its Own Failures"
+authors:
+  - family-names: Zhou
+    given-names: Shijie
+repository-code: "https://github.com/JerryPlain/FailForward"
+url: "https://jerryplain.github.io/FailForward/"
+license: MIT
+version: 0.1.0
+abstract: "What is a failed attempt of a robot good for? FailForward tries the ideas for self-improvement one by one, each against the simplest thing one could do instead: on two tasks of RoboMimic, and on a small task with its own simulator scene, demonstrator and flow-matching policy that runs on a laptop. Failures can be saved, and a rescue is a skill, but it belongs to its place. One round of plain retries brings 10 to 15 points on all three tasks, and nothing cleverer was better. Then it dries up, and who solves the next scenes matters most: shown by a demonstrator, they teach more than solved by the robot itself."
+keywords:
+  - "robot learning"
+  - "imitation learning"
+  - "self-improvement"
+  - "failure recovery"
+  - "diffusion policy"
+  - "flow matching"
+  - "robotic manipulation"
+  - "MuJoCo"
+  - "RoboMimic"
