@@ -1,4 +1,4 @@
-// FailForward: ten tries in the same scene, before practice, while it explores and after practice.
+// ExploreToImprove: ten tries in the same scene, before practice, while it explores and after practice.
 import * as THREE from "three";
 import { BLUE, createNut, createRobot, createThread, GOLD, parts, PINK, placeNut } from "./robot.js";
 import { bytes, createStage, fail, reduced } from "./stage.js";

@@ -1,18 +1,18 @@
 <div align="center">
 
-# FailForward
+# ExploreToImprove
 
 **Targeted Exploration for Robot Policy Self-Improvement**
 
 [![Python](https://img.shields.io/badge/python-3.10%20to%203.12-3776AB?logo=python&logoColor=white)](#run-it)
 [![Tasks](https://img.shields.io/badge/tasks-RoboMimic-6f42c1)](https://robomimic.github.io)
 [![Policy](https://img.shields.io/badge/policy-diffusion%20%7C%20flow%20matching-d98e04)](#the-starting-point-soe)
-[![Tests](https://github.com/JerryPlain/FailForward/actions/workflows/ci.yml/badge.svg)](https://github.com/JerryPlain/FailForward/actions/workflows/ci.yml)
+[![Tests](https://github.com/JerryPlain/ExploreToImprove/actions/workflows/ci.yml/badge.svg)](https://github.com/JerryPlain/ExploreToImprove/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-<a href="https://jerryplain.github.io/FailForward/"><img src="docs/assets/film.webp" width="100%" alt="From the explained film. A robot arm tries to put a nut on a peg, fails, and tries again. In one hard scene of Square, 2 of 10 tries work when the policy tries again, and 9 of 10 when it explores. A chart goes from the hardest failures to the easiest: trying again works more and more often, exploring about equally often, and the lines cross. Then four ideas for the lessons: trying again brings 59 to 69 per cent on Square and 54 to 69 on Transport; compared with it, a judge brings 2 and 1 points, credit for the good parts of failures takes 6, and exploring in every other step brings 3: one round 11 instead of 8 points, and 17 instead of 22 per cent of the new scenes are never solved. The end says: self-improvement runs on variety that works. Try again first. Explore where it keeps failing. Stop when it only repeats itself."></a>
+<a href="https://jerryplain.github.io/ExploreToImprove/"><img src="docs/assets/film.webp" width="100%" alt="From the explained film. A robot arm tries to put a nut on a peg, fails, and tries again. In one hard scene of Square, 2 of 10 tries work when the policy tries again, and 9 of 10 when it explores. A chart goes from the hardest failures to the easiest: trying again works more and more often, exploring about equally often, and the lines cross. Then four ideas for the lessons: trying again brings 59 to 69 per cent on Square and 54 to 69 on Transport; compared with it, a judge brings 2 and 1 points, credit for the good parts of failures takes 6, and exploring in every other step brings 3: one round 11 instead of 8 points, and 17 instead of 22 per cent of the new scenes are never solved. The end says: self-improvement runs on variety that works. Try again first. Explore where it keeps failing. Stop when it only repeats itself."></a>
 
-**[Watch ten tries in the same scene, live](https://jerryplain.github.io/FailForward/)** · **[See it explained, 3:49 min](https://jerryplain.github.io/FailForward/#video)** · **[Every rule, table and number](study/README.md)** · **[The code of the study](study/code/README.md)**
+**[Watch ten tries in the same scene, live](https://jerryplain.github.io/ExploreToImprove/)** · **[See it explained, 3:49 min](https://jerryplain.github.io/ExploreToImprove/#video)** · **[Every rule, table and number](study/README.md)** · **[The code of the study](study/code/README.md)**
 
 </div>
 
@@ -202,12 +202,12 @@ What we would do with a policy that still fails, in this order:
 |---|---|
 | [`study/code`](study/code/README.md) | the code with which the study was done: policies with SOE's settings and its exploration, going back into failures, stored rescues, the verifier, rounds of practice, credit |
 | [`study/tables`](study/README.md) | the outcome of every attempt, and next to them the questions and the rules |
-| `src/failforward` | the same loop, small enough for a CPU |
+| `src/explore_to_improve` | the same loop, small enough for a CPU |
 
 **Square on a CPU.** This part needs no GPU: a small policy that sees positions instead of images, SOE's exploration, and a simulator that can go back to any moment.
 
 ```bash
-git clone https://github.com/JerryPlain/FailForward.git && cd FailForward
+git clone https://github.com/JerryPlain/ExploreToImprove.git && cd ExploreToImprove
 pip install torch --index-url https://download.pytorch.org/whl/cpu    # only if there is no PyTorch yet
 pip install -e ".[dev]"
 
@@ -251,9 +251,9 @@ pytest -q
 | **a policy** | `plan(seen, noise)`, `size` | random numbers in, a plan out: diffusion, flow matching, or anything else that can plan differently a second time |
 
 ```python
-from failforward.attempts import go_on
-from failforward.policy import train
-from failforward.practice import try_again
+from explore_to_improve.attempts import go_on
+from explore_to_improve.policy import train
+from explore_to_improve.practice import try_again
 
 paths, solved = go_on(world, policy, scenes, 0, rng)  # one try in each scene
 rescued, used = try_again(world, policy, scenes[~solved], 10, rng)  # each failure again, up to ten times
@@ -262,7 +262,7 @@ again, solved = go_on(world, policy, paths[:, 60], 6, rng)  # or go on from step
 ```
 
 [tests/test_practice.py](tests/test_practice.py) has the smallest world there can be, in twenty lines. A state is one row of numbers from which the simulation goes on exactly as before. That is worth a [test of its own](tests/test_square.py):
-if going back is not exact, a "rescue" may only be an error of the simulation. For Square, MuJoCo's own state is not enough, and [square.py](src/failforward/square.py) says what else belongs to it.
+if going back is not exact, a "rescue" may only be an error of the simulation. For Square, MuJoCo's own state is not enough, and [square.py](src/explore_to_improve/square.py) says what else belongs to it.
 
 ## What this does not say
 
@@ -288,11 +288,11 @@ The ground on which this stands: [Diffusion Policy](https://arxiv.org/abs/2303.0
 ## Citation
 
 ```bibtex
-@software{zhou2026failforward,
+@software{zhou2026exploretoimprove,
   author = {Zhou, Shijie},
-  title  = {FailForward: Targeted Exploration for Robot Policy Self-Improvement},
+  title  = {ExploreToImprove: Targeted Exploration for Robot Policy Self-Improvement},
   year   = {2026},
-  url    = {https://github.com/JerryPlain/FailForward}
+  url    = {https://github.com/JerryPlain/ExploreToImprove}
 }
 ```
 

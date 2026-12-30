@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from failforward.attempts import go_on
-from failforward.policy import train
-from failforward.practice import cut
-from failforward.square import COMMAND, HAND, NUT, SquareWorld
+from explore_to_improve.attempts import go_on
+from explore_to_improve.policy import train
+from explore_to_improve.practice import cut
+from explore_to_improve.square import COMMAND, HAND, NUT, SquareWorld
 
 EPISODES = json.loads((Path(__file__).parent / "data/episodes.json").read_text())  # solved by a policy of this package
 DEMONSTRATIONS = os.environ.get("SQUARE_DEMONSTRATIONS", "low_dim_v141.hdf5")

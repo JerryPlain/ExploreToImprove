@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from failforward.stats import over_seeds
+from explore_to_improve.stats import over_seeds
 
 RESULTS = Path(__file__).resolve().parents[1] / "results" / "square"
 QUICK = {"epochs": 100, "practised": 30, "scenes": 60}  # a short look, saved nowhere: too little to say anything
@@ -43,7 +43,7 @@ def people(world, file: str, rows) -> list[np.ndarray]:
     """Demonstrations of RoboMimic as paths, each up to its success."""
     import h5py
 
-    from failforward.practice import cut
+    from explore_to_improve.practice import cut
 
     with h5py.File(file) as data:
         shown = [(data[f"data/demo_{row}/states"][()], data[f"data/demo_{row}/actions"][()]) for row in rows]
@@ -52,14 +52,14 @@ def people(world, file: str, rows) -> list[np.ndarray]:
 
 def grasps(paths: list[np.ndarray]) -> list[int]:
     """How often the gripper closes in each episode."""
-    from failforward.square import COMMAND
+    from explore_to_improve.square import COMMAND
 
     return [int((np.diff((path[:, COMMAND.stop - 1] > 0).astype(int)) == 1).sum()) for path in paths]
 
 
 def poses(states: np.ndarray) -> np.ndarray:
     """Only what one can see: the joints of the arm, the fingers and the nut."""
-    from failforward.square import JAWS, NUT
+    from explore_to_improve.square import JAWS, NUT
 
     return states[..., np.r_[1 : JAWS.stop, NUT]].astype("f4")
 
@@ -77,11 +77,11 @@ def repetition(
     """The whole experiment once: other demonstrations, other scenes, another training."""
     import torch
 
-    from failforward.attempts import go_on
-    from failforward.explore import learn_to_explore
-    from failforward.policy import train
-    from failforward.practice import spread, try_again
-    from failforward.square import SquareWorld
+    from explore_to_improve.attempts import go_on
+    from explore_to_improve.explore import learn_to_explore
+    from explore_to_improve.policy import train
+    from explore_to_improve.practice import spread, try_again
+    from explore_to_improve.square import SquareWorld
 
     torch.set_num_threads(workers)  # it learns while the simulation waits
     began, rng = time.time(), np.random.default_rng([2, seed])

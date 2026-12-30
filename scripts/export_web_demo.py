@@ -46,8 +46,8 @@ def simulate(seed: int, workers: int) -> None:
     import torch
 
     from explain_square import EverySecond
-    from failforward.attempts import go_on
-    from failforward.square import SquareWorld
+    from explore_to_improve.attempts import go_on
+    from explore_to_improve.square import SquareWorld
     from improve_square import poses
 
     torch.set_num_threads(workers)

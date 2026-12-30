@@ -1,15 +1,15 @@
 cff-version: 1.2.0
-message: "If you use FailForward, please cite it as below."
+message: "If you use ExploreToImprove, please cite it as below."
 type: software
-title: "FailForward: Targeted Exploration for Robot Policy Self-Improvement"
+title: "ExploreToImprove: Targeted Exploration for Robot Policy Self-Improvement"
 authors:
   - family-names: Zhou
     given-names: Shijie
-repository-code: "https://github.com/JerryPlain/FailForward"
-url: "https://jerryplain.github.io/FailForward/"
+repository-code: "https://github.com/JerryPlain/ExploreToImprove"
+url: "https://jerryplain.github.io/ExploreToImprove/"
 license: MIT
 version: 0.2.0
-abstract: "Can a robot policy improve itself from its own attempts, and how should each step of that be done? Starting from SOE, a published method for exploring close to a policy's own plans, FailForward takes the loop of self-improvement apart on two tasks of RoboMimic and measures every step against the simplest thing one could do instead. The loop runs on variety that works: tries that differ, and some that succeed. A diffusion policy has it by itself, so one round of plain retries brings 10 to 15 points. Exploration has to be targeted: it is worth it where fewer than about half of the policy's own tries work, and only in every second step. One changed second is enough to get out of a failure in which the policy alone is stuck, but it only helps where it was found. And practice uses the variety up: after three rounds the policy is surer, but not more able."
+abstract: "Can a robot policy improve itself from its own attempts, and how should each step of that be done? Starting from SOE, a published method for exploring close to a policy's own plans, ExploreToImprove takes the loop of self-improvement apart on two tasks of RoboMimic and measures every step against the simplest thing one could do instead. The loop runs on variety that works: tries that differ, and some that succeed. A diffusion policy has it by itself, so one round of plain retries brings 10 to 15 points. Exploration has to be targeted: it is worth it where fewer than about half of the policy's own tries work, and only in every other step. There, up to three times as many tries work, and the policy learns more from them: one round of practice brings 11 points instead of 8. One changed second is enough to get out of a failure in which the policy alone is stuck, but it only helps where it was found. And practice uses the variety up: after three rounds the policy is surer, but not more able."
 keywords:
   - "robot learning"
   - "imitation learning"

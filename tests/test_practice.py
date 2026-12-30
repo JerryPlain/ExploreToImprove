@@ -3,11 +3,11 @@
 import numpy as np
 import pytest
 
-from failforward.attempts import go_on
-from failforward.explore import learn_to_explore
-from failforward.policy import lessons, train
-from failforward.practice import AFTER, cut, spread, try_again
-from failforward.rescue import look_back, nearest_elsewhere
+from explore_to_improve.attempts import go_on
+from explore_to_improve.explore import learn_to_explore
+from explore_to_improve.policy import lessons, train
+from explore_to_improve.practice import AFTER, cut, spread, try_again
+from explore_to_improve.rescue import look_back, nearest_elsewhere
 
 
 class Putting:

@@ -25,7 +25,7 @@ import time
 import numpy as np
 
 from explain_square import EverySecond
-from failforward.stats import over_seeds
+from explore_to_improve.stats import over_seeds
 from improve_square import EPOCHS, FIRST, RESULTS, SCENES, TRIES, grasps, numbers, people
 
 AGAIN = 2  # new tries in each test scene
@@ -34,8 +34,8 @@ POLICIES = ("own", "explored")
 
 def retry(world, explorer, starts: np.ndarray, rng) -> tuple[dict, np.ndarray]:
     """Like practice.try_again, but exploring in every other plan: each try begins with an explored one."""
-    from failforward.attempts import go_on
-    from failforward.practice import cut
+    from explore_to_improve.attempts import go_on
+    from explore_to_improve.practice import cut
 
     kept, used = {}, np.zeros(len(starts), int)
     for number in range(1, TRIES + 1):
@@ -51,9 +51,9 @@ def retry(world, explorer, starts: np.ndarray, rng) -> tuple[dict, np.ndarray]:
 def repetition(seed: int, file: str, workers: int) -> dict:
     import torch
 
-    from failforward.attempts import go_on
-    from failforward.policy import train
-    from failforward.square import SquareWorld
+    from explore_to_improve.attempts import go_on
+    from explore_to_improve.policy import train
+    from explore_to_improve.square import SquareWorld
 
     torch.set_num_threads(workers)
     began = time.time()

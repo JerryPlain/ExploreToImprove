@@ -14,7 +14,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from failforward import square
+from explore_to_improve import square
 
 DATA = Path(__file__).resolve().parents[1] / "docs/demo/data"
 CELL = 0.0022  # corners closer together than about this become one (metres)

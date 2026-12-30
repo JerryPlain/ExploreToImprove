@@ -28,7 +28,7 @@ import time
 
 import numpy as np
 
-from failforward.stats import over_seeds
+from explore_to_improve.stats import over_seeds
 from improve_square import FIRST, RESULTS, numbers, people
 
 AGAIN = 5  # new tries of each failure in each way, and of each test scene
@@ -51,7 +51,7 @@ class EverySecond:
 
 def count(world, policy, states: np.ndarray, rng) -> list[int]:
     """How many of five new tries work in each scene."""
-    from failforward.attempts import go_on
+    from explore_to_improve.attempts import go_on
 
     _, solved = go_on(world, policy, np.repeat(states, AGAIN, axis=0), 0, rng)
     return solved.reshape(len(states), AGAIN).sum(axis=1).tolist()
@@ -60,8 +60,8 @@ def count(world, policy, states: np.ndarray, rng) -> list[int]:
 def repetition(seed: int, file: str, workers: int) -> dict:
     import torch
 
-    from failforward.practice import spread
-    from failforward.square import SquareWorld
+    from explore_to_improve.practice import spread
+    from explore_to_improve.square import SquareWorld
 
     torch.set_num_threads(workers)
     began = time.time()

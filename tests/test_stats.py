@@ -1,6 +1,6 @@
 import numpy as np
 
-from failforward.stats import interval, over_seeds, wilson
+from explore_to_improve.stats import interval, over_seeds, wilson
 
 
 def test_wilson_gives_the_known_interval():

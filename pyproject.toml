@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "failforward"
+name = "explore-to-improve"
 version = "0.2.0"
 description = "Targeted exploration for robot policy self-improvement: a study that starts from SOE and takes its loop apart, step by step, on two tasks of RoboMimic. With its code, the outcome of every attempt, and experiments that run on a CPU."
 readme = "README.md"
@@ -19,8 +19,8 @@ figures = ["pymupdf>=1.24"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.urls]
-Homepage = "https://jerryplain.github.io/FailForward/"
-Repository = "https://github.com/JerryPlain/FailForward"
+Homepage = "https://jerryplain.github.io/ExploreToImprove/"
+Repository = "https://github.com/JerryPlain/ExploreToImprove"
 
 [tool.setuptools.packages.find]
 where = ["src"]
