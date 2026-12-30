@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "explore-to-improve"
 version = "0.2.0"
-description = "Targeted exploration for robot policy self-improvement: a study that starts from SOE and takes its loop apart, step by step, on two tasks of RoboMimic. With its code, the outcome of every attempt, and experiments that run on a CPU."
+description = "A robot policy that improves itself by practising. Three rounds raise its success rate from 59 to 74 % without new demonstrations. With a study of when exploration helps, and our idea of changing only the second in which a failure was decided."
 readme = "README.md"
 license = "MIT"
 authors = [{name = "Shijie Zhou"}]

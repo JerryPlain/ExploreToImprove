@@ -1,12 +1,11 @@
-"""Write the data of the demo page: ten tries in each scene to watch, the rounds of practice, and the numbers of the study.
+"""Write the data of the demo page: attempts to watch, the rounds of practice, and the numbers of the study.
 
-    python scripts/export_web_demo.py --simulate 8     # on 8 cores; needs the results of all three experiments on Square
-    python scripts/export_web_demo.py                  # with the tries that were simulated before
-    python scripts/export_web_demo.py --numbers-only   # keeps the tries that are on the page
+    python scripts/export_web_demo.py                  # needs the results of practise_rounds.py and repair_square.py
+    python scripts/export_web_demo.py --numbers-only   # keeps the attempts that are on the page
 
-The page shows the first test scenes of one repetition, all of them, from never to always solved. A few scenes can be
-far from the average by chance, so it takes the repetition in which these scenes are nearest to the average of all ten,
-measured by the five tries of explain_square.py. The ten tries that the page shows are new ones.
+The page shows two things in 3-D. The first are ten attempts in each of the first 24 test scenes, before the first round
+and after every round, from practise_rounds.py. The second are failures from repair_square.py: how often the policy still
+succeeds from every second of the attempt, and what changes if it explores for one second there.
 """
 
 from __future__ import annotations
@@ -22,82 +21,149 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA, RESULTS = ROOT / "docs/demo/data", ROOT / "results/square"
-WAYS = ("before", "exploring", "after")
-SHOWN, TRIES = 24, 10  # test scenes on the page, and tries in each
-EVERY = 2  # of the 20 moments in a second, every second one is kept
+RUN = 1  # the repetition of practise_rounds.py that is shown
+STEPS = 20  # actions in a second
+EVERY = 2  # of the 20 moments in a second, every other one is kept
 # whole numbers for joints (radians), fingers and nut (metres) and the nut's quaternion
 UNITS = np.array([7_000] * 7 + [400_000] * 2 + [16_000] * 3 + [32_000] * 4)
 REPEAT = 5  # tries on each test scene of the study
+DEMONSTRATIONS = 60  # of the first policy on Square
 
 
-# ------------------------------------------------------------------------------------------------------ tries to watch
-
-
-def nearest_to_the_average() -> int:
-    """The repetition whose first test scenes are nearest to the average of all, before practice and after it."""
-    runs = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("why_*.json"))]
-    solved = np.array([[run["scenes"][name] for name in ("before", "own")] for run in runs])
-    away = np.abs(solved[:, :, :SHOWN].mean(axis=2) - solved.mean(axis=(0, 2))).max(axis=1)
-    return runs[int(away.argmin())]["seed"]
-
-
-def simulate(seed: int, workers: int) -> None:
-    """Ten tries in each of the first test scenes: before practice, exploring in every other plan, and after practice."""
-    import torch
-
-    from explain_square import EverySecond
-    from explore_to_improve.attempts import go_on
-    from explore_to_improve.square import SquareWorld
-    from improve_square import poses
-
-    torch.set_num_threads(workers)
-    policies, kept = torch.load(RESULTS / f"seed_{seed}.pt", weights_only=False), np.load(RESULTS / f"seed_{seed}.npz")
-    world, starts = SquareWorld(workers), np.repeat(kept["scenes"][:SHOWN], TRIES, axis=0)
-    ways = {"before": policies["before"], "exploring": EverySecond(policies["exploring"]), "after": policies["own"]}
-    out = {}
-    for way, policy in ways.items():
-        paths, solved = go_on(world, policy, starts, 0, np.random.default_rng([6, seed]))
-        out |= {f"{way}_paths": poses(paths), f"{way}_solved": solved.reshape(SHOWN, TRIES)}
-    np.savez_compressed(RESULTS / f"tries_{seed}.npz", **out)
-    world.close()
+# --------------------------------------------------------------------------------------------------- attempts to watch
 
 
 def short(path: np.ndarray, won: bool) -> np.ndarray:
     """An attempt as whole numbers, ten rows for a second. One that succeeded ends when nothing moves any more."""
     if won:
         moves = np.abs(np.diff(path, axis=0)).max(axis=1) > 1e-6
-        path = path[: np.flatnonzero(moves).max() + 2]
+        path = path[: np.flatnonzero(moves).max(initial=0) + 2]
     path = np.concatenate([path[:-1:EVERY], path[-1:]])
     turns = path[:, 12:]  # a quaternion and its negative are the same turn: no jumps between them
     turns *= np.cumprod(np.r_[1, np.where((turns[1:] * turns[:-1]).sum(1) < 0, -1, 1)])[:, None]
     return np.round(path * UNITS).astype("<i2")
 
 
-def tries(seed: int) -> dict:
-    kept, pieces, ways = np.load(RESULTS / f"tries_{seed}.npz"), [], {}
-    for way in WAYS:
-        solved = kept[f"{way}_solved"]
-        paths = [short(path, won) for path, won in zip(kept[f"{way}_paths"], solved.ravel())]
-        rows = np.array([len(path) for path in paths]).reshape(solved.shape)
-        ways[way] = {"solved": solved.astype(int).tolist(), "rows": rows.tolist()}
-        pieces += paths
-    # the difference to the row before is a small number, and small numbers take little space
-    steps = np.concatenate([np.diff(path, axis=0, prepend=np.zeros((1, 16), "<i2")) for path in pieces])
-    (DATA / "tries.bin.gz").write_bytes(gzip.compress(steps.T.astype("<i2").tobytes(), 9, mtime=0))
-    count = {way: np.sum(ways[way]["solved"], axis=1).tolist() for way in WAYS}
-    order = sorted(
-        range(len(count["before"])), key=lambda n: (count["before"][n], count["after"][n], count["exploring"][n])
-    )
-    # it begins where practice has changed most
-    first = max(order, key=lambda n: (count["after"][n] - count["before"][n], -n))
+def pack(name: str, paths: list[np.ndarray]) -> None:
+    """One file with several attempts. The difference to the row before is small, and small numbers take little space."""
+    steps = np.concatenate([np.diff(path, axis=0, prepend=np.zeros((1, 16), "<i2")) for path in paths])
+    (DATA / name).write_bytes(gzip.compress(steps.T.astype("<i2").tobytes(), 9, mtime=0))
+
+
+def attempts() -> dict:
+    """Ten attempts in every scene that is shown, by the policy before the first round and after each round."""
+    run, kept = json.loads((RESULTS / f"rounds_{RUN}.json").read_text()), np.load(RESULTS / f"rounds_{RUN}.npz")
+    policies, paths = [], []
+    for number, about in enumerate(run["rounds"]):
+        solved = kept[f"solved_{number}"]
+        flat = [short(path, won) for path, won in zip(kept[f"paths_{number}"], solved.ravel(), strict=True)]
+        paths.append(flat)
+        policies.append(
+            {
+                "name": f"Round {number}" if number else "Start",
+                "episodes": about["episodes"],
+                "solved": solved.astype(int).tolist(),
+                "rows": np.array([len(path) for path in flat]).reshape(solved.shape).tolist(),
+            }
+        )
+    scenes, tries = kept["solved_0"].shape
+    for scene in range(scenes):
+        pack(f"scene-{scene:02d}.bin.gz", [path for policy in paths for path in policy[scene * tries :][:tries]])
+    count = np.array([[sum(scene) for scene in policy["solved"]] for policy in policies])  # (policies, scenes)
+    order = sorted(range(scenes), key=lambda scene: (count[0, scene], *count[::-1, scene]))
+    # it begins with the scene in which the last policy is most ahead of the first one
+    first = max(order, key=lambda scene: (count[-1, scene] - count[0, scene], -scene))
+    units = UNITS.tolist()
     return {
-        "repetition": seed,
-        "per_second": 20 // EVERY,
-        "tries": TRIES,
-        "units": UNITS.tolist(),
+        "per_second": STEPS // EVERY,
+        "tries": tries,
+        "units": units,
         "order": order,
         "first": first,
-        "ways": ways,
+        "policies": policies,
+    }
+
+
+# ---------------------------------------------------------------------------------------------- failures second by second
+
+# failures of repair_square.py: the repetition, the test scene, and what happens in the attempt
+REPAIRED = (
+    (
+        0,
+        5,
+        "Stuck on the peg",
+        "The nut comes down on the edge of the peg and lies there at an angle. The robot keeps pushing until the nut tips over.",
+    ),
+    (
+        0,
+        2,
+        "A poor grip",
+        "The open hand pushes the nut askew and then grips it badly. Only four seconds later does it slip out of the fingers.",
+    ),
+    (
+        0,
+        43,
+        "Turned too far",
+        "The nut is turned by more than 20 degrees when it reaches the peg, so the hole does not fit. The robot carries it away again.",
+    ),
+)
+
+
+def simulate_repairs(workers: int) -> None:
+    """All tries of these failures once more. The same random numbers give the same tries as in repair_square.py."""
+    import torch
+
+    from explore_to_improve.square import SquareWorld
+    from improve_square import poses
+    from repair_square import SCENES, SECONDS, first_attempts, go_back
+
+    world, kept = SquareWorld(workers), {}
+    for seed in sorted({seed for seed, *_ in REPAIRED}):
+        policies = torch.load(RESULTS / f"seed_{seed}.pt", weights_only=False)
+        paths, _ = first_attempts(
+            world, policies["before"], np.load(RESULTS / f"seed_{seed}.npz")["scenes"][:SCENES], seed
+        )
+        chosen = [scene for of, scene, *_ in REPAIRED if of == seed]
+        for scene in chosen:
+            kept[f"{seed}_{scene}_failed"] = poses(paths[[scene]])[0]
+        for second in range(SECONDS):
+            for way, (tried, solved) in go_back(world, policies, paths[chosen], chosen, second, seed).items():
+                for scene, ten, won in zip(chosen, tried, solved, strict=True):
+                    kept[f"{seed}_{scene}_{way}_{second}"] = poses(ten)[:, STEPS * second :]
+                    kept[f"{seed}_{scene}_{way}_{second}_solved"] = won
+    world.close()
+    np.savez_compressed(RESULTS / "repairs_shown.npz", **kept)
+
+
+def repairs() -> dict:
+    """The failures that the page shows, with ten tries from each of their seconds, without and with a changed second."""
+    from explore_to_improve.rescue import point_of_no_return
+    from repair_square import LEAST, SECONDS, TRIES
+
+    kept, failures = np.load(RESULTS / "repairs_shown.npz"), []
+    for number, (seed, scene, name, about) in enumerate(REPAIRED):
+        paths = [short(kept[f"{seed}_{scene}_failed"], won=False)]
+        solved, rows = {}, {"failed": len(paths[0])}
+        for way in ("alone", "changed"):
+            solved[way], rows[way] = [], []
+            for second in range(SECONDS):
+                won = kept[f"{seed}_{scene}_{way}_{second}_solved"]
+                ten = [
+                    short(path, good) for path, good in zip(kept[f"{seed}_{scene}_{way}_{second}"], won, strict=True)
+                ]
+                paths += ten
+                solved[way].append(won.astype(int).tolist())
+                rows[way].append([len(path) for path in ten])
+        worked = {way: [sum(ten) for ten in solved[way]] for way in solved}
+        lost = int(point_of_no_return(np.array([worked["alone"]]), LEAST)[0])
+        pack(f"repair-{number}.bin.gz", paths)
+        failures.append({"name": name, "about": about, "file": f"repair-{number}.bin.gz", "second": lost, **worked, "solved": solved, "rows": rows})  # fmt: skip
+    return {
+        "per_second": STEPS // EVERY,
+        "seconds": SECONDS,
+        "tries": TRIES,
+        "units": UNITS.tolist(),
+        "failures": failures,
     }
 
 
@@ -121,12 +187,12 @@ def rounds(study: dict) -> dict:
                 counts[key][int(row["scene"])] = int(row["successes"])
     shown = {
         "square": {
-            "before": ("base", "60"),
+            "start": ("base", "60"),
             "round 1": ("round_1", "60"),
             "round 2": ("round_2", "60"),
             "round 3": ("round_3", "60"),
         },
-        "transport": {"before": ("base", "300"), "round 1": ("own_retries", "300")},
+        "transport": {"start": ("base", "300"), "round 1": ("own_retries", "300")},
     }
     tasks = {}
     for task, chosen in shown.items():
@@ -146,7 +212,7 @@ def rounds(study: dict) -> dict:
             if task == "square":  # how far apart ten plans for the same moment lie
                 policies[name]["apart"] = round(study["practice"]["rounds"][str(number)]["spread"]["value"], 1)
         last = policies["round 3" if task == "square" else "round 1"]
-        tasks[task] = {"order": in_order(policies["before"]["solved"], last["solved"]), "policies": policies}
+        tasks[task] = {"order": in_order(policies["start"]["solved"], last["solved"]), "policies": policies}
     return tasks
 
 
@@ -154,7 +220,7 @@ def rounds(study: dict) -> dict:
 
 
 def ideas(study: dict) -> list[dict]:
-    """Every idea against the simplest thing one could do instead, by the step of the loop that it changes."""
+    """All comparisons: each idea against the simplest alternative."""
     practised, explored, retries = study["practice"], study["reproduction"], study["exploring"]
     middle, luck, why = study["saved_from_the_middle"], study["skill_or_luck"], study["explained"]
     hardest, better = retries["by_luck"]["0_to_3"], study["practised_exploring"]["success"]["explored_minus_own"]
@@ -163,11 +229,11 @@ def ideas(study: dict) -> list[dict]:
         ends = [round(number[end], 1) for end in ("low", "high")]
         return {"name": name, "against": against, "task": task, "value": round(number["value"], 1), "ends": ends}
 
-    plain, there = "plain retries", "a new random try there"
+    plain, there = "plain retries", "new exploration there"
     return [
         {
-            "title": "Try again",
-            "about": "Each failure again from its start, up to ten times or more. What works joins the lessons.",
+            "title": "Retrying",
+            "about": "Each failure is retried from its start, up to ten or twenty times. The retries that work join the training data.",
             "rows": [
                 row("One round of plain retries", "the policy before", "Square", practised["plain"]["gain"]),
                 row("", "", "Transport", study["first_loop"]["own_retries"]["gain"]),
@@ -176,41 +242,49 @@ def ideas(study: dict) -> list[dict]:
             ],
         },
         {
-            "title": "Explore",
-            "about": "SOE disturbs what the policy thinks it sees, and with it the plan.",
+            "title": "Exploring",
+            "about": "SOE adds noise to the features from which the policy plans its motion.",
             "rows": [
                 row("One round with SOE, after 20 demonstrations", plain, "Square", explored["square"]["SOE_minus_DP"]),
                 row("", "", "Transport", explored["transport"]["SOE_minus_DP"]),
-                row("SOE in every step, after 300", plain, "Transport", retries["perturbed"]["gain"]),
-                row("SOE in every other step, after 300", plain, "Transport", retries["every_other"]["gain"]),
-                row("The same, only in the hardest failures", plain, "Transport", hardest["every_other_minus_policy"]),
+                row("Retries with SOE in every step", plain, "Transport", retries["perturbed"]["gain"]),
+                row("Retries with SOE in every other step", plain, "Transport", retries["every_other"]["gain"]),
+                row("The same, only in the hardest scenes", plain, "Transport", hardest["every_other_minus_policy"]),
                 row("", "", "Square (CPU)", why["hard"]["every_second_plan_minus_itself"]),
                 row("One round with SOE in every other step", plain, "Square (CPU)", better),
-                row("SOE for one second of a failure", "the policy alone", "Square", middle["square"]["one_chunk_gain_checked"]),
+            ],
+        },
+        {
+            "title": "Our idea: changing one second",
+            "about": "Back to the middle of a failure, one second of exploration, then the policy alone.",
+            "rows": [
+                row("One changed second", "the policy alone from there", "Square", middle["square"]["one_chunk_gain_checked"]),
                 row("", "", "Transport", middle["transport"]["one_chunk_gain_checked"]),
+                row("Its noise stored and used again there", there, "Square", luck["square"]["same_latent_noise_gain"]),
+                row("", "", "Transport", luck["transport"]["same_latent_noise_gain"]),
+                row("Its noise used in a similar failure", there, "Transport", study["transfer"]["borrowed_gain"]),
             ],
         },
         {
-            "title": "Keep a rescue as a skill",
-            "about": "The changed second is stored, and used again.",
+            "title": "Choosing the training data",
+            "about": "A verifier is a network that predicts which motion leads to success.",
             "rows": [
-                row("In the same place", there, "Square", luck["square"]["replay_gain"]),
-                row("", "", "Transport", luck["transport"]["replay_gain"]),
-                row("In a failure that looks alike", there, "Transport", study["transfer"]["borrowed_gain"]),
-            ],
-        },
-        {
-            "title": "Judge",
-            "about": "A small network learns from the policy's own episodes which plans lead to success.",
-            "rows": [
-                row("Lessons from retries that it has steered", plain, "Square", practised["plain"]["scorer_minus_plain"]),
+                row("Retries that a verifier has guided", plain, "Square", practised["plain"]["scorer_minus_plain"]),
                 row("", "", "Transport", study["first_loop"]["teacher_minus_own"]),
-                row("Lessons from the good parts of failures, too", plain, "Square", study["value_credit"]["credit_1"]["minus_plain"]),
-                row("It picks the best of ten plans while the robot acts", "the policy alone", "Square", practised["picking"]["60"]),
+                row("Also the good parts of failed attempts", plain, "Square", study["value_credit"]["credit_1"]["minus_plain"]),
+                row("The verifier while the robot acts", "the policy alone", "Square", practised["picking"]["60"]),
                 row("", "", "Transport", study["picking"]["gain"]),
             ],
         },
     ]  # fmt: skip
+
+
+def loop(study: dict) -> dict:
+    """The training data and the success rate from round to round on Square."""
+    after, episodes = study["practice"]["rounds"], [DEMONSTRATIONS]
+    for number in range(3):
+        episodes.append(episodes[-1] + round(after[str(number)]["rescued"]["value"]))
+    return {"episodes": episodes, "success": [round(after[str(number)]["success"]["value"], 1) for number in range(4)]}
 
 
 def exploring(study: dict) -> list[dict]:
@@ -256,50 +330,29 @@ def learning(study: dict) -> dict:
     }
 
 
-def failures() -> list[dict]:
-    """Three failures of the study: how often new tries from each measured moment succeed."""
-    tries: dict = defaultdict(lambda: [0, 0])
-    with (ROOT / "study/tables/middle_retries.csv").open() as file:
-        for row in csv.DictReader(file):
-            arm = {"fresh_noise_again": "fresh_noise"}.get(row["arm"], row["arm"])
-            count = tries[row["task"], int(row["scene"]), arm, int(row["step"])]
-            count[0] += int(row["successes"])
-            count[1] += int(row["trials"])
-    shown = [
-        ("The grasp", "square", 21, 60, 400, "The hand closes on the nut. Left, the nut later hits the top of the peg and tips over. Right, one second of the grasp is changed, and the nut slides down. The mistake is made long before it is seen."),
-        ("The peg", "square", 0, 180, 400, "The nut is already above the peg. Left, it comes down askew and jams. Right, one changed second is enough to let it slide down."),
-        ("The hand-over", "transport", 4, 240, 700, "One arm takes the hammer, the other has to receive it. Left, the head sinks in the grip, the second hand comes too close, and the hammer falls. Right, one second of the first grasp is changed, and the hand-over works."),
-    ]  # fmt: skip
-    told = []
-    for name, task, scene, step, horizon, about in shown:
-        curves = {}
-        for arm in ("fresh_noise", "one_chunk"):
-            at = sorted(s for t, n, a, s in tries if (t, n, a) == (task, scene, arm))
-            curves[arm] = [[s, *tries[task, scene, arm, s]] for s in at]
-        told.append({"name": name, "video": f"{task}-{scene}", "step": step, "horizon": horizon, "curves": curves, "about": about})  # fmt: skip
-    return told
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--simulate", type=int, metavar="CORES", help="first simulate the tries, on so many cores")
-    parser.add_argument("--numbers-only", action="store_true", help="keep the tries that are on the page")
+    parser.add_argument(
+        "--simulate", type=int, metavar="CORES", help="first repeat the tries of the failures that are shown"
+    )
+    parser.add_argument("--numbers-only", action="store_true", help="keep the attempts that are on the page")
     chosen = parser.parse_args()
     DATA.mkdir(parents=True, exist_ok=True)
-    study = json.loads((ROOT / "study/results.json").read_text())
+    if chosen.simulate:
+        simulate_repairs(chosen.simulate)
+    files = {}
     if not chosen.numbers_only:
-        seed = nearest_to_the_average()
-        if chosen.simulate:
-            simulate(seed, chosen.simulate)
-        (DATA / "tries.json").write_text(json.dumps(tries(seed), separators=(",", ":")) + "\n")
-    page = {
+        files = {"tries": attempts(), "repairs": repairs()}
+    study = json.loads((ROOT / "study/results.json").read_text())
+    files["study"] = {
+        "loop": loop(study),
         "exploring": exploring(study),
         "learning": learning(study),
         "ideas": ideas(study),
-        "failures": failures(),
         "rounds": rounds(study),
     }
-    (DATA / "study.json").write_text(json.dumps(page, separators=(",", ":")) + "\n")
+    for name, what in files.items():
+        (DATA / f"{name}.json").write_text(json.dumps(what, separators=(",", ":")) + "\n")
     print(", ".join(f"{path.name} {path.stat().st_size / 1000:.0f} kB" for path in sorted(DATA.iterdir())))
 
 

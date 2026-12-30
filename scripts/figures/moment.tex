@@ -1,0 +1,70 @@
+% Our idea: how the second is found in which a failure was decided, and what changing it brings: docs/assets/moment.
+% Built by draw_figures.py.
+\input{style}
+\input{results}
+
+% One second is \step wide. The first second begins at \from.
+\newcommand{\from}{2.05}\newcommand{\step}{0.468}
+
+% Ten tries from one second. #1 the second, #2 y, #3 how many of them work
+\newcommand{\tries}[3]{%
+  \foreach \k in {1,...,10} {
+    \ifnum\k>#3 \def\how{fails!42!paper}\else \def\how{works!88!paper}\fi
+    \fill[\how] (\from+\step*#1+0.045,#2+0.108*\k-0.108) rectangle ++(\step-0.09,0.078);}
+  \node[tiny text, anchor=base] at (\from+\step*#1+0.5*\step,#2-0.22) {#3};}
+
+% A picture of the attempt. #1 its place from the left, 0 to 3, #2 its second, #3 file
+\newcommand{\moment}[3]{%
+  \node[photo] at (\from+0.02+2.38*#1,4.42) {\includegraphics[width=2.22cm]{photos/moment-#3}};
+  \draw[line, line width=0.5pt] (\from+1.13+2.38*#1,4.4) -- (\from+\step*#2+0.5*\step,4.03);
+  \node[tiny text, anchor=base west, inner sep=0pt] at (\from+0.02+2.38*#1,6.5) {second #2};}
+
+% Two bars, in \firstColour and \secondColour. #1 y, #2 name, #3 #4 the values, #5 #6 what is written beside them
+\newcommand{\pair}[6]{%
+  \node[small, anchor=east, align=right] at (-0.1,#1+0.25) {#2};
+  \fill[\firstColour] (0,#1+0.27) rectangle ++(#3,0.22);
+  \fill[\secondColour] (0,#1) rectangle ++(#4,0.22);
+  \node[tiny text, anchor=base west] at (#3+0.04,#1+0.31) {#5};
+  \node[tiny text, anchor=base west] at (#4+0.04,#1+0.04) {\textbf{#6}};}
+
+\begin{document}
+\begin{paperfigure}
+  % ---------------------------------------------------------------- (a) one failure, second by second
+  \node[title] at (0,7.0) {(a) One failed attempt, and ten new tries from each of its seconds};
+  \node[small, align=left, anchor=west, inner sep=0pt] at (0,5.3) {the failed\\attempt};
+  \thePictures
+  \draw[line width=2.2pt, works!60!paper] (\from,3.98) -- (\from+\step*\theSecond,3.98);
+  \draw[line width=2.2pt, fails!60!paper] (\from+\step*\theSecond,3.98) -- (\from+\step*20,3.98);
+
+  \node[small, align=left, anchor=west, inner sep=0pt] at (0,3.02) {the policy\\goes on from\\there};
+  \aloneTries
+  \node[small, align=left, anchor=west, inner sep=0pt] at (0,1.44) {it explores\\for one second,\\then goes on};
+  \changedTries
+
+  \draw[explores, line width=1.1pt] (\from+\step*\theSecond,0.52) -- (\from+\step*\theSecond,3.98);
+  \draw[explores, line width=1.1pt] (\from+\step*\theSecond+0.012,0.62) rectangle ++(\step-0.024,1.47);
+  \foreach \s in {0,5,10,15,20} \node[tiny text, anchor=base] at (\from+\step*\s,0.2) {\s};
+  \node[tiny text, anchor=base west] at (\from+\step*20+0.12,0.2) {s};
+  \node[small, text=explores, anchor=base west] at (\from+\step*\theSecond+0.1,3.7) {\textbf{from here on, the policy alone fails}};
+
+  % ---------------------------------------------------------------- (b) all failures
+  \begin{scope}[shift={(13.75,0)}]
+    \node[title] at (-1.2,7.0) {(b) Rescued failures};
+    \def\firstColour{ink!45!paper}\def\secondColour{explores!88!paper}
+    \fill[\firstColour] (-1.2,6.46) rectangle ++(0.2,0.2);
+    \node[tiny text, anchor=base west] at (-0.95,6.5) {the policy alone};
+    \fill[\secondColour] (0.95,6.46) rectangle ++(0.2,0.2);
+    \node[tiny text, anchor=base west] at (1.2,6.5) {one changed second};
+    \savedBars
+
+    % -------------------------------------------------------------- (c) the stored rescue
+    \node[title] at (-1.2,3.72) {(c) A rescue stored as a skill (\%)};
+    \def\firstColour{explores!88!paper}\def\secondColour{ink!78!paper}
+    \fill[\firstColour] (-1.2,3.18) rectangle ++(0.2,0.2);
+    \node[tiny text, anchor=base west] at (-0.95,3.22) {new exploration};
+    \fill[\secondColour] (0.95,3.18) rectangle ++(0.2,0.2);
+    \node[tiny text, anchor=base west] at (1.2,3.22) {the stored noise};
+    \storedBars
+  \end{scope}
+\end{paperfigure}
+\end{document}

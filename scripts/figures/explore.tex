@@ -28,30 +28,30 @@
 \begin{document}
 \begin{paperfigure}
   % ---------------------------------------------------------------- (a) from the hardest failures to the easiest
-  \node[title] at (-0.75,4.4) {(a) Tries that work (\%), from the hardest failures to the easiest};
-  \foreach \x/\colour/\words in {0/ink/tries again, 2.0/works/explores in every other step, 5.9/fails/explores in every step} {
+  \node[title] at (-0.75,4.4) {(a) Successful retries (\%), from the hardest scenes to the easiest};
+  \foreach \x/\colour/\words in {0/ink/plain retries, 2.1/explores/exploration in every other step, 6.15/explores!40!paper/exploration in every step} {
     \draw[shares, \colour] (\x-0.72,3.98) -- ++(0.42,0);
     \node[small, anchor=west] at (\x-0.24,3.98) {\words};
   }
   \begin{scope}[shift={(0,0)}]
     \node[small, anchor=base west] at (-0.33,3.5) {\textbf{Transport}, 300 demonstrations};
-    \crossing{\transportLines}{0 to 3}{4 or 5}{6 or 7}{8 to 10}{how many of ten other retries work}
+    \crossing{\transportLines}{0 to 3}{4 or 5}{6 or 7}{8 to 10}{how many of ten other plain retries work}
   \end{scope}
   \begin{scope}[shift={(6.15,0)}]
     \node[small, anchor=base west] at (-0.33,3.5) {\textbf{Square} (CPU), 30 demonstrations};
-    \crossing{\squareLines}{none}{4th--10th}{2nd or 3rd}{1st}{the first of ten earlier retries that worked}
+    \crossing{\squareLines}{none}{4th--10th}{2nd or 3rd}{1st}{which of ten earlier retries was the first to work}
   \end{scope}
 
   % ---------------------------------------------------------------- (b) why it can do harm
   \begin{scope}[shift={(11.75,0)}]
-    \node[title] at (0,4.4) {(b) Why not in every step};
-    \node[tiny text, dim, anchor=base west] at (0,3.92) {Transport: all retries that work (\%)};
-    \way{3.2}{tries again}{}{\theItself}{ink!45!paper}{\sayItself}
-    \way{2.5}{explores}{in every step}{\theEvery}{fails!80}{\sayEvery}
-    \way{1.8}{the same}{without its noise}{\theBlurred}{fails!55}{\sayBlurred}
-    \way{1.1}{explores}{in every other step}{\theSecond}{works!80}{\saySecond}
+    \node[title] at (0,4.4) {(b) All scenes of Transport};
+    \node[tiny text, dim, anchor=base west] at (0,3.92) {successful retries (\%)};
+    \way{3.2}{plain retries}{}{\theItself}{ink!45!paper}{\sayItself}
+    \way{2.5}{exploration}{in every step}{\theEvery}{explores!40!paper}{\sayEvery}
+    \way{1.8}{the same}{without the noise}{\theBlurred}{explores!22!paper}{\sayBlurred}
+    \way{1.1}{exploration}{in every other step}{\theSecond}{explores!90!paper}{\saySecond}
     \node[small, anchor=north west, align=left, text width=4.75cm] at (-0.03,0.66)
-      {It then acts on a copy of the scene, rebuilt from 16 numbers and \textbf{a little blurred}. Many such steps in a row lead it astray.};
+      {Without the noise, exploration in every step is almost as bad. The loss comes from the compressed features.};
   \end{scope}
 \end{paperfigure}
 \end{document}

@@ -1,0 +1,61 @@
+% What three rounds of self-improvement bring, and why they bring less and less: docs/assets/rounds. Built by draw_figures.py.
+\input{style}
+\input{results}
+\input{drawings}
+
+\tikzset{rounds/.style={line width=1.1pt, line join=round}}
+
+% The left axis and light lines. #1 the values, #2 how wide
+\newcommand{\height}[2]{%
+  \foreach \v in {#1} {
+    \draw[line!55, line width=0.4pt] (0,\v) -- (#2,\v);
+    \node[tiny text, anchor=east, xshift=-0.5mm] at (0,\v) {\v};
+  }}
+
+% A policy on all test scenes. #1 y, #2 name, #3 none, #4 some, #5 all, #6 #7 none and all in words
+\newcommand{\scenes}[7]{%
+  \node[small, anchor=base west] at (0,#1+0.055) {#2};
+  \begin{scope}[shift={(1.1,#1)}, x=0.0455cm]
+    \fill[fails!80] (0,0) rectangle (#3,0.27);
+    \fill[ink!16] (#3,0) rectangle (#3+#4,0.27);
+    \fill[works!85] (#3+#4,0) rectangle (100,0.27);
+    \draw[white, line width=0.7pt] (#3,0) -- ++(0,0.27) (#3+#4,0) -- ++(0,0.27);
+    \node[tiny text, anchor=base, text=white] at (100-0.5*#5,0.07) {#7};
+    \node[tiny text, anchor=base, text=white] at (0.5*#3,0.07) {#6};
+  \end{scope}}
+
+\begin{document}
+\begin{paperfigure}
+  % ---------------------------------------------------------------- (a) round by round
+  \begin{scope}[shift={(0.42,0)}]
+    \node[title] at (-0.42,4.95) {(a) Success in test scenes (\%)};
+    \begin{scope}[shift={(0,-1.9)}, x=1.35cm, y=0.083cm]
+      \begin{scope}[shift={(-0.2,0)}]\height{50,60,70,80}{3.4}\end{scope}
+      \transportByRound
+      \successByRound
+    \end{scope}
+    \foreach \x/\words in {0/start, 1/round 1, 2/round 2, 3/round 3} \node[small, anchor=base] at (1.35*\x,1.68) {\words};
+    \node[small, text=works, anchor=base west] at (-0.42,1.08) {\textbf{Square}, starting with 60 demonstrations};
+    \node[small, text=ink!62!paper, anchor=base west] at (-0.42,0.68) {\textbf{Transport}, starting with 300, one round};
+  \end{scope}
+
+  % ---------------------------------------------------------------- (b) which scenes
+  \begin{scope}[shift={(6.35,0)}]
+    \node[title] at (0,4.95) {(b) The same scenes, five attempts each (\%)};
+    \foreach \x/\colour/\words in {0/fails!80/none works, 1.55/ink!16/some work, 3.05/works!85/all work} {
+      \fill[\colour] (\x,4.42) rectangle ++(0.2,0.2);
+      \node[tiny text, anchor=base west] at (\x+0.25,4.46) {\words};
+    }
+    \sceneRows
+  \end{scope}
+
+  % ---------------------------------------------------------------- (c) how much its motions differ
+  \begin{scope}[shift={(12.65,0)}]
+    \node[title] at (0,4.95) {(c) Distance of sampled motions};
+    \node[tiny text, dim, anchor=base west] at (0,4.46) {ten motions for the same situation, in mm};
+    \motionRows
+    \node[small, anchor=north west, align=left, text width=4.9cm, inner sep=0pt] at (0,1.62)
+      {After each round, the policy samples motions that are more alike. Its retries then contain less that is new, and later rounds bring less.};
+  \end{scope}
+\end{paperfigure}
+\end{document}

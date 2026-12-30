@@ -1,0 +1,65 @@
+% The whole method on one page: docs/assets/overview. Built by draw_figures.py.
+\input{style}
+\input{results}
+\input{drawings}
+
+\colorlet{panel}{ink!5!paper}
+\colorlet{alone}{ink!30!paper}
+\newcommand{\shot}[4]{\node[photo] at (#1,#2) {\includegraphics[width=#3cm]{photos/overview-#4}};}
+
+% A station of the loop, 3.12 cm wide. #1 x, #2 number, #3 name, #4 what is said below
+\newcommand{\station}[4]{%
+  \node[title] at (#1,9.06) {\textcolor{works}{#2}\hspace{0.5em}#3};
+  \fill[panel] (#1,6.54) rectangle ++(3.12,2.34);
+  \node[small, anchor=north west, align=left, text width=3.2cm, inner sep=0pt] at (#1,6.42) {#4};}
+
+% What the robot does at each second of a try. #1 x, #2 y, #3 how wide, the rest is drawn on it: one unit is the whole try
+\newcommand{\timebar}[4]{%
+  \begin{scope}[shift={(#1,#2)}, x=#3cm]
+    \fill[alone] (0,0) rectangle (1,0.24);
+    #4
+  \end{scope}}
+
+\begin{document}
+\begin{paperfigure}
+  % ---------------------------------------------------------------- the loop
+  \station{0}{1}{Learn from a person}{A person records \theDemonstrations{} demonstrations. A first policy is trained on them.}
+  \shot{0}{6.54}{3.12}{demonstration}
+  \station{3.62}{2}{Practise}{The policy tries the task in 300 new scenes. It fails in \theFailures.}
+  \shot{3.62}{6.54}{3.12}{practice}
+  \station{7.24}{3}{Try again}{Each failure is retried from the start, up to 20 times. \theRescued{} get solved.}
+  \shot{7.24}{6.54}{3.12}{again}
+  \station{10.86}{4}{Keep what worked}{The \textcolor{works}{successful retries} are added to \textcolor{person}{the demonstrations} in the training data.}
+  \begin{scope}[shift={(10.86,6.54)}]
+    \node[tiny text, anchor=base west] at (0.94,2.04) {training episodes};
+    \trainingData
+  \end{scope}
+  \station{14.48}{5}{Train again}{A new policy learns from all episodes. It solves \theLast{} instead of \theFirst\,\% of the test scenes after three rounds.}
+  \begin{scope}[shift={(14.48,6.54)}]\successOverRounds\end{scope}
+  \foreach \x in {3.12, 6.74, 10.36, 13.98} \draw[flow, line width=0.9pt] (\x+0.06,7.71) -- ++(0.38,0);
+  \draw[flow, line width=0.9pt, works] (16.04,9.42) -- ++(0,0.36) -- (5.18,9.78) -- ++(0,-0.36);
+  \node[small, text=works, fill=paper, inner sep=2pt] at (10.61,9.78) {next round, with the new policy. We ran three rounds.};
+
+  % ---------------------------------------------------------------- the third station, enlarged
+  \fill[ink!4!paper] (0,-0.14) rectangle (17.6,5.02);
+  \fill[ink!4!paper] (8.45,5.0) -- (8.8,5.3) -- (9.15,5.0) -- cycle;
+  \node[title] at (0.2,4.62) {(a) Plain retry};
+  \node[title] at (4.65,4.62) {(b) Exploration (SOE)};
+  \node[title, text=explores] at (9.1,4.62) {(c) Our idea: go back and change one second};
+
+  \shot{0.2}{2.3}{4.0}{plain}
+  \shot{4.65}{2.3}{4.0}{explored}
+  \timebar{0.2}{1.78}{4.0}{}
+  \timebar{4.65}{1.78}{4.0}{\foreach \k in {0,2,...,16} \fill[explores!90!paper] (\k/17,0) rectangle ++(1/17,0.24);}
+  \node[small, anchor=north west, align=left, text width=4.1cm, inner sep=0pt] at (0.2,1.62)
+    {The same policy with new random numbers. Its tries are much alike.\\[1.5pt]\textcolor{works}{\textbf{+\thePlainLow{} to \thePlainHigh{} points in the first round,}} but later rounds bring little.};
+  \node[small, anchor=north west, align=left, text width=4.1cm, inner sep=0pt] at (4.65,1.62)
+    {Noise inside the policy makes the tries differ more.\\[1.5pt]\textcolor{works}{\textbf{Helps in hard scenes,}} but does harm in easy ones.};
+  \oneSecond
+
+  % what the colours mean
+  \foreach \x/\colour/\name in {0.2/alone/the policy alone, 2.5/explores!90!paper/exploration, 4.35/works!88!paper/works, 5.6/fails!60!paper/fails}{
+    \fill[\colour] (\x,0.02) rectangle ++(0.2,0.2);
+    \node[tiny text, anchor=base west] at (\x+0.25,0.06) {\name};}
+\end{paperfigure}
+\end{document}

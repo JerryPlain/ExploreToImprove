@@ -1,11 +1,11 @@
 % The drawings that the paper figures and the page share.
 \tikzset{
   own/.style={ink!45!paper, line width=0.6pt},
-  explored/.style={works!80!paper, line width=0.7pt},
+  explored/.style={explores!85!paper, line width=0.7pt},
   hit/.style={line width=1.3pt, #1},
   box/.style={draw=ink, line width=0.6pt, fill=paper, align=center, inner sep=2.5pt, minimum height=6.4mm, font=\fontsize{7}{8.2}\selectfont},
   base/.style={box, fill=ink!6!paper},
-  add/.style={box, draw=works, fill=works!10!paper},
+  add/.style={box, draw=explores, fill=explores!12!paper},
 }
 
 % ---------------------------------------------------------------- a hand with the nut, a peg, and the ways between them
@@ -41,7 +41,7 @@
   \hand}
 \newcommand{\drawElse}{%
   \bench\alike
-  \draw[hit=shown] (0.62,1.18) .. controls (0.66,1.75) and (1.2,1.9) .. (2.5,1.9) .. controls (3.95,1.9) and (4.47,1.75) .. (4.47,0.82);
+  \draw[hit=person] (0.62,1.18) .. controls (0.66,1.75) and (1.2,1.9) .. (2.5,1.9) .. controls (3.95,1.9) and (4.47,1.75) .. (4.47,0.82);
   \hand}
 
 % ---------------------------------------------------------------- the loop of self-improvement
@@ -75,8 +75,8 @@
   \node[add] (squeeze) at (1.45,1.35) {$p_\theta$};
   \node[add] (noise) at (2.72,1.35) {$z=\mu+\alpha\,\sigma\,\varepsilon$};
   \node[add] (unfold) at (4.05,1.35) {$q_\varphi$};
-  \draw[flow, works] (1.45,2.75) -- (squeeze);
-  \draw[flow, works] (squeeze) -- (noise);
-  \draw[flow, works] (noise) -- (unfold);
-  \draw[flow, works] (unfold) -| node[pos=0.72, right, small, text=works] {$\tilde c$} (act.south);
-  \node[tiny text, text=works, anchor=north, align=center] at (2.72,0.98) {16 numbers};}
+  \draw[flow, explores] (1.45,2.75) -- (squeeze);
+  \draw[flow, explores] (squeeze) -- (noise);
+  \draw[flow, explores] (noise) -- (unfold);
+  \draw[flow, explores] (unfold) -| node[pos=0.72, right, small, text=explores] {$\tilde c$} (act.south);
+  \node[tiny text, text=explores, anchor=north, align=center] at (2.72,0.98) {16 numbers};}

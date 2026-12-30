@@ -488,6 +488,62 @@
     "low": -3.0246,
     "high": 0.7656
    },
+   "lost_midway_saved": {
+    "fresh_noise_again": {
+     "what": "Square, lost midway: saved by fresh noise, measured again",
+     "value": 12.0,
+     "unit": "of 17",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Square, lost midway: saved by one perturbed chunk",
+     "value": 15.0,
+     "unit": "of 17",
+     "table": "middle_retries.csv"
+    }
+   },
+   "lost_midway_saved_beyond": {
+    "fresh_noise_again": {
+     "what": "Square, lost midway: saved by fresh noise, measured again, only from that point on",
+     "value": 2.0,
+     "unit": "of 17",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Square, lost midway: saved by one perturbed chunk, only from that point on",
+     "value": 10.0,
+     "unit": "of 17",
+     "table": "middle_retries.csv"
+    }
+   },
+   "lost_at_step_0_saved": {
+    "fresh_noise_again": {
+     "what": "Square, lost from step 0: saved by fresh noise, measured again",
+     "value": 1.0,
+     "unit": "of 66",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Square, lost from step 0: saved by one perturbed chunk",
+     "value": 3.0,
+     "unit": "of 66",
+     "table": "middle_retries.csv"
+    }
+   },
+   "lost_at_step_0_saved_beyond": {
+    "fresh_noise_again": {
+     "what": "Square, lost from step 0: saved by fresh noise, measured again, only from that point on",
+     "value": 1.0,
+     "unit": "of 66",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Square, lost from step 0: saved by one perturbed chunk, only from that point on",
+     "value": 3.0,
+     "unit": "of 66",
+     "table": "middle_retries.csv"
+    }
+   },
    "lost_at_step_0": {
     "what": "Square: lost from step 0",
     "value": 66.0,
@@ -705,6 +761,62 @@
     "table": "middle_retries.csv",
     "low": -3.0567,
     "high": 2.5444
+   },
+   "lost_midway_saved": {
+    "fresh_noise_again": {
+     "what": "Transport, lost midway: saved by fresh noise, measured again",
+     "value": 40.0,
+     "unit": "of 49",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Transport, lost midway: saved by one perturbed chunk",
+     "value": 48.0,
+     "unit": "of 49",
+     "table": "middle_retries.csv"
+    }
+   },
+   "lost_midway_saved_beyond": {
+    "fresh_noise_again": {
+     "what": "Transport, lost midway: saved by fresh noise, measured again, only from that point on",
+     "value": 12.0,
+     "unit": "of 49",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Transport, lost midway: saved by one perturbed chunk, only from that point on",
+     "value": 38.0,
+     "unit": "of 49",
+     "table": "middle_retries.csv"
+    }
+   },
+   "lost_at_step_0_saved": {
+    "fresh_noise_again": {
+     "what": "Transport, lost from step 0: saved by fresh noise, measured again",
+     "value": 2.0,
+     "unit": "of 12",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Transport, lost from step 0: saved by one perturbed chunk",
+     "value": 6.0,
+     "unit": "of 12",
+     "table": "middle_retries.csv"
+    }
+   },
+   "lost_at_step_0_saved_beyond": {
+    "fresh_noise_again": {
+     "what": "Transport, lost from step 0: saved by fresh noise, measured again, only from that point on",
+     "value": 2.0,
+     "unit": "of 12",
+     "table": "middle_retries.csv"
+    },
+    "one_chunk": {
+     "what": "Transport, lost from step 0: saved by one perturbed chunk, only from that point on",
+     "value": 6.0,
+     "unit": "of 12",
+     "table": "middle_retries.csv"
+    }
    },
    "lost_at_step_0": {
     "what": "Transport: lost from step 0",
@@ -968,6 +1080,22 @@
    "value": 24.0,
    "unit": "",
    "table": "borrowed_rescues.csv"
+  },
+  "borrowed": {
+   "what": "borrowed rescue",
+   "value": 35.8456,
+   "unit": "%",
+   "table": "borrowed_rescues.csv",
+   "low": 24.2498,
+   "high": 46.3542
+  },
+  "fresh_there": {
+   "what": "a fresh perturbation at the same moments",
+   "value": 33.0882,
+   "unit": "%",
+   "table": "stored_rescues.csv",
+   "low": 26.0135,
+   "high": 40.2028
   },
   "borrowed_gain": {
    "what": "borrowed rescue minus a fresh perturbation",
@@ -4560,6 +4688,35 @@
      "low": 7.2047,
      "high": 7.9448
     }
+   }
+  }
+ },
+ "repaired": {
+  "title": "Can a failure be repaired by changing one second? (Square, on a CPU, ten tries per second)",
+  "lost_at_the_start": {
+   "what": "failures that were lost from the first second",
+   "value": 17.0,
+   "unit": "of 54",
+   "table": "cpu_moments.csv"
+  },
+  "lost_midway": {
+   "what": "failures that were decided on the way",
+   "value": 37.0,
+   "unit": "of 54",
+   "table": "cpu_moments.csv"
+  },
+  "saved": {
+   "alone": {
+    "what": "of these, saved from there on by the policy alone",
+    "value": 13.0,
+    "unit": "of 37",
+    "table": "cpu_moments.csv"
+   },
+   "changed": {
+    "what": "of these, saved from there on by one changed second",
+    "value": 22.0,
+    "unit": "of 37",
+    "table": "cpu_moments.csv"
    }
   }
  },

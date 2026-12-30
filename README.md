@@ -4,287 +4,284 @@
 
 **Targeted Exploration for Robot Policy Self-Improvement**
 
-[![Python](https://img.shields.io/badge/python-3.10%20to%203.12-3776AB?logo=python&logoColor=white)](#run-it)
+[![Python](https://img.shields.io/badge/python-3.10%20to%203.12-3776AB?logo=python&logoColor=white)](#getting-started)
 [![Tasks](https://img.shields.io/badge/tasks-RoboMimic-6f42c1)](https://robomimic.github.io)
-[![Policy](https://img.shields.io/badge/policy-diffusion%20%7C%20flow%20matching-d98e04)](#the-starting-point-soe)
+[![Policy](https://img.shields.io/badge/policy-diffusion%20%7C%20flow%20matching-d98e04)](#background-soe)
 [![Tests](https://github.com/JerryPlain/ExploreToImprove/actions/workflows/ci.yml/badge.svg)](https://github.com/JerryPlain/ExploreToImprove/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-<a href="https://jerryplain.github.io/ExploreToImprove/"><img src="docs/assets/film.webp" width="100%" alt="From the explained film. A robot arm tries to put a nut on a peg, fails, and tries again. In one hard scene of Square, 2 of 10 tries work when the policy tries again, and 9 of 10 when it explores. A chart goes from the hardest failures to the easiest: trying again works more and more often, exploring about equally often, and the lines cross. Then four ideas for the lessons: trying again brings 59 to 69 per cent on Square and 54 to 69 on Transport; compared with it, a judge brings 2 and 1 points, credit for the good parts of failures takes 6, and exploring in every other step brings 3: one round 11 instead of 8 points, and 17 instead of 22 per cent of the new scenes are never solved. The end says: self-improvement runs on variety that works. Try again first. Explore where it keeps failing. Stop when it only repeats itself."></a>
+**[Demo page](https://jerryplain.github.io/ExploreToImprove/)** · **[Explained video, 5 min](https://jerryplain.github.io/ExploreToImprove/#video)** · **[Study in detail](study/README.md)** · **[Code of the large experiments](study/code/README.md)**
 
-**[Watch ten tries in the same scene, live](https://jerryplain.github.io/ExploreToImprove/)** · **[See it explained, 3:49 min](https://jerryplain.github.io/ExploreToImprove/#video)** · **[Every rule, table and number](study/README.md)** · **[The code of the study](study/code/README.md)**
+<a href="https://jerryplain.github.io/ExploreToImprove/"><img src="docs/assets/film.webp" width="100%" alt="Ten simulated robots try to put a square nut on a peg in the same scene. At the start two of them succeed, after the first round of practice six, after the second round all ten, and after the third round eight. Then one failed attempt is shown. New tries from its first seconds mostly work, and from second 7 on none of them does. If the robot changes only this second, eight of ten tries work."></a>
 
 </div>
 
-## The question
+A robot policy is usually trained on demonstrations, which a person records by steering the robot through the task. After the training it still fails in some scenes, and the usual remedy is to record more demonstrations. In this project the policy practises by itself instead. It tries the task in new scenes, retries the ones where it failed, and is then trained again on the attempts that worked.
 
-A robot policy learns from demonstrations, and for every one of them somebody has to steer the robot. Its own attempts cost only time, but the failed ones are thrown away. So:
+We ran three rounds of this on the task *Square*, in which a robot arm puts a square nut on a peg. The success rate in new test scenes rose from 59 % to 71, 73 and 74 %, without any new demonstration. On *Transport*, where two arms hand over a hammer, one round raised it from 54 to 69 %. We also examined how a failed scene should be retried, and tried an idea of our own for this: to go back to the moment in which an attempt went wrong and to change only that second.
 
-> **Can a robot policy improve itself from its own attempts? And how should each step of that be done?**
+Both tasks come from the [RoboMimic](https://robomimic.github.io) benchmark, and all experiments run in simulation.
 
-The methods for this share one loop: the policy tries, what works is kept, and a new policy learns from it. One of them is [SOE](https://arxiv.org/abs/2509.19292) (2025), and this project began with it.
-We ran it again, took it apart, and tried an idea of our own and others at every step of the loop, always against the simplest thing one could do instead.
-The two tasks come from the benchmark [RoboMimic](https://robomimic.github.io) and are simulated: in **Square**, one arm puts a nut on a peg, and in **Transport**, two arms hand over a hammer.
+## Overview
 
-**The answer in short.** If a policy only repeats itself, it learns nothing new. The loop runs on **variety that works**: tries that differ, and some that succeed. Trying again gives it for free. Exploring adds to it, but only if it is **targeted**: at the failures where trying again rarely works, and not in every step.
-Then up to three times as many tries work, and the policy learns more: one round brings 11 instead of 8 points, and fewer scenes are left that it never solves.
-Practice uses the variety up, so it is time to stop when all tries look alike.
+<p align="center"><img src="docs/assets/overview.png" width="100%" alt="Overview of the method. The upper row shows one round of self-improvement in five pictures. 1, learn from a person: the robot arm carries a nut to a peg, and the way of the nut is drawn in violet. 2, practise: twelve robots in different scenes, eight succeed and four fail. 3, try again: a failed scene is tried again ten times. 4, keep what worked: the training data grows from 60 demonstrations to 157, 235 and 293 episodes. 5, train again: the success rate rises from 59 to 71, 73 and 74 per cent. An arrow leads from the last step back to the second. The lower half shows three ways to try again on the same task: plain retries, whose ways are nearly the same and mostly fail; exploration with SOE, whose ways differ more; and our idea, in which the robot goes back into the failed attempt and only one second is changed."/></p>
 
-| Step of the loop | What to do | What we measured |
-|---|---|---|
-| **Try** | Just try again first. A diffusion policy starts from random numbers, so trying again is exploring, too. | one round: from 59 to 69 % on Square, from 54 to 69 % on Transport |
-| **Explore** | Where fewer than about half of its own tries work, and only in every other step. Such rescues also teach more. | on the hardest failures, 48 instead of 33 % of the tries work on Transport, and 13 instead of 4 % on Square; learning from it brings +11.1 instead of +7.7 points (Square); on the easiest failures it does harm (59 instead of 71 % on Transport), and so does exploring in every step (31 instead of 48 % of all) |
-| **Go back** | Change one second of a failure. That is enough. But it only helps where it was found, so the robot has to learn from it by training. | where the policy alone is stuck (0.4 and 2.3 % of its tries work), 6 and 19 % work; in a similar failure +0.2 points |
-| **Learn** | From what worked, without a judge and without credit for failures. | a judge that picks the plans: +2 and +1 points, not sure; credit for the good parts of failures: −6 |
-| **Repeat** | Stop when the tries become alike. | second round +2.0 points, third +0.4, while the plans for the same moment move from 2.5 to 1.0 mm apart |
-| **Test** | In scenes in which it has not practised. | SOE's gain on Square looks like 16.5 points in the practised scenes, and is 7.0 in new ones |
+The upper row shows one round of self-improvement on Square. A person records 60 demonstrations, and a diffusion policy is trained on them. This policy practises in 300 new scenes, in which the nut lies in different places, and fails in 110 of them. Each of these scenes is set up again, and the policy gets up to 20 more tries. In this way, 97 of the 110 scenes are solved. The successful retries are added to the demonstrations, and a new policy is trained from scratch on all of these episodes. It then starts the next round.
 
-## Three places where variety that works comes from
+How much the policy can learn is decided in the third step, because a retry only teaches something new if it is different from the failure. The lower half of the figure shows the three ways to retry that we compared:
 
-The methods for self-improvement differ in which of them they use.
+- **(a) Plain retry.** A diffusion policy starts from random numbers. With new random numbers it moves a little differently, and sometimes this is enough.
+- **(b) Exploration.** [SOE](https://arxiv.org/abs/2509.19292), a published method, adds noise inside the policy, so that the tries differ more. We used it as our starting point and examined when it helps.
+- **(c) Our idea.** We go back to the second in which the failure was decided, let the robot explore for this one second, and leave the rest of the attempt to the policy.
 
-<p align="center"><img src="docs/assets/sources.png" width="100%" alt="(a) From its own plans: a diffusion policy starts from random numbers, so its plans differ. The first round of trying again brings 10 to 15 points, then little, for ten plans for the same moment lie 2.5 mm apart before practice and 1.0 mm after three rounds. (b) From close to them: with few lessons all its plans are alike, 0.4 mm apart, and with SOE 3.1 mm. That brings 5 points more than trying again after 20 demonstrations, and does harm after 300. (c) From outside: a person solves the scene. One round in the same scenes brings 8 points with its own successes, and 21 with a person's."/></p>
+## Three rounds of self-improvement
 
-<sub>The map of this project. Gray: plans of the policy itself. Blue: plans that work. Gold: a person's way. A *plan* is what the policy wants to do in the next second.</sub>
+| Square | Start | Round 1 | Round 2 | Round 3 |
+|---|:---:|:---:|:---:|:---:|
+| failures in 300 new practice scenes | | 110 | 89 | 76 |
+| of these, solved in a retry | | 97 | 78 | 58 |
+| episodes in the training data | 60 | 157 | 235 | 293 |
+| **success rate in 200 test scenes** | **59 %** | **71 %** | **73 %** | **74 %** |
+| 95 % confidence interval | 55–64 % | 67–75 % | 69–77 % | 69–78 % |
 
-## The starting point: SOE
+<p align="center"><img src="docs/assets/rounds.png" width="100%" alt="Three rounds of self-improvement on Square. (a) The success rate in new test scenes rises from 59 to 71, 73 and 74 per cent. (b) The share of the scenes that are always solved in five attempts grows from 22 to 44, 51 and 53 per cent, while the share that is never solved stays between 10 and 12 per cent. (c) Ten motions sampled for the same situation lie 2.5 mm apart before the first round and 1.5, 1.1 and 1.0 mm after the rounds."/></p>
 
-**Why it is needed.** A policy that has seen 20 demonstrations does nearly the same every time: on Transport, ten plans for the same moment lie 0.4 mm apart. After a failure, four of five new tries fail as well, and on Square 19 of 20. So there is little to learn from.
-Random noise on the hand would make the tries differ, but a shaking hand solves nothing.
+<sub>The policy never practises in the test scenes. The numbers after a round are averages over three trainings. In these rounds, a second network (a *verifier*, see [Choosing the training data](#choosing-the-training-data)) helped to choose the actions of the retries. Without it, the first round leads to 69 %. On Transport, the policy started from 300 demonstrations and retried without a verifier.</sub>
 
-<p align="center"><img src="docs/assets/soe.png" width="100%" alt="(a) The loop of self-improvement: the policy tries 100 scenes once, explores in five more tries for each failure, the successes join the 20 demonstrations, and the policy is trained again. (b) SOE's second path: beside the way from what the policy sees, o, through the encoder E and the features c to the action decoder D, the features are squeezed into 16 numbers z, moved by noise, and unfolded again. (c) Ten plans for the same moment lie 0.4 mm apart and all miss the peg; with SOE they lie 3.1 mm apart and one hits."/></p>
+Most of the gain comes from the first round, and parts (b) and (c) of the figure show why. The policy learns to repeat what has worked before, so scenes that it solved only now and then are afterwards solved almost every time. The scenes that it never solves do not become fewer, because it has nothing to learn from there. At the same time, the motions that it samples for one and the same situation become more and more similar. Its retries then differ less from the failures, and there is less to learn from them.
 
-**How it explores.** SOE does not change what the hand does, but what the policy thinks it sees. A second path squeezes the features $c$ of the scene into 16 numbers $z$. It learns to act from them (first loss),
-and pays for every bit they carry (second loss, a *variational information bottleneck*). So only what matters for the action gets through, and noise on $z$ leads to another plan that makes sense:
+## Background: SOE
+
+The project started from [SOE](https://arxiv.org/abs/2509.19292) (Jin et al., 2025), a published method for this kind of loop. SOE deals with policies that were trained on very few demonstrations. Such a policy does almost the same thing every time. After 20 demonstrations on Transport, ten motions sampled for the same situation differ by only 0.4 mm. If the policy fails in a scene, it mostly fails in the retries as well, and there is nothing to learn from.
+
+<p align="center"><img src="docs/assets/soe.png" width="100%" alt="How SOE explores. Beside the usual path from what the policy sees through its features to the motion, a small network compresses the features to 16 numbers, adds noise to them, and turns them back into features, from which the policy plans another motion. Without it, ten motions for the same situation lie 0.4 mm apart and all miss the peg. With it, they lie 3.1 mm apart, and one of them reaches the peg."/></p>
+
+One could add random noise to the motion itself, but then the hand shakes and the task fails. SOE adds the noise in another place. The policy first turns what it sees into a list of numbers, the features $c$, and then computes the motion from them. SOE trains a second, small network next to it, which compresses these features to 16 numbers $z$ and keeps only what matters for the motion (a *variational information bottleneck*). The noise is added to $z$, and the result is turned back into features. The policy then plans as if the scene looked slightly different, so the motion changes but remains smooth and sensible. The ten motions now differ by 3.1 mm.
+
+<details>
+<summary>The same in formulas</summary>
 
 ```math
 z = \mu_\theta(c) + \alpha\,\sigma_\theta(c)\,\varepsilon, \qquad \tilde a = D\big(q_\varphi(z)\big), \qquad
 \min_{\theta,\varphi}\; \mathcal L_{\text{act}}(\tilde a) + \beta\, D_{\mathrm{KL}}\big(p_\theta(z \mid c)\,\Vert\,\mathcal N(0, I)\big)
 ```
 
-**How it learns.** The policy acts in 100 scenes and tries every failure five more times, exploring in every step. What works joins the demonstrations, and a new policy learns from all of them. This is *self-imitation*, the plainest kind of reinforcement learning.
-
-| What we took from SOE | What we changed | Why |
-|---|---|---|
-| the loop, and the policies with their settings | the test: 200 scenes in which no policy has practised | SOE's public code tests in the 100 practised scenes, and that flatters the gain |
-| the exploration | every moment of an attempt can be saved and loaded again, exactly | to go back into the middle of a failure |
-| its two rivals: plain retries, and [SIME](https://arxiv.org/abs/2505.01396) | plain retries get as many tries as every cleverer idea | they turned out to be the hardest rival |
-| | what counts as a success was written down before each run | so that the answer cannot follow the hope |
-
-**What came out when we ran it again.** One round after 20 demonstrations, four trainings each: on Square, SOE rises from 15 to 22 % and plain retries from 16 to 17 %. On Transport, SOE rises from 38 to 54 % and plain retries from 40 to 51 %.
-
-## What we found
-
-### 1. Trying again is exploring, too
-
-A diffusion policy turns random numbers into a plan. Other numbers, another plan. So a policy that has failed can just try again, up to ten times, and learn from the tries that worked.
-After 60 demonstrations on Square, one such round brings **9.7 points** [5.6, 13.8], and after 300 on Transport **14.5 points** [10.1, 18.9]. It needs no second path, no judge and no saved moments. Every cleverer idea has to beat this first.
-
-### 2. Explore where fewer than half of its own tries work
-
-<p align="center"><img src="docs/assets/explore.png" width="100%" alt="(a) How many new tries work, from the hardest failures on the left to the easiest on the right. Transport: by itself 33, 40, 62 and 71 per cent; exploring in every other step 48, 53, 50 and 59; exploring in every step 28, 31, 32 and 35. Square on a CPU: by itself 4, 25, 39 and 57 per cent; exploring in every other step 13, 32, 45 and 51; in every step 11, 20, 26 and 32. (b) All these failures on Transport together: by itself 48 per cent, exploring in every step 31, the same without noise 34, exploring in every other step 52."/></p>
-
-<sub>(a) Transport: 131 failures, sorted by ten other retries. Square (CPU) is the part that you can run yourself, with a smaller policy. Bands are 95 % intervals. (b) All of these failures on Transport together. A coarser split of the failures was fixed beforehand, this one was made afterwards.</sub>
-
-**Exploring has a success rate of its own.** On Transport, 48 to 59 % of its tries work, whatever the failure. Trying again depends on the failure: 33 % work on the hardest ones, and 71 % on the easiest. So the lines cross, at 5.7 of ten tries [5.0, 6.6].
-Left of the crossing, exploring finds what the policy alone does not: +15 points on the hardest failures [7, 23]. Right of it, it spoils what would have worked: −12 on the easiest [−20, −4].
-And since it helps where help is needed, more failures are rescued with the same number of tries: within three, 88 % instead of 82 %.
-
-**Every other step, not every step.** SOE explores in every step. After 20 demonstrations, when all plans are alike, this beats plain retries, by 5.0 points on Square [2.2, 7.7]. (On Transport the lead of 2.7 is not sure.) After 300 it does harm: 31 % of the retries work instead of 48 %.
-The noise is not to blame, for without it the loss is nearly as large. The policy then acts on a copy of the scene, rebuilt from 16 numbers, and this copy is a little blurred. One step with it is harmless, many in a row lead the hand astray. With the policy itself in every other step, the harm is gone, and the use stays.
-
-**It held a second time.** We had found this border only after the study. So we fixed a rule and made new tries, on Square and a CPU, in ten repetitions. Where ten retries had all failed, 4 % of the policy's own new tries work, and 13 % with exploring in every other step: three times as many, +8.8 points [2.6, 15.0]. Exploring in every step does harm here, too, over all failures by 8.8 points [4.5, 13.2]. And the lines cross at the same place, where about half of the policy's own tries work.
-
-**And the policy learns more from it.** On Square, only 31 % of the policy's own new tries work on its failures, so here it should explore. We let it practise in both ways, on the same failures and with as many tries.
-
-<p align="center"><img src="docs/assets/learn.png" width="100%" alt="Practice by trying again, and practice with exploring in every other step, on Square and a CPU. (a) Failures rescued: both begin with 30 per cent after one try; after ten tries it is 69 per cent by trying again and 76 with exploring. (b) Success in new scenes: 58 per cent before, 66 after a round of trying again, 69 after a round of exploring; every repetition is a line, and eight of ten rise from the second to the third. (c) Scenes that are never solved in two tries: 22 per cent after trying again, 17 after exploring."/></p>
-
-<sub>Ten repetitions, each with other demonstrations, scenes and trainings. Exploring is in every other step, from the first retry on. What works joins the same 30 demonstrations, and a new policy learns from it. The bands in (a) and the thick lines in (b) and (c) are 95 % intervals. (b) and (c): 300 new scenes, two tries each; *before*, one try.</sub>
-
-With exploring, one round brings **11.1 points instead of 7.7**, 3.4 points more [0.5, 6.2]. The rule for this was fixed before the runs. And fewer of the new scenes are never solved, 17 instead of 22 % (−4.7 points [−7.4, −2.0]), while those that are always solved hardly change.
-So trying again makes a policy surer of what it can already do. Exploring teaches it something new.
-
-### 3. One changed second is enough, but it only helps where it was found
-
-This was our own idea. SOE disturbs a whole attempt, but most mistakes are made in one moment. So we went back into the middle of a failure, explored for one second only, and left the rest to the policy.
-That keeps what already works, and it shows where the mistake was made. The rescue would then be stored as a **skill**: used at once in similar failures (learning fast), and built into the policy later (learning slowly).
-
-<p align="center"><img src="docs/assets/rescue.png" width="100%" alt="(a) Five pictures each of two attempts at Square. Above, as it was: the hand grasps the nut, carries it to the peg, and the nut tips over. Below, with other actions in second 2 to 3: the grasp looks almost the same, but the nut slides down the peg. (b) Failures that are saved from their middle: by going back and trying again 16 per cent on Square and 69 on Transport, with one changed second 22 and 89. (c) How often a new try and the same rescue again work: on Square 40 against 87 per cent, on Transport 33 against 66."/></p>
-
-<sub>(a) One failure on Square and its rescue. The mistake is made in the grasp, long before it is seen. (b) Of 83 failures on Square and 61 on Transport; both ways have the same moments and the same number of tries. (c) At the moments where a rescue was found. Lines are 95 % intervals.</sub>
-
-**The first half worked.** From some moment on, a failure is lost for the policy alone: only 0.4 % of its tries from there work on Square, and 2.3 % on Transport. With one changed second, 6 and 19 % work, about as many as with exploring to the end.
-And the same rescue works again. So it is a skill, and not luck.
-
-**The second half did not.** A rescue belongs to its place, and nobody can look it up:
-
-| Idea | What happened |
-|---|---|
-| Use it in the most similar moment of another failure | no better than a random try: +0.2 points [−11.5, +12.5] |
-| Let a network predict which rescue will work | hardly better than guessing: AUC 0.53 [0.49, 0.56], where 0.5 is guessing |
-| Let a network say when it is time to step in | worse than looking at the clock, by 26 steps [4, 51] |
-
-So the fast way is closed. The robot has to *learn* from a rescue by training, as from a demonstration. That makes the next question the important one: which tries should it learn from?
-
-### 4. What works is lesson enough
-
-Exploring makes better lessons, because it finds more that works. Two other ideas did not.
-
-**A judge.** A *verifier* is a small network that has learned from the policy's own episodes which plans lead to success ([UF-OPS](https://arxiv.org/abs/2603.10282)). When it picks the best of ten plans at every step, 56 % of the retries work instead of 48 %.
-Yet the policy that learns from them is not surely better: +2.2 points on Square [−1.7, +5.9] and +1.0 on Transport [−3.2, +5.2]. After ten tries, plain retries have rescued nearly the same scenes: of 131 failures, only 6 were left to the judge alone.
-(While the robot acts, the judge does help, by 7 to 11 points. But it needs seven times as much simulation as the retries.)
-
-**Credit.** A failed attempt is not bad from start to end. So a *value model* marked the steps that brought it closer to success, and the policy learned those, too. That made it 6.0 points worse [−9.5, −2.6]. What looks good in a failure may still be what led to it.
-
-### 5. Practice uses up what it lives on
-
-<p align="center"><img src="docs/assets/practice.png" width="100%" alt="(a) How many of 200 test scenes are never and always solved in five tries. On Square, never: 11 per cent before, 12 after three rounds; always: 22 before, then 44, 51 and 53. On Transport, never: 8 before and 1 after one round; always: 11 before, 26 after. (b) Success on Square: 59 per cent before, then 71, 73 and 74, while ten plans for the same moment lie 2.5, 1.5, 1.1 and 1.0 mm apart. (c) The yardstick: one round in the same scenes brings 58 per cent to 66 with the policy's own solutions, and to 79 with a person's."/></p>
-
-<sub>(a) 200 test scenes, five tries each. (b) Three rounds; in each, a verifier picked the plans of the retries. Without it, the first round brings about as much. (c) Ten repetitions on a CPU, each with other demonstrations, other scenes and other trainings. Every gray line is one of them.</sub>
-
-The first round brings much, the second little, the third nothing. The reason is in the tries: what the policy learns from its own successes is to do again what worked. The scenes that it solves in all of five tries grow from 22 to 53 %.
-Those that it never solves stay: 11 % before, 12 % after. And its plans for the same moment move closer together, from 2.5 to 1.0 mm. It gets surer, but not more able, and soon there is nothing left to choose from.
-(On Transport, the few scenes that it never solved nearly vanish after one round, from 8 to 1 %.)
-
-**What is such a round worth?** The yardstick is a person who solves the same scenes. RoboMimic has such solutions for Square, so we could compare them (on a CPU, ten repetitions). The policy has seen 30 demonstrations, practises in 170 other scenes, and learns from about 50 failures that it has rescued itself.
-That brings it from 58 to 66 %, by 7.5 points [5.9, 9.1]. With the person's solutions of the same 50 scenes instead, it reaches 79 %. So a round of its own brings a little more than a third of what as many demonstrations bring, and nobody has to steer the robot for it. (With exploring, which rescues a few more scenes, it is about half.)
-What the two do to the plans is the opposite. For the same moment, ten plans lie 6.2 mm apart at first. After its own solutions it is 5.3 mm, after the person's 7.6 mm. Its own lessons make the policy narrower, lessons from outside make it wider.
-
-### Every idea at a glance
-
-<p align="center"><img src="docs/assets/ideas.png" width="100%" alt="Every idea with its gain in points of success and a 95 per cent interval, by the steps of the loop. The same numbers are in the table below."/></p>
-
-<details>
-<summary><b>The same as a table, with the intervals</b></summary>
-<br>
-
-| | Idea | Compared with | Task | Points [95 % interval] |
-|---|---|---|---|---|
-| **Try again** | One round of plain retries | the policy before | Square | **+9.7 [+5.6, +13.8]** |
-|  |  |  | Transport | **+14.5 [+10.1, +18.9]** |
-|  | The second round | the first | Square | +2.0 [−0.6, +4.6] |
-|  | The third round | the second | Square | +0.4 [−1.7, +2.5] |
-| **Explore** | One round with SOE, after 20 demonstrations | plain retries | Square | **+5.0 [+2.2, +7.7]** |
-|  |  |  | Transport | +2.7 [−0.5, +5.8] |
-|  | SOE in every step, after 300 | plain retries | Transport | **−16.9 [−21.8, −12.1]** |
-|  | SOE in every other step, after 300 | plain retries | Transport | +4.0 [−0.2, +8.2] |
-|  | The same, only in the hardest failures | plain retries | Transport | **+15.3 [+6.9, +23.4]** |
-|  |  |  | Square (CPU) | **+8.8 [+2.6, +15.0]** |
-|  | One round with SOE in every other step | plain retries | Square (CPU) | **+3.4 [+0.5, +6.2]** |
-|  | SOE for one second of a failure | the policy alone | Square | **+3.6 [+1.1, +6.5]** |
-|  |  |  | Transport | **+13.3 [+9.6, +16.9]** |
-| **Keep a rescue as a skill** | In the same place | a new random try there | Square | **+52.8 [+42.4, +63.2]** |
-|  |  |  | Transport | **+32.7 [+26.8, +38.8]** |
-|  | In a failure that looks alike | a new random try there | Transport | +0.2 [−11.5, +12.5] |
-| **Judge** | Lessons from retries that it has steered | plain retries | Square | +2.2 [−1.7, +5.9] |
-|  |  |  | Transport | +1.0 [−3.2, +5.2] |
-|  | Lessons from the good parts of failures, too | plain retries | Square | **−6.0 [−9.5, −2.6]** |
-|  | It picks the best of ten plans while the robot acts | the policy alone | Square | **+7.2 [+3.0, +11.3]** |
-|  |  |  | Transport | **+11.3 [+7.3, +15.4]** |
-
-Bold: the whole interval is on one side of zero.
+$D$ is the part of the policy that computes the motion, $\varepsilon$ is random noise, and $\alpha = 2$ sets how strongly the robot explores. The first loss makes the 16 numbers sufficient for the motion, and the second one limits how much information they carry. The policy itself is not changed.
 
 </details>
 
-## How to let a policy improve itself
+We reproduced SOE with its published settings and four trainings per result. In one round, the policy acts in 100 scenes, retries every failure five times with this exploration switched on, and is trained again. After 20 demonstrations on Square, this raised the success rate from 15 to 22 %, while a round with plain retries raised it from 16 to 17 %. On Transport it was 38 to 54 % with SOE and 40 to 51 % with plain retries.
 
-What we would do with a policy that still fails, in this order:
+We kept SOE's policies, its settings and its way to explore. What we changed is the test. SOE's public code tests a policy in the same 100 scenes in which it has practised. There the gain on Square looks like 16.5 points, but in scenes that the policy has never seen it is 7.0 points. We therefore always test in new scenes.
 
-1. **See how much it varies.** Let it plan ten times for the same moment. After 20 demonstrations the plans lay 0.4 mm apart, and exploring was the better start. After 300 they lay 1.3 mm apart, and exploring in every step did harm.
-2. **Try again first.** Every failure from its start, up to ten times. This alone brought 10 to 15 points. It needs no saved moments, so it can also be done with a real robot, if somebody puts the scene back.
-3. **Explore where that rarely works.** If fewer than half of its tries work, explore in every other step. That rescues more, and the policy learns more from it. If most of its tries work, let the policy do it alone.
-4. **Learn from what worked.** Add the successes to the demonstrations and train again.
-5. **Test in new scenes, and stop in time.** Try each test scene five times. When the scenes that it *never* solves do not get fewer, more practice only makes it surer.
+## Our idea: go back to the mistake and change one second
 
-## Run it
+### Motivation
 
-| Folder | What is in it |
+SOE repeats a failed scene from the beginning and explores in every step. When we looked at failed attempts, however, large parts of what the robot did were fine. It moved to the nut, picked it up and carried it to the peg. Only one part went wrong, for example the grasp, and because of it the nut did not get onto the peg at the end. If the robot starts over, it has to repeat all the parts that already worked, and the exploration can spoil them.
+
+If the mistake is limited to one moment, the repair should be, too. So we go back to this moment, let the robot explore for one second, and then leave the rest of the attempt to the policy. The parts before the mistake stay as they were, and we also learn in which second the attempt was decided.
+
+### Finding the second
+
+A mistake is often made long before one can see it. We therefore find it by trying. In the simulator, the complete state of the robot and the objects can be saved at every step and restored later. For each failed attempt we do the following:
+
+1. We put the robot back to one moment of the failed attempt after the other.
+2. From each of these moments, the policy finishes the attempt by itself, without exploration. This is repeated many times with new random numbers.
+3. We count how many of these tries work. As long as some of them do, the attempt can still be saved. From some second on, almost none of them work, no matter how often the policy tries. By then the mistake has been made. We call this second the *point of no return*.
+
+<p align="center"><img src="docs/assets/moment.png" width="100%" alt="Our idea on one failure. (a) Four pictures of the failed attempt: the hand grips the nut, carries it, sets it down on the edge of the peg, and the nut tips over. Below, a bar for each of the 20 seconds shows how many of ten new tries work from there: 8, 9, 9, 8, 6, 6 and 3 from the seconds 0 to 6, and none from second 7 on. With one changed second at second 7, 8 of ten tries work. (b) Failures that were decided on the way and could be rescued from there on: on Square 2 of 17 when the policy tries again and 10 with one changed second, on Transport 12 and 38 of 49. (c) Tries that work with new noise and with the stored noise: in the same state on Square 40 and 74 per cent and on Transport 33 and 54 per cent, in a similar state of another failure on Transport 33 and 36 per cent."/></p>
+
+Part (a) of the figure shows an example. The robot picks up the nut and carries it to the peg, but there the nut comes down on the edge of the peg and lies at an angle. The robot keeps pushing until the nut tips over. If the policy starts again from one of the seconds 0 to 6, between 3 and 9 of ten tries still work. From second 7 on, none of them does. In [the demo](https://jerryplain.github.io/ExploreToImprove/#idea) one can watch all of these tries for this failure and two others.
+
+### Changing it
+
+The robot goes back to the point of no return once more. For one second, which is 20 actions, it explores in the way of SOE. Then the exploration is switched off, and the policy finishes the attempt as usual. In the example, 8 of ten tries now put the nut on the peg.
+
+We tested this on 144 failures of the policies that were trained on 20 demonstrations. In 66 of them, the attempt was still open at the start and was decided on the way. The other 78 were lost from the first second. A failure counts as rescued if at least one of the tries from its point of no return on works. One changed second rescued 48 of the 66 failures, and trying again without a change rescued 14:
+
+| Failures that were decided on the way | Square | Transport |
+|---|:---:|:---:|
+| number of failures | 17 | 49 |
+| rescued if the policy just tries again from there | 2 | 12 |
+| **rescued if one second is changed there** | **10** | **38** |
+
+One changed second is thus often enough where the policy alone is stuck. Exploring from there to the end of the attempt does not work better. With the small policy of the demo, which was trained on 30 demonstrations and sees positions instead of images, the difference is smaller. There, 37 of 54 failures were decided on the way. One changed second rescued 22 of them, and trying again rescued 13. The three failures in the demo were chosen because they show the idea clearly.
+
+The idea has a limit. On Square, 66 of the 83 failures were lost from the very first second, which means that the policy can hardly solve these scenes at all. Here one changed second rescued only 3 of 66. On Transport, which is a longer task, this was the case for only 12 of 61 failures.
+
+### Storing a rescue as a skill
+
+There was a second part of the idea. A rescue could be stored as a small skill, that is the situation together with the noise that saved it, and used again when the robot gets into a similar situation. We tested this, and it did not help. If the robot is put back into exactly the same state, the stored noise works much more often than new noise, with 74 against 40 % on Square and 54 against 33 % on Transport. A rescue is therefore not just luck. In a similar moment of another failure, however, the stored noise was no better than new noise (36 against 33 % on Transport). We also trained networks to predict which noise will work and when to step in, and neither was reliable enough to be of use.
+
+Finding the second needs a simulator and many tries, on average 171 for each failure on Square and 252 on Transport. We used it to understand the failures, and not as a cheaper way to collect training data. Whether a policy improves more if it is trained on rescues with one changed second has not been tested yet.
+
+## When exploration helps
+
+SOE explores in every retry and in every step. We compared this with plain retries for policies with more training data, 300 demonstrations on Transport and 30 on Square. The Square part of this section uses a small policy that runs on a CPU, so that everybody can repeat it.
+
+<p align="center"><img src="docs/assets/explore.png" width="100%" alt="When exploration helps. (a) Share of the retries that work, from the hardest failures on the left to the easiest on the right. On Transport, plain retries reach 33, 40, 62 and 71 per cent, exploration in every other step 48, 53, 50 and 59. On Square the lines cross in the same way. (b) All failures on Transport together: plain retries 48 per cent, exploration in every step 31, the same without noise 34, exploration in every other step 52."/></p>
+
+**Exploration helps in hard scenes and does harm in easy ones.** In the figure, the failures are sorted by how often plain retries solve them. On the hardest failures on Transport, 33 % of the plain retries work, and 48 % of the retries with exploration. On the easiest failures it is the other way round, with 71 and 59 %. The two lines cross where about half of the plain retries work. We found this only after the experiment, so we tested it again on Square with new tries and a rule that was fixed beforehand. There, too, exploration helps in the hard scenes and not in the easy ones. In scenes where ten plain retries had all failed, 4 % of further plain retries worked, and 13 % of the retries with exploration.
+
+**The robot should explore in every other step.** With exploration in every step, only 31 % of all retries on Transport worked, compared with 48 % of the plain retries. The noise is not the reason, because the result is almost as low without it. The reason is the second network. While it is switched on, the policy works with features that were compressed to 16 numbers and restored again, and the small errors of this add up over the attempt. If the exploration is switched on only in every other step, this does not happen.
+
+**The policy also learns more from it.** On Square, we ran one round with plain retries and one round with exploration in every other step, for the same failures and with the same number of tries. This was repeated ten times with different demonstrations, scenes and trainings. With exploration, one round raised the success rate by 11.1 points on average, and with plain retries by 7.7 points. The difference of 3.4 points has a 95 % confidence interval from 0.5 to 6.2.
+
+<p align="center"><img src="docs/assets/learn.png" width="100%" alt="One round with plain retries and one round with exploration in every other step, on Square. (a) After ten retries, 69 per cent of the failures are solved with plain retries and 76 per cent with exploration. (b) The success rate rises from 58 to 66 per cent with plain retries and to 69 per cent with exploration. Every repetition is drawn as a line. (c) Scenes that are never solved in two attempts: 22 per cent after plain retries and 17 per cent after exploration."/></p>
+
+## Choosing the training data
+
+The successful retries are enough. We tried two ways to improve the training data further, and neither of them helped:
+
+- **A verifier.** This is a small network that has learned from earlier episodes which motions lead to success ([UF-OPS](https://arxiv.org/abs/2603.10282)). The policy samples ten motions, and the verifier picks the best one. With it, 56 % of the retries on Transport work instead of 48 %. The policy that is trained on these retries is not measurably better, though (+2.2 points on Square and +1.0 on Transport, both within the margin of error), because after ten attempts plain retries have solved nearly the same scenes. While the robot is acting, the verifier does help, by 7 to 11 points.
+- **Credit for the good parts of failures.** A failed attempt also contains parts that went well. We let a second network mark the parts that brought the robot closer to success and trained the policy on those, too. The success rate became 6 points lower.
+
+For comparison, we measured what demonstrations by a person would have brought in the same scenes. This was done on Square with the small policy. Training on about 50 of its own successful retries raised the success rate from 58 to 66 %. With a person's demonstrations of the same 50 scenes, it rose to 79 %. Practising thus gives a little more than a third of the improvement, and nobody has to steer the robot for it.
+
+<details>
+<summary><b>All comparisons with their confidence intervals</b></summary>
+<br>
+
+<p align="center"><img src="docs/assets/ideas.png" width="100%" alt="All comparisons as points with 95 per cent confidence intervals. The same numbers are in the table below."/></p>
+
+| Compared | Task | Difference in points | 95 % interval |
+|---|---|:---:|:---:|
+| *Retrying* | | | |
+| One round of plain retries, compared with the policy before | Square | **+9.7** | +5.6 to +13.8 |
+|  | Transport | **+14.5** | +10.1 to +18.9 |
+| The second round, compared with the first | Square | +2.0 | −0.6 to +4.6 |
+| The third round, compared with the second | Square | +0.4 | −1.7 to +2.5 |
+| *Exploring* | | | |
+| One round with SOE, after 20 demonstrations, compared with plain retries | Square | **+5.0** | +2.2 to +7.7 |
+|  | Transport | +2.7 | −0.5 to +5.8 |
+| Retries with SOE in every step, compared with plain retries | Transport | **−16.9** | −21.8 to −12.1 |
+| Retries with SOE in every other step, compared with plain retries | Transport | +4.0 | −0.2 to +8.2 |
+| The same, only in the hardest scenes, compared with plain retries | Transport | **+15.3** | +6.9 to +23.4 |
+|  | Square (CPU) | **+8.8** | +2.6 to +15.0 |
+| One round with SOE in every other step, compared with plain retries | Square (CPU) | **+3.4** | +0.5 to +6.2 |
+| *Our idea: changing one second* | | | |
+| One changed second, compared with the policy alone from there | Square | **+3.6** | +1.1 to +6.5 |
+|  | Transport | **+13.3** | +9.6 to +16.9 |
+| Its noise stored and used again there, compared with new exploration there | Square | **+39.6** | +29.0 to +50.5 |
+|  | Transport | **+21.0** | +15.8 to +26.4 |
+| Its noise used in a similar failure, compared with new exploration there | Transport | +0.2 | −11.5 to +12.5 |
+| *Choosing the training data* | | | |
+| Retries that a verifier has guided, compared with plain retries | Square | +2.2 | −1.7 to +5.9 |
+|  | Transport | +1.0 | −3.2 to +5.2 |
+| Also the good parts of failed attempts, compared with plain retries | Square | **−6.0** | −9.5 to −2.6 |
+| The verifier while the robot acts, compared with the policy alone | Square | **+7.2** | +3.0 to +11.3 |
+|  | Transport | **+11.3** | +7.3 to +15.4 |
+
+Bold: the whole 95 % interval lies on one side of zero. Every difference is first computed for each scene or failure and then averaged, so it can differ from the difference between two percentages in the text.
+
+</details>
+
+## How we would set up self-improvement
+
+1. Let the policy sample ten motions for the same situation and see how much they differ. After 20 demonstrations they differed by 0.4 mm, and exploration was useful from the start. After 300 demonstrations they differed by 1.3 mm, and exploring in every step did harm.
+2. Retry every failed scene from its start, up to ten times. This alone brought 10 to 15 points in the first round.
+3. In scenes where fewer than half of the retries work, switch on exploration in every other step.
+4. Add the successful retries to the demonstrations and train the policy again. A verifier or credit for failures is not needed for this.
+5. Test in scenes in which the policy has not practised, several times each. If the scenes that it never solves do not become fewer, further rounds will bring little, and new demonstrations are the better choice.
+
+## Getting started
+
+| Folder | Content |
 |---|---|
-| [`study/code`](study/code/README.md) | the code with which the study was done: policies with SOE's settings and its exploration, going back into failures, stored rescues, the verifier, rounds of practice, credit |
-| [`study/tables`](study/README.md) | the outcome of every attempt, and next to them the questions and the rules |
-| `src/explore_to_improve` | the same loop, small enough for a CPU |
+| `src/explore_to_improve` | the whole loop in a small version for the CPU |
+| [`study/code`](study/code/README.md) | the code of the large experiments, which need a GPU |
+| [`study/tables`](study/README.md) | the outcome of every attempt, with all questions and rules |
 
-**Square on a CPU.** This part needs no GPU: a small policy that sees positions instead of images, SOE's exploration, and a simulator that can go back to any moment.
+The small version runs on Square without a GPU. The policy sees positions instead of images.
 
 ```bash
 git clone https://github.com/JerryPlain/ExploreToImprove.git && cd ExploreToImprove
-pip install torch --index-url https://download.pytorch.org/whl/cpu    # only if there is no PyTorch yet
+pip install torch --index-url https://download.pytorch.org/whl/cpu    # only if PyTorch is not installed yet
 pip install -e ".[dev]"
-sudo apt install libgl1    # only on a server without a display: OpenCV, which robosuite brings along, asks for it
+sudo apt install libgl1    # only on a server without a display, because robosuite needs OpenCV
 
-# 200 demonstrations by one person, 53 MB
+# 200 demonstrations of the benchmark, 53 MB
 curl -LO http://downloads.cs.stanford.edu/downloads/rt_benchmark/square/ph/low_dim_v141.hdf5
 
-# to see it run: under ten minutes, too short to say anything
+# a short trial run of less than ten minutes, too small for reliable numbers
 python scripts/improve_square.py low_dim_v141.hdf5 --quick
 
-# one repetition: about half an hour on four cores
+# one full round, about half an hour on four cores
 python scripts/improve_square.py low_dim_v141.hdf5
 ```
 
-One repetition trains a policy with 30 demonstrations, lets it try its failures again, trains it with what worked, and tests it in 300 new scenes. All ten, and the two questions that follow from them, take about four hours on 16 cores:
+The experiments above repeat this ten times. Together they take about four hours on 16 cores:
 
 ```bash
-python scripts/improve_square.py low_dim_v141.hdf5 --seeds 0-9 --jobs 4 --keep    # practice, and the yardstick
-python scripts/explain_square.py low_dim_v141.hdf5 --seeds 0-9 --jobs 4           # when is exploring worth it?
-python scripts/practise_exploring.py low_dim_v141.hdf5 --seeds 0-9 --jobs 4       # does a policy learn more from it?
+python scripts/improve_square.py low_dim_v141.hdf5 --seeds 0-9 --jobs 4 --keep    # one round, and the comparison with a person
+python scripts/explain_square.py low_dim_v141.hdf5 --seeds 0-9 --jobs 4           # in which scenes exploration helps
+python scripts/practise_exploring.py low_dim_v141.hdf5 --seeds 0-9 --jobs 4       # one round with exploration
 ```
 
-**The numbers of the study.** Every number in this text and in the figures is computed from the tables with the outcome of each attempt:
+Two more scripts belong to the demo page. The first runs three rounds of practice, and the second looks for the second of the mistake in every failure. Each takes 40 to 50 minutes with the given number of cores:
 
 ```bash
-python scripts/study_report.py    # a few seconds, needs only numpy
+python scripts/practise_rounds.py low_dim_v141.hdf5 --seed 1 --rounds 3 --workers 12
+python scripts/repair_square.py --seeds 0-1 --workers 12    # 12 cores for each of the two repetitions
+```
+
+All numbers in this text and in the figures are computed from the tables in `study/tables`:
+
+```bash
+python scripts/study_report.py    # needs only numpy
 pytest -q
 ```
 
-**The study itself.** Its [README](study/code/README.md) says how to set it up, and which script answers which question. It needs a GPU; one round of practice took about 35 hours on one A40.
+The large experiments were run on NVIDIA A40 GPUs. One round of practice took about 35 hours on one of them. [study/code](study/code/README.md) explains the set-up and says which script belongs to which question.
 
-## Use it with your own robot
+## Using it with your own robot
 
-`attempts.py`, `practice.py`, `rescue.py` and `explore.py` know nothing about nuts and pegs. They need two things:
+The files `attempts.py`, `practice.py`, `rescue.py` and `explore.py` do not depend on the task. They need an environment and a policy with the following functions:
 
-| | must have | |
+| | | |
 |---|---|---|
-| **a world** | `steps`, `chunk` | actions in an episode, and how many are planned at once |
+| **environment** | `steps`, `chunk` | number of actions in an episode, and how many are planned at once |
 | | `observe(states)` | what the policy sees |
-| | `run(states, plans)` | carries the plans out and returns the states after each action |
-| | `solved(states)` | which states are a success |
-| **a policy** | `plan(seen, noise)`, `size` | random numbers in, a plan out: diffusion, flow matching, or anything else that can plan differently a second time |
+| | `run(states, plans)` | carries out the planned actions and returns the states after each action |
+| | `solved(states)` | which states count as a success |
+| **policy** | `plan(seen, noise)`, `size` | turns random numbers of this size into a plan, as diffusion and flow matching policies do |
 
 ```python
 from explore_to_improve.attempts import go_on
 from explore_to_improve.policy import train
 from explore_to_improve.practice import try_again
 
-paths, solved = go_on(world, policy, scenes, 0, rng)  # one try in each scene
-rescued, used = try_again(world, policy, scenes[~solved], 10, rng)  # each failure again, up to ten times
-better = train(world, lessons + list(rescued.values()), seed=0)  # learn from everything
-again, solved = go_on(world, policy, paths[:, 60], 6, rng)  # or go on from step 60, the start of the seventh plan
+paths, solved = go_on(world, policy, scenes, 0, rng)  # one attempt in each scene
+rescued, used = try_again(world, policy, scenes[~solved], 10, rng)  # retry each failure up to ten times
+better = train(world, demonstrations + list(rescued.values()), seed=0)  # train on demonstrations and successful retries
+again, solved = go_on(world, policy, paths[:, 60], 6, rng)  # or continue from step 60 of each attempt
 ```
 
-[tests/test_practice.py](tests/test_practice.py) has the smallest world there can be, in twenty lines. A state is one row of numbers from which the simulation goes on exactly as before. That is worth a [test of its own](tests/test_square.py):
-if going back is not exact, a "rescue" may only be an error of the simulation. For Square, MuJoCo's own state is not enough, and [square.py](src/explore_to_improve/square.py) says what else belongs to it.
+[tests/test_practice.py](tests/test_practice.py) contains a very small example environment. If you want to go back into the middle of an attempt, check first that the simulation continues exactly as before from a restored state ([test for Square](tests/test_square.py)). MuJoCo's own state is not enough for this. [square.py](src/explore_to_improve/square.py) lists what else has to be saved.
 
-## What this does not say
+## Limitations
 
-- **Everything is simulated.** Going back into the middle of a failure only works in a simulator. Practice from the start does not need it.
-- **Two tasks.** Both move one object with a gripper. Where a robot fails for other reasons, the answer may be another one.
-- **Most policies of the study were trained once or three times.** Its intervals cover the choice of scenes, not the luck of training. The reproduction of SOE (four trainings) and the experiments on a CPU (ten) do better.
-- **That a policy learns more with exploring was measured once:** on Square, with a small policy, in ten repetitions. The lead of 3.4 points may also be as small as half a point.
-- **One fault in the data was found afterwards.** On Transport, the first action of most demonstrations carries a wrong orientation of one hand. Only the policies with 300 demonstrations have learned from it, all of them alike ([more](study/README.md#what-was-run)).
-- **Cleverer methods may still win elsewhere.** Tested were simple versions: SOE as published, a verifier that picks the best of ten plans, and credit from a value model. Fine-tuning with reinforcement learning was not tested.
+- All experiments run in simulation. Going back into the middle of an attempt is only possible there. Retrying from the start also works on a real robot, if somebody puts the objects back.
+- There are only two tasks, and in both of them a single object is grasped and moved.
+- Most policies in the large experiments were trained once or three times, so their confidence intervals cover the choice of scenes and not the randomness of the training. The reproduction of SOE (four trainings) and the small version (ten) are more reliable in this respect.
+- That a policy learns more with exploration was measured once, on Square with the small policy.
+- On Transport, the first action of most demonstrations contains a wrong orientation of one hand, which we noticed only later. It affects the policies with 300 demonstrations, all in the same way ([details](study/README.md#what-was-run)).
+- We tested simple versions of each idea. Fine-tuning with reinforcement learning was not tested.
 
 ## Related work
 
-| Where the variety comes from | |
-|---|---|
-| **its own plans** | [RoboCat](https://arxiv.org/abs/2306.11706) and [SOAR](https://arxiv.org/abs/2407.20635) learn from attempts that worked; [UF-OPS](https://arxiv.org/abs/2603.10282) and [V-GPS](https://arxiv.org/abs/2410.13816) pick or steer plans with a learned judge; [Bellman-Guided Retrials](https://arxiv.org/abs/2406.15917) notice a failure while it happens and try something else |
-| **close to them** | [SIME](https://arxiv.org/abs/2505.01396) and [SOE](https://arxiv.org/abs/2509.19292) explore; [ReGuide](https://arxiv.org/abs/2606.28939) and [FAR](https://arxiv.org/abs/2607.01111) learn from guided rescues and retries; [DPPO](https://arxiv.org/abs/2409.00588), [ResiP](https://arxiv.org/abs/2407.16677), [DSRL](https://arxiv.org/abs/2506.15799) and [π*₀.₆](https://arxiv.org/abs/2511.14759) use reinforcement learning |
-| **outside** | [DAgger](https://arxiv.org/abs/1011.0686), [HG-DAgger](https://arxiv.org/abs/1810.02890) and [RaC](https://arxiv.org/abs/2509.07953) ask a person; [MimicGen](https://arxiv.org/abs/2310.17596) makes new demonstrations from old ones |
+Methods for self-improvement differ in where the better attempts come from:
 
-Others have seen that robots gain little from their own attempts ([Mirchandani et al.](https://arxiv.org/abs/2411.01813)). For language models, too, learning from their own answers has been described as
-[sharpening](https://arxiv.org/abs/2412.01951), and reinforcement learning as [not going beyond the first model](https://arxiv.org/abs/2504.13837). What is added here is a count of the scenes and a measure of the plans, which show the same in a robot, step by step of the loop.
-The ground on which this stands: [Diffusion Policy](https://arxiv.org/abs/2303.04137), [flow matching](https://arxiv.org/abs/2210.02747) and [RoboMimic](https://arxiv.org/abs/2108.03298).
+<p align="center"><img src="docs/assets/sources.png" width="100%" alt="Where better attempts can come from. The policy's own samples: ten motions for the same situation, of which one may work. Exploration close to the policy: noise inside the policy makes them differ more. A person or a planner: a demonstration that the policy would not find."/></p>
+
+- **The policy's own samples.** [RoboCat](https://arxiv.org/abs/2306.11706) and [SOAR](https://arxiv.org/abs/2407.20635) learn from attempts that worked. [UF-OPS](https://arxiv.org/abs/2603.10282) and [V-GPS](https://arxiv.org/abs/2410.13816) choose or steer the motions with a learned network. [Bellman-Guided Retrials](https://arxiv.org/abs/2406.15917) notice a failure while it happens and try something else.
+- **Exploration close to the policy.** [SIME](https://arxiv.org/abs/2505.01396) and [SOE](https://arxiv.org/abs/2509.19292) add noise inside the policy. [ReGuide](https://arxiv.org/abs/2606.28939) and [FAR](https://arxiv.org/abs/2607.01111) learn from guided rescues and retries. [DPPO](https://arxiv.org/abs/2409.00588), [ResiP](https://arxiv.org/abs/2407.16677), [DSRL](https://arxiv.org/abs/2506.15799) and [π*₀.₆](https://arxiv.org/abs/2511.14759) use reinforcement learning.
+- **A person or a planner.** [DAgger](https://arxiv.org/abs/1011.0686), [HG-DAgger](https://arxiv.org/abs/1810.02890) and [RaC](https://arxiv.org/abs/2509.07953) ask a person, and [MimicGen](https://arxiv.org/abs/2310.17596) generates new demonstrations from existing ones.
+
+Going back to an earlier state is not new in itself. [Go-Explore](https://arxiv.org/abs/2004.12919) returns to promising states before it explores. [Kintsugi-VLA](https://arxiv.org/abs/2609.31048) restores states of failed robot attempts and also measures from when on they cannot be recovered. There, an expert continues from these states. In [Hi-WM](https://arxiv.org/abs/2604.21741) it is a person, and in [MAGMA-GEN](https://arxiv.org/abs/2609.20056) and in the work of [Zhang et al.](https://arxiv.org/abs/2610.05151) another model that gives the correction. In our version the correction comes from the policy's own exploration and lasts one second, and we tested whether it can be used again.
+
+That robots gain little from their own attempts has been reported before ([Mirchandani et al.](https://arxiv.org/abs/2411.01813)), and similar effects are known from language models ([Huang et al.](https://arxiv.org/abs/2412.01951), [Yue et al.](https://arxiv.org/abs/2504.13837)). This project builds on [Diffusion Policy](https://arxiv.org/abs/2303.04137), [flow matching](https://arxiv.org/abs/2210.02747) and [RoboMimic](https://arxiv.org/abs/2108.03298).
 
 ## Citation
 
@@ -297,5 +294,4 @@ The ground on which this stands: [Diffusion Policy](https://arxiv.org/abs/2303.0
 }
 ```
 
-MIT licence. The pictures and videos of Square and Transport show tasks of [RoboMimic](https://github.com/ARISE-Initiative/robomimic) in [robosuite](https://github.com/ARISE-Initiative/robosuite), both under the MIT licence.
-The robot on the demo page is [robosuite's, too](docs/demo/data/NOTICE.txt).
+The code is released under the MIT licence. The pictures and videos of Square and Transport show tasks of [RoboMimic](https://github.com/ARISE-Initiative/robomimic) in [robosuite](https://github.com/ARISE-Initiative/robosuite), both under the MIT licence. The robot on the demo page [comes from robosuite, too](docs/demo/data/NOTICE.txt).

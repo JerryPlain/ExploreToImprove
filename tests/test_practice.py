@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 
 from explore_to_improve.attempts import go_on
-from explore_to_improve.explore import learn_to_explore
+from explore_to_improve.explore import Briefly, learn_to_explore
 from explore_to_improve.policy import lessons, train
 from explore_to_improve.practice import AFTER, cut, spread, try_again
-from explore_to_improve.rescue import look_back, nearest_elsewhere
+from explore_to_improve.rescue import look_back, nearest_elsewhere, point_of_no_return
 
 
 class Putting:
@@ -138,6 +138,21 @@ def test_exploring_changes_the_plans_and_leaves_the_policy_alone(world, shown, p
     for explorer.alpha in (0, 1, 2):
         apart.append(np.abs(explorer.plan(seen, here) - explorer.plan(seen, there)).max())
     assert apart[0] == 0 < apart[1] < apart[2]
+
+
+def test_only_the_first_plans_are_changed(world, shown, policy):
+    explorer = learn_to_explore(world, policy, shown, seed=0, epochs=10)
+    seen, noise = world.observe(world.scenes(0, 10)), np.random.default_rng(1).standard_normal((10, explorer.size))
+    alone = policy.plan(seen, noise[:, : policy.size])
+    briefly = Briefly(explorer, plans=2)
+    changed = [np.array_equal(briefly.plan(seen, noise), explorer.plan(seen, noise)) for _ in range(2)]
+    assert changed == [True, True] and not np.array_equal(explorer.plan(seen, noise), alone)
+    assert np.array_equal(briefly.plan(seen, noise), alone)
+
+
+def test_the_point_of_no_return_is_where_the_last_way_out_closes():
+    worked = np.array([[5, 6, 1, 3, 0, 1, 0], [1, 0, 1, 0, 0, 0, 0], [4, 4, 4, 4, 4, 4, 4]])
+    assert point_of_no_return(worked, least=2).tolist() == [4, 0, 7]
 
 
 def test_looking_back_finds_the_way_out_and_keeps_its_plan(world):

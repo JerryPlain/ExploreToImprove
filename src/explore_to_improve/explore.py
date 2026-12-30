@@ -50,6 +50,22 @@ class Explorer:
         return self.policy.plan(self.imagine(observations, noise[:, -NUMBERS:]), noise[:, :-NUMBERS])
 
 
+class Briefly:
+    """Explores only in the first plans of an attempt and leaves the rest to the policy.
+
+    Two plans are one second. For attempts that all go on from the same moment.
+    """
+
+    def __init__(self, explorer: Explorer, plans: int = 2):
+        self.explorer, self.size, self.left = explorer, explorer.size, plans
+
+    def plan(self, observations: np.ndarray, noise: np.ndarray) -> np.ndarray:
+        self.left -= 1
+        if self.left >= 0:
+            return self.explorer.plan(observations, noise)
+        return self.explorer.policy.plan(observations, noise[:, : self.explorer.policy.size])
+
+
 def learn_to_explore(
     world, policy: Policy, episodes: list[np.ndarray], seed: int, epochs: float = EPOCHS, batch: int = 256, rate=1e-3
 ) -> Explorer:

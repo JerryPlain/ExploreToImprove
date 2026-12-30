@@ -27,6 +27,16 @@ class Rescues:
         return np.where(open_.any(axis=1), open_.shape[1] - 1 - open_[:, ::-1].argmax(axis=1), -1)
 
 
+def point_of_no_return(worked: np.ndarray, least: int) -> np.ndarray:
+    """The first moment of each episode from which on fewer than ``least`` tries work, up to its end.
+
+    ``worked`` (episodes, moments) says how many tries worked from each moment. The answer is 0 if the episode was lost
+    from the start, and the number of moments if it could be saved until its end.
+    """
+    open_ = worked >= least
+    return np.where(open_.any(axis=1), open_.shape[1] - open_[:, ::-1].argmax(axis=1), 0)
+
+
 def look_back(world, policy, paths: np.ndarray, tries: int, seed: int) -> Rescues:
     """Go back to every moment of these episodes and let the policy go on from there, with new random numbers."""
     chunks, rng = world.steps // world.chunk, np.random.default_rng(seed)

@@ -1,4 +1,4 @@
-% Where can variety that works come from? The map of the project: docs/assets/sources. Built by draw_figures.py.
+% Three sources of better attempts: docs/assets/sources. Built by draw_figures.py.
 \input{style}
 \input{results}
 \input{drawings}
@@ -19,40 +19,40 @@
 \hyphenpenalty=10000 \exhyphenpenalty=10000
 \begin{document}
 \begin{paperfigure}
-  % ---------------------------------------------------------------- (a) its own plans
+  % ---------------------------------------------------------------- (a) its own samples
   \begin{scope}
     \drawOwn
-    \column{(a) From its own plans}
-      {A diffusion policy starts from random numbers, so its plans differ. Trying again is exploring, too.}
-      {RoboCat, SOAR, UF-OPS.\\ \textbf{Here:} plain retries, a judge, credit for good parts}
-      {Ten plans for the same moment lie apart (Square)}
-      {\textcolor{works}{\textbf{$+$\thePlainLow\ to \thePlainHigh\ points}} in the first round, then little. Practice \textbf{uses it up}.}
-    \lane{-1.38}{before}{0.62*\apartBefore}{ink!45!paper}{\sayApartBefore\,mm}
-    \lane{-1.73}{after 3 rounds}{0.62*\apartAfter}{works!75}{\sayApartAfter\,mm}
+    \column{(a) The policy's own samples}
+      {A diffusion policy samples its motion at random. Every retry is a little different, and some of them work.}
+      {Examples: RoboCat, SOAR, UF-OPS.\\ \textbf{Here:} plain retries, verifier, credit for failures}
+      {Distance between ten sampled motions (Square)}
+      {\textcolor{works}{\textbf{$+$\thePlainLow\ to \thePlainHigh\ points}} in the first round. Later rounds bring little, because the motions become alike.}
+    \lane{-1.38}{start}{0.62*\apartBefore}{ink!45!paper}{\sayApartBefore\,mm}
+    \lane{-1.73}{after 3 rounds}{0.62*\apartAfter}{ink!45!paper}{\sayApartAfter\,mm}
   \end{scope}
 
-  % ---------------------------------------------------------------- (b) close to them
+  % ---------------------------------------------------------------- (b) exploration
   \begin{scope}[shift={(6.1,0)}]
     \drawClose
-    \column{(b) From close to them}
-      {With few lessons, all its plans are alike. Disturb them a little, in a way that still makes sense.}
-      {SOE, SIME, ReGuide, reinforcement learning.\\ \textbf{Here:} SOE's loop, one changed second, stored rescues}
+    \column{(b) Exploration close to the policy}
+      {After few demonstrations, all samples are alike. Noise inside the policy makes them differ again.}
+      {Examples: SOE, SIME, ReGuide, reinforcement learning.\\ \textbf{Here:} SOE, one changed second}
       {The same after 20 demonstrations (Transport)}
-      {\textcolor{works}{\textbf{$+$\theExplore\ points}} over trying again after 20 demonstrations, harm after 300: worth it \textbf{where it is missing}.}
-    \lane{-1.38}{itself}{0.62*\apartFew}{ink!45!paper}{\sayApartFew\,mm}
-    \lane{-1.73}{with SOE}{0.62*\apartFewExplored}{works!75}{\sayApartFewExplored\,mm}
+      {\textcolor{works}{\textbf{\theExplore\ points better}} than plain retries after 20 demonstrations. After 300, it only helps in hard scenes.}
+    \lane{-1.38}{policy alone}{0.62*\apartFew}{ink!45!paper}{\sayApartFew\,mm}
+    \lane{-1.73}{with SOE}{0.62*\apartFewExplored}{explores!85!paper}{\sayApartFewExplored\,mm}
   \end{scope}
 
-  % ---------------------------------------------------------------- (c) from outside
+  % ---------------------------------------------------------------- (c) somebody else
   \begin{scope}[shift={(12.2,0)}]
     \drawElse
-    \column{(c) From outside}
-      {A person or a planner solves the scene. That is no self-improvement any more, but a yardstick for it.}
-      {DAgger, RaC, MimicGen.\\ \textbf{Here:} a person's solutions of the scenes that it practised}
-      {One round in the same scenes, gain (Square, on a CPU)}
-      {Its own successes bring \textbf{\theShare\ of what a person's bring}, and cost nobody's time.}
-    \lane{-1.38}{its own}{0.1*\gainOwn}{works!75}{$+$\sayGainOwn\ points}
-    \lane{-1.73}{a person's}{0.1*\gainShown}{shown!85}{$+$\sayGainShown\ points}
+    \column{(c) A person or a planner}
+      {Somebody else solves the scene. This is no self-improvement any more, but a useful comparison.}
+      {Examples: DAgger, RaC, MimicGen.\\ \textbf{Here:} demonstrations by a person in the same scenes}
+      {Gain of one round in the same scenes (Square, CPU)}
+      {The policy's own successes bring about \textbf{\theShare} of what demonstrations bring, without human work.}
+    \lane{-1.38}{own successes}{0.1*\gainOwn}{works!75}{$+$\sayGainOwn\ points}
+    \lane{-1.73}{demonstrations}{0.1*\gainShown}{person!80!paper}{$+$\sayGainShown\ points}
   \end{scope}
 \end{paperfigure}
 \end{document}

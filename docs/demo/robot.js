@@ -136,11 +136,12 @@ export function createRobot(about, scene, { at = [0, 0, 0] } = {}) {
       joints.forEach(({ kind, moved }, k) => (kind === "turn" ? moved.quaternion.setFromAxisAngle(Z, v(k)) : moved.position.set(0, v(k), 0)));
       placeNut(nut, path, moment, top);
     },
-    /** Colour the edge of the board: 1 it has worked, -1 it has not, 0 not known yet; in between, it fades. */
-    tell(result) {
-      const color = tint.set(0x8294a8).lerp(new THREE.Color(result > 0 ? BLUE : PINK), Math.min(1, Math.abs(result)));
+    /** Colour the edge of the board: 1 it has worked, -1 it has not, 0 not known yet; in between, it fades. `now` paints it at once. */
+    tell(result, now = null) {
+      const share = now === null ? Math.min(1, Math.abs(result)) : 1;
+      const color = tint.set(0x8294a8).lerp(new THREE.Color(now ?? (result > 0 ? BLUE : PINK)), share);
       rim.material.color.copy(color);
-      rim.material.emissive.copy(color).multiplyScalar(0.55 * Math.min(1, Math.abs(result)));
+      rim.material.emissive.copy(color).multiplyScalar(0.55 * share);
     },
   };
 }

@@ -57,7 +57,7 @@ and what comes from others is written in [code/THIRD_PARTY.md](code/THIRD_PARTY.
 | fresh noise | The policy goes on by itself, only with new random numbers. |
 | perturbation | SOE's way to explore: random *latent noise* (scale 2) is added to the policy's inner description of the situation, which is then turned into actions. |
 | point of no return | The first measured step from which fresh noise surely succeeds in fewer than 20 % of the attempts, there and at every later measured step. |
-| scorer | A small network, trained on the policy's own episodes, that predicts success from the state and the proposed actions. |
+| scorer | A small network, trained on the policy's own episodes, that predicts success from the state and the proposed actions. The main README calls it a verifier. |
 | picking | At every decision the policy proposes 10 candidates and the scorer picks the one with the best score. |
 | plain retries | The policy retries its failures by itself, without a scorer. |
 | AUC | The chance that a random success gets a higher score than a random failure. 0.5 is guessing, 1 is perfect. |
@@ -511,6 +511,17 @@ The third experiment on a CPU: practice by itself and practice with exploring, i
 | `scene` | test scene |
 | `successes`, `trials` | two more tries in this scene |
 
+### `cpu_moments.csv` (1,080 rows)
+
+The failures behind the demo of our idea: 54 failed attempts of the policy `before` of two repetitions, in the first 60
+test scenes. Each attempt is put back to each of its 20 seconds.
+
+| Column | Meaning |
+|---|---|
+| `repetition`, `scene`, `second` | which failed attempt, and to which second it is put back |
+| `alone` | successes among ten tries of the policy from there |
+| `changed` | successes among ten tries that explore for one second and then leave the rest to the policy |
+
 ### `quoted.csv` (9 rows)
 
 Numbers copied from the notes of the study, because the data behind them were not kept.
@@ -553,7 +564,7 @@ Numbers copied from the notes of the study, because the data behind them were no
 
 One entry per topic: `reproduction`, `practised_scenes`, `saved_from_the_middle`, `skill_or_luck`, `transfer`,
 `which_rescue`, `when_to_step_in`, `picking`, `first_loop`, `exploring`, `practice`, `value_credit`, `surer`, and for the
-CPU `yardstick` and `explained`. Every number has the same fields:
+CPU `yardstick`, `explained` and `repaired`. Every number has the same fields:
 
 ```json
 {"what": "gain from picking", "value": 11.3, "unit": "points", "table": "transport_tests.csv", "low": 7.3, "high": 15.4}

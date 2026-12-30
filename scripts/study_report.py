@@ -319,6 +319,20 @@ def saved_from_the_middle(report: Report) -> None:
             difference = moment_gain(pick(later, arm=way), pick(later, arm=baseline))
             report.add(f"{task}.{key}", f"{name}: {ways[way]} minus {ways[baseline]}", difference, "points", table)
 
+        # A failure that is lost in the middle has a moment to repair. One that is lost from step 0 has none.
+        lost = pick(read("failures.csv"), task=task)
+        point_by_scene = lost["point_of_no_return"][np.argsort(lost["scene"])]
+        beyond = pick(retries, position="after")  # at that point and later
+        for key, kind, these in (
+            ("lost_midway", "lost midway", point_by_scene > 0),
+            ("lost_at_step_0", "lost from step 0", point_by_scene == 0),
+        ):
+            for way in ("fresh_noise_again", "one_chunk"):
+                for place, rows, where_ in (("", later, ""), ("_beyond", beyond, ", only from that point on")):
+                    count = is_saved(pick(rows, arm=way))[these].sum()
+                    text = f"{name}, {kind}: saved by {ways[way]}{where_}"
+                    report.add(f"{task}.{key}_saved{place}.{way}", text, count, f"of {these.sum()}", table)
+
         source = "failures.csv"
         report.add(f"{task}.lost_at_step_0", f"{name}: lost from step 0", len(point) - len(midway), of_all, source)
         report.add(f"{task}.lost_midway", f"{name}: lost midway", len(midway), of_all, source)
@@ -375,6 +389,9 @@ def transfer(report: Report) -> None:
     near = where(everywhere, everywhere["distance"] < NEAR)
     report.add("moments", "moments with a similar moment in another failure", len(near["scene"]), "", table)
     report.add("failures", "failed episodes they belong to", len(np.unique(near["scene"])), "", table)
+    report.add("borrowed", "borrowed rescue", success(near), "%", table)
+    there = success(at_moments(fresh, moments_of(near)))
+    report.add("fresh_there", "a fresh perturbation at the same moments", there, "%", "stored_rescues.csv")
     text = "borrowed rescue minus a fresh perturbation"
     report.add("borrowed_gain", text, moment_gain(near, fresh), "points", table)
     report.add("borrowed_gain_everywhere", f"{text}, all 120 moments", moment_gain(everywhere, fresh), "points", table)
@@ -959,6 +976,26 @@ def yardstick(report: Report) -> None:
         report.add(f"{whose}.grasps", f"{text}: the gripper closes more than once", over_repetitions(twice), "%", table)
 
 
+def repaired(report: Report) -> None:
+    """The failures of the small policy, second by second: were they decided on the way, and does one changed second help?"""
+    report.section(
+        "repaired", "Can a failure be repaired by changing one second? (Square, on a CPU, ten tries per second)"
+    )
+    table, rows = "cpu_moments.csv", read("cpu_moments.csv")
+    seconds = len(np.unique(rows["second"]))
+    alone, changed = (rows[way].reshape(-1, seconds) for way in ("alone", "changed"))
+    still_open = alone >= 2  # of ten tries from this second
+    lost = np.where(still_open.any(axis=1), seconds - still_open[:, ::-1].argmax(axis=1), 0)
+    later = np.arange(seconds) >= lost[:, None]
+    midway = (lost > 0) & (lost < seconds)
+    of_all = f"of {len(lost)}"
+    report.add("lost_at_the_start", "failures that were lost from the first second", (lost == 0).sum(), of_all, table)
+    report.add("lost_midway", "failures that were decided on the way", midway.sum(), of_all, table)
+    for way, counts, text in (("alone", alone, "the policy alone"), ("changed", changed, "one changed second")):
+        saved = ((counts > 0) & later).any(axis=1) & midway
+        report.add(f"saved.{way}", f"of these, saved from there on by {text}", saved.sum(), f"of {midway.sum()}", table)
+
+
 def explained(report: Report) -> None:
     """The check after it: when is exploring worth it, and what does practice change?"""
     title = "When is exploring worth it, and what does practice change? (Square, on a CPU, five new tries each)"
@@ -1109,6 +1146,7 @@ QUESTIONS = (
     surer,
     yardstick,
     explained,
+    repaired,
     practised_exploring,
 )
 

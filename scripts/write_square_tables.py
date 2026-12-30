@@ -1,12 +1,13 @@
-"""Write what the three experiments on a CPU have found into study/tables, one row for each outcome.
+"""Write what the experiments on a CPU have found into study/tables, one row for each outcome.
 
-python scripts/write_square_tables.py      # after improve_square.py, explain_square.py and practise_exploring.py
+python scripts/write_square_tables.py      # after improve_square.py, explain_square.py, practise_exploring.py and repair_square.py
 
 cpu_tests.csv      each policy in each of the 300 new test scenes, one try
 cpu_failures.csv   each failure of the first policy: how it was rescued, how the solutions differ, five more tries
 cpu_scenes.csv     each policy in 100 of the test scenes, five more tries
 cpu_plans.csv      how far ten plans for the same moment lie apart, in millimetres
 cpu_explored.csv   practice by itself and practice with exploring: both policies in the 300 test scenes, two new tries
+cpu_moments.csv    failed attempts, put back to each of their seconds: ten tries of the policy, and ten with one changed second
 """
 
 from __future__ import annotations
@@ -89,8 +90,18 @@ def explored() -> list[tuple]:
     ]
 
 
+def moments() -> list[tuple]:
+    header = ("repetition", "scene", "second", "alone", "changed")
+    return [header] + [
+        (run["seed"], scene, second, *counts)
+        for run in runs("repair")
+        for scene, alone, changed in zip(run["failed"], run["alone"], run["changed"], strict=True)
+        for second, counts in enumerate(zip(alone, changed, strict=True))
+    ]
+
+
 if __name__ == "__main__":
-    for table in (tests, failures, scenes, plans, explored):
+    for table in (tests, failures, scenes, plans, explored, moments):
         path, rows = TABLES / f"cpu_{table.__name__}.csv", table()
         with open(path, "w", newline="", encoding="utf-8") as file:
             csv.writer(file, lineterminator="\n").writerows(rows)
