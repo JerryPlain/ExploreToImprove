@@ -7,15 +7,8 @@
 \newcommand{\strip}[2]{%
   \foreach \i in {0,...,4} \node[photo] at (1.32+\i*1.98,#1) {\includegraphics[width=\wide]{photos/square-21-#2-\i}};}
 
-% A bar with its interval. #1 y, #2 name, #3 value, #4 low, #5 high, #6 the value in words
-\newcommand{\share}[6]{%
-  \node[small, anchor=base east] at (-3,#1-0.09) {#2};
-  \fill[works!75] (0,#1-0.14) rectangle (#3,#1+0.14);
-  \draw[ink, line width=0.6pt] (#4,#1) -- (#5,#1);
-  \node[small, anchor=base west] at (#5+2.5,#1-0.09) {#6};}
-
-% Two dots: a new try, and the rescue again. #1 y, #2 name, #3 #4 #5 the new try, #6 #7 #8 the rescue
-\newcommand{\again}[8]{%
+% Two dots with their intervals. #1 y, #2 name, #3 #4 #5 the gray one, #6 #7 #8 the blue one
+\newcommand{\pair}[8]{%
   \node[small, anchor=base east] at (-3,#1-0.09) {#2};
   \draw[line, line width=0.7pt] (#3,#1) -- (#6,#1);
   \interval{soft}{#3,#1}{#4,#1}{#5,#1}
@@ -42,15 +35,15 @@
 
   % ---------------------------------------------------------------- (b) how many can be saved
   \begin{scope}[shift={(13.35,0)}, x=0.031cm]
-    \node[title] at (-47,4.95) {(b) Failures that can be saved (\%)};
+    \node[title] at (-47,4.95) {(b) Failures saved from the middle (\%)};
+    \node[small, anchor=base west] at (-47,4.53) {\textcolor{soft}{going back}, and \textcolor{works}{\textbf{changing one second there}}};
     \sharesSaved
-    \draw[line width=0.6pt] (0,3.36) -- (0,4.64);
 
     % -------------------------------------------------------------- (c) again
     \node[title] at (-47,2.62) {(c) A rescue works again (\%)};
     \node[small, anchor=base west] at (-47,2.2) {\textcolor{soft}{a new try}, and \textcolor{works}{\textbf{the same rescue again}}};
     \sharesAgain
-    \percent{0.48}
+    \percent{0.62}
   \end{scope}
 \end{paperfigure}
 \end{document}

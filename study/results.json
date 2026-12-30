@@ -178,11 +178,222 @@
    }
   }
  },
+ "practised_scenes": {
+  "title": "Is the gain the same on the 100 practised scenes and on 200 new ones? (asked after the study)",
+  "square": {
+   "SOE": {
+    "before": {
+     "what": "Square, SOE: practised scenes, before",
+     "value": 16.0,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 11.5,
+     "high": 20.75
+    },
+    "after": {
+     "what": "Square, SOE: practised scenes, after one round",
+     "value": 32.5,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 26.25,
+     "high": 39.0
+    },
+    "gain": {
+     "what": "Square, SOE: gain there",
+     "value": 16.5,
+     "unit": "points",
+     "table": "practised_scenes.csv",
+     "low": 11.5,
+     "high": 21.75
+    },
+    "minus_new": {
+     "what": "Square, SOE: that gain minus the one on new scenes",
+     "value": 9.4583,
+     "unit": "points",
+     "table": "both tables",
+     "low": 3.6667,
+     "high": 15.25
+    }
+   },
+   "SIME": {
+    "before": {
+     "what": "Square, SIME: practised scenes, before",
+     "value": 19.0,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 13.75,
+     "high": 24.5
+    },
+    "after": {
+     "what": "Square, SIME: practised scenes, after one round",
+     "value": 28.0,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 21.5,
+     "high": 34.5
+    },
+    "gain": {
+     "what": "Square, SIME: gain there",
+     "value": 9.0,
+     "unit": "points",
+     "table": "practised_scenes.csv",
+     "low": 3.5,
+     "high": 14.75
+    },
+    "minus_new": {
+     "what": "Square, SIME: that gain minus the one on new scenes",
+     "value": 4.4167,
+     "unit": "points",
+     "table": "both tables",
+     "low": -1.75,
+     "high": 10.7083
+    }
+   },
+   "DP": {
+    "before": {
+     "what": "Square, DP: practised scenes, before",
+     "value": 19.0,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 13.75,
+     "high": 24.5
+    },
+    "after": {
+     "what": "Square, DP: practised scenes, after one round",
+     "value": 19.75,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 14.5,
+     "high": 25.5
+    },
+    "gain": {
+     "what": "Square, DP: gain there",
+     "value": 0.75,
+     "unit": "points",
+     "table": "practised_scenes.csv",
+     "low": -3.75,
+     "high": 5.25
+    },
+    "minus_new": {
+     "what": "Square, DP: that gain minus the one on new scenes",
+     "value": -0.625,
+     "unit": "points",
+     "table": "both tables",
+     "low": -5.5833,
+     "high": 4.2917
+    }
+   }
+  },
+  "transport": {
+   "SOE": {
+    "before": {
+     "what": "Transport, SOE: practised scenes, before",
+     "value": 36.0,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 31.0,
+     "high": 41.0
+    },
+    "after": {
+     "what": "Transport, SOE: practised scenes, after one round",
+     "value": 53.5,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 48.25,
+     "high": 58.75
+    },
+    "gain": {
+     "what": "Transport, SOE: gain there",
+     "value": 17.5,
+     "unit": "points",
+     "table": "practised_scenes.csv",
+     "low": 10.75,
+     "high": 24.25
+    },
+    "minus_new": {
+     "what": "Transport, SOE: that gain minus the one on new scenes",
+     "value": 1.3333,
+     "unit": "points",
+     "table": "both tables",
+     "low": -6.2927,
+     "high": 8.9583
+    }
+   },
+   "SIME": {
+    "before": {
+     "what": "Transport, SIME: practised scenes, before",
+     "value": 39.5,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 34.0,
+     "high": 45.25
+    },
+    "after": {
+     "what": "Transport, SIME: practised scenes, after one round",
+     "value": 49.5,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 44.5,
+     "high": 54.5
+    },
+    "gain": {
+     "what": "Transport, SIME: gain there",
+     "value": 10.0,
+     "unit": "points",
+     "table": "practised_scenes.csv",
+     "low": 4.0,
+     "high": 16.0
+    },
+    "minus_new": {
+     "what": "Transport, SIME: that gain minus the one on new scenes",
+     "value": 5.5417,
+     "unit": "points",
+     "table": "both tables",
+     "low": -1.2917,
+     "high": 12.3344
+    }
+   },
+   "DP": {
+    "before": {
+     "what": "Transport, DP: practised scenes, before",
+     "value": 39.5,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 34.0,
+     "high": 45.25
+    },
+    "after": {
+     "what": "Transport, DP: practised scenes, after one round",
+     "value": 53.5,
+     "unit": "%",
+     "table": "practised_scenes.csv",
+     "low": 47.5,
+     "high": 59.25
+    },
+    "gain": {
+     "what": "Transport, DP: gain there",
+     "value": 14.0,
+     "unit": "points",
+     "table": "practised_scenes.csv",
+     "low": 7.5,
+     "high": 20.25
+    },
+    "minus_new": {
+     "what": "Transport, DP: that gain minus the one on new scenes",
+     "value": 2.6667,
+     "unit": "points",
+     "table": "both tables",
+     "low": -4.5417,
+     "high": 9.6667
+    }
+   }
+  }
+ },
  "saved_from_the_middle": {
   "title": "1. Can a failed attempt still be saved from its middle?",
   "square": {
    "saved": {
-    "what": "Square: failures saved by a perturbation after step 0",
+    "what": "Square: failures saved after step 0 by either perturbation",
     "value": 27.0,
     "unit": "of 83",
     "table": "middle_retries.csv"
@@ -195,6 +406,48 @@
     "low": 23.4192,
     "high": 43.1867
    },
+   "saved_by": {
+    "fresh_noise_again": {
+     "what": "Square: failures saved by fresh noise, measured again",
+     "value": 15.6627,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 9.3879,
+     "high": 24.9753
+    },
+    "one_chunk": {
+     "what": "Square: failures saved by one perturbed chunk",
+     "value": 21.6867,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 14.1814,
+     "high": 31.697
+    },
+    "to_the_end": {
+     "what": "Square: failures saved by perturbed to the end",
+     "value": 30.1205,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 21.3105,
+     "high": 40.6892
+    },
+    "one_chunk_minus_fresh_noise": {
+     "what": "Square: failures saved, one perturbed chunk minus fresh noise",
+     "value": 6.0241,
+     "unit": "points",
+     "table": "middle_retries.csv",
+     "low": -1.2048,
+     "high": 14.4578
+    },
+    "to_the_end_minus_fresh_noise": {
+     "what": "Square: failures saved, perturbed to the end minus fresh noise",
+     "value": 14.4578,
+     "unit": "points",
+     "table": "middle_retries.csv",
+     "low": 4.8193,
+     "high": 25.3012
+    }
+   },
    "one_chunk_gain": {
     "what": "Square: one perturbed chunk minus fresh noise",
     "value": 3.6333,
@@ -204,7 +457,7 @@
     "high": 6.5951
    },
    "one_chunk_gain_checked": {
-    "what": "Square: one perturbed chunk minus fresh noise (measured again)",
+    "what": "Square: one perturbed chunk minus fresh noise, measured again",
     "value": 3.5643,
     "unit": "points",
     "table": "middle_retries.csv",
@@ -218,6 +471,22 @@
     "table": "middle_retries.csv",
     "low": 1.8573,
     "high": 8.2957
+   },
+   "to_the_end_gain_checked": {
+    "what": "Square: perturbed to the end minus fresh noise, measured again",
+    "value": 4.6938,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 1.7947,
+    "high": 8.1576
+   },
+   "one_chunk_minus_to_the_end": {
+    "what": "Square: one perturbed chunk minus perturbed to the end",
+    "value": -1.1295,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": -3.0246,
+    "high": 0.7656
    },
    "lost_at_step_0": {
     "what": "Square: lost from step 0",
@@ -280,6 +549,14 @@
      "low": 17.7093,
      "high": 29.3084
     },
+    "fresh_noise_again": {
+     "what": "Square: fresh noise, measured again, just before the point of no return",
+     "value": 22.9167,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 16.8089,
+     "high": 30.4319
+    },
     "one_chunk": {
      "what": "Square: one perturbed chunk, just before the point of no return",
      "value": 27.7778,
@@ -306,6 +583,14 @@
      "low": 0.0352,
      "high": 0.4663
     },
+    "fresh_noise_again": {
+     "what": "Square: fresh noise, measured again, after that point",
+     "value": 0.375,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 0.1276,
+     "high": 1.0967
+    },
     "one_chunk": {
      "what": "Square: one perturbed chunk, after that point",
      "value": 6.125,
@@ -326,7 +611,7 @@
   },
   "transport": {
    "saved": {
-    "what": "Transport: failures saved by a perturbation after step 0",
+    "what": "Transport: failures saved after step 0 by either perturbation",
     "value": 55.0,
     "unit": "of 61",
     "table": "middle_retries.csv"
@@ -339,6 +624,48 @@
     "low": 80.1552,
     "high": 95.4136
    },
+   "saved_by": {
+    "fresh_noise_again": {
+     "what": "Transport: failures saved by fresh noise, measured again",
+     "value": 68.8525,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 56.4083,
+     "high": 79.0627
+    },
+    "one_chunk": {
+     "what": "Transport: failures saved by one perturbed chunk",
+     "value": 88.5246,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 78.1555,
+     "high": 94.3289
+    },
+    "to_the_end": {
+     "what": "Transport: failures saved by perturbed to the end",
+     "value": 80.3279,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 68.6898,
+     "high": 88.3723
+    },
+    "one_chunk_minus_fresh_noise": {
+     "what": "Transport: failures saved, one perturbed chunk minus fresh noise",
+     "value": 19.6721,
+     "unit": "points",
+     "table": "middle_retries.csv",
+     "low": 8.1967,
+     "high": 31.1475
+    },
+    "to_the_end_minus_fresh_noise": {
+     "what": "Transport: failures saved, perturbed to the end minus fresh noise",
+     "value": 11.4754,
+     "unit": "points",
+     "table": "middle_retries.csv",
+     "low": 1.6393,
+     "high": 21.3115
+    }
+   },
    "one_chunk_gain": {
     "what": "Transport: one perturbed chunk minus fresh noise",
     "value": 13.943,
@@ -348,7 +675,7 @@
     "high": 17.5506
    },
    "one_chunk_gain_checked": {
-    "what": "Transport: one perturbed chunk minus fresh noise (measured again)",
+    "what": "Transport: one perturbed chunk minus fresh noise, measured again",
     "value": 13.2514,
     "unit": "points",
     "table": "middle_retries.csv",
@@ -362,6 +689,22 @@
     "table": "middle_retries.csv",
     "low": 10.4251,
     "high": 18.0713
+   },
+   "to_the_end_gain_checked": {
+    "what": "Transport: perturbed to the end minus fresh noise, measured again",
+    "value": 13.5246,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 9.5799,
+    "high": 17.5546
+   },
+   "one_chunk_minus_to_the_end": {
+    "what": "Transport: one perturbed chunk minus perturbed to the end",
+    "value": -0.2732,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": -3.0567,
+    "high": 2.5444
    },
    "lost_at_step_0": {
     "what": "Transport: lost from step 0",
@@ -424,6 +767,14 @@
      "low": 22.4178,
      "high": 28.2838
     },
+    "fresh_noise_again": {
+     "what": "Transport: fresh noise, measured again, just before the point of no return",
+     "value": 24.2424,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 20.7815,
+     "high": 28.0754
+    },
     "one_chunk": {
      "what": "Transport: one perturbed chunk, just before the point of no return",
      "value": 33.1439,
@@ -449,6 +800,14 @@
      "table": "middle_retries.csv",
      "low": 0.3381,
      "high": 1.141
+    },
+    "fresh_noise_again": {
+     "what": "Transport: fresh noise, measured again, after that point",
+     "value": 2.2727,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 1.476,
+     "high": 3.4844
     },
     "one_chunk": {
      "what": "Transport: one perturbed chunk, after that point",
@@ -987,6 +1346,857 @@
    "table": "transport_tests.csv",
    "low": -0.4,
    "high": 8.7
+  }
+ },
+ "exploring": {
+  "title": "8. When does exploring help? (Transport, 300 demonstrations, 131 failures, 10 retries each)",
+  "failures": {
+   "unlucky": {
+    "what": "unlucky: failures that 4 to 10 of ten other plain retries save",
+    "value": 99.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   },
+   "hard": {
+    "what": "hard: failures that 1 to 3 of ten other plain retries save",
+    "value": 29.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   },
+   "never_saved": {
+    "what": "never saved: failures that none saves",
+    "value": 3.0,
+    "unit": "of 131",
+    "table": "transport_retries.csv"
+   }
+  },
+  "plain": {
+   "unlucky": {
+    "what": "unlucky: successful plain retries",
+    "value": 52.9293,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 48.5859,
+    "high": 57.3737
+   },
+   "hard": {
+    "what": "hard: successful plain retries",
+    "value": 34.8276,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 27.5862,
+    "high": 42.069
+   },
+   "never_saved": {
+    "what": "never saved: successful plain retries",
+    "value": 10.0,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 0.0,
+    "high": 20.0
+   }
+  },
+  "perturbed": {
+   "success": {
+    "what": "every decision, noise 2, as published: successful retries",
+    "value": 31.0687,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 28.3206,
+    "high": 33.8168
+   },
+   "gain": {
+    "what": "every decision, noise 2, as published: minus plain",
+    "value": -16.8702,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -21.7557,
+    "high": -12.0611
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": -20.9091,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -26.2626,
+    "high": -15.5556
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": -6.2069,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -16.8966,
+    "high": 4.1379
+   }
+  },
+  "perturbed_gently": {
+   "success": {
+    "what": "every decision, noise 0.7: successful retries",
+    "value": 35.7252,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 32.9771,
+    "high": 38.5496
+   },
+   "gain": {
+    "what": "every decision, noise 0.7: minus plain",
+    "value": -12.2137,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -17.0229,
+    "high": -7.6336
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": -16.0606,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -21.4141,
+    "high": -10.7071
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": -2.4138,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -10.6897,
+    "high": 5.1724
+   }
+  },
+  "path_only": {
+   "success": {
+    "what": "every decision, no noise: successful retries",
+    "value": 33.6641,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 30.8397,
+    "high": 36.7176
+   },
+   "gain": {
+    "what": "every decision, no noise: minus plain",
+    "value": -14.2748,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -18.855,
+    "high": -9.771
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": -17.3737,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -22.7273,
+    "high": -12.0202
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": -7.2414,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -14.4828,
+    "high": 0.0
+   }
+  },
+  "every_other": {
+   "success": {
+    "what": "every other decision, noise 2: successful retries",
+    "value": 51.9847,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 49.084,
+    "high": 54.8855
+   },
+   "gain": {
+    "what": "every other decision, noise 2: minus plain",
+    "value": 4.0458,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -0.229,
+    "high": 8.2443
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": 0.404,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -4.2449,
+    "high": 4.9495
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 16.2069,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 7.2414,
+    "high": 25.1724
+   }
+  },
+  "every_other_gently": {
+   "success": {
+    "what": "every other decision, noise 0.7: successful retries",
+    "value": 51.5267,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 48.3969,
+    "high": 54.6565
+   },
+   "gain": {
+    "what": "every other decision, noise 0.7: minus plain",
+    "value": 3.5878,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -0.6889,
+    "high": 7.8626
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": 0.404,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -4.4444,
+    "high": 5.0505
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 13.4483,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 4.1379,
+    "high": 22.7586
+   }
+  },
+  "every_other_path_only": {
+   "success": {
+    "what": "every other decision, no noise: successful retries",
+    "value": 50.5344,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 47.1756,
+    "high": 53.9695
+   },
+   "gain": {
+    "what": "every other decision, no noise: minus plain",
+    "value": 2.5954,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -1.6031,
+    "high": 6.7939
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": 0.6061,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -4.3434,
+    "high": 5.5556
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 6.5517,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -0.3448,
+    "high": 13.4483
+   }
+  },
+  "half_at_random": {
+   "success": {
+    "what": "half of the decisions at random, noise 2: successful retries",
+    "value": 46.0305,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 43.3588,
+    "high": 48.7023
+   },
+   "gain": {
+    "what": "half of the decisions at random, noise 2: minus plain",
+    "value": -1.9084,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -6.4885,
+    "high": 2.5954
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": -5.8586,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -11.1111,
+    "high": -0.6061
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 8.9655,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 0.6897,
+    "high": 16.8966
+   }
+  },
+  "picks_from_10_own": {
+   "success": {
+    "what": "scorer picks from 10 of its own: successful retries",
+    "value": 59.084,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 55.1908,
+    "high": 63.0534
+   },
+   "gain": {
+    "what": "scorer picks from 10 of its own: minus plain",
+    "value": 11.145,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 7.0229,
+    "high": 15.2672
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": 9.798,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 5.2525,
+    "high": 14.4444
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 15.1724,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 5.5172,
+    "high": 24.4828
+   }
+  },
+  "picks_from_5_own_5_perturbed": {
+   "success": {
+    "what": "scorer picks from 5 of its own and 5 of SOE's: successful retries",
+    "value": 58.0916,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 54.8092,
+    "high": 61.2977
+   },
+   "gain": {
+    "what": "scorer picks from 5 of its own and 5 of SOE's: minus plain",
+    "value": 10.1527,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 5.8015,
+    "high": 14.3511
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": 7.7778,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 2.8283,
+    "high": 12.7273
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 16.5517,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 8.2759,
+    "high": 24.8276
+   }
+  },
+  "random_from_5_own_5_perturbed": {
+   "success": {
+    "what": "chance picks from 5 of its own and 5 of SOE's: successful retries",
+    "value": 52.5954,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 49.4656,
+    "high": 55.7252
+   },
+   "gain": {
+    "what": "chance picks from 5 of its own and 5 of SOE's: minus plain",
+    "value": 4.6565,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 0.3817,
+    "high": 8.855
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": 2.1212,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -2.7273,
+    "high": 6.8687
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 11.0345,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 2.4138,
+    "high": 19.3103
+   }
+  },
+  "picks_from_10_perturbed": {
+   "success": {
+    "what": "scorer picks from 10 of SOE's: successful retries",
+    "value": 52.9008,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 49.6947,
+    "high": 56.1069
+   },
+   "gain": {
+    "what": "scorer picks from 10 of SOE's: minus plain",
+    "value": 4.9618,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 0.1527,
+    "high": 9.6947
+   },
+   "unlucky": {
+    "what": "  the same on unlucky failures",
+    "value": -0.8081,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -6.1616,
+    "high": 4.3434
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 20.0,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 11.3793,
+    "high": 28.6207
+   }
+  },
+  "noise_alone": {
+   "all": {
+    "what": "every other decision: noise 2 minus none",
+    "value": 1.4504,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -2.2137,
+    "high": 5.0382
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 9.6552,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 3.1034,
+    "high": 15.8621
+   }
+  },
+  "picking_alone": {
+   "all": {
+    "what": "SOE's plans: picked minus not picked",
+    "value": 17.1756,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 13.5115,
+    "high": 20.7634
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 22.4138,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 15.5172,
+    "high": 29.3103
+   }
+  },
+  "more_choice": {
+   "all": {
+    "what": "picking: SOE's plans added minus not",
+    "value": -0.9924,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -5.5725,
+    "high": 3.3588
+   },
+   "hard": {
+    "what": "  the same on hard failures",
+    "value": 1.3793,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -7.931,
+    "high": 10.0
+   }
+  },
+  "scorer_episodes": {
+   "1500": {
+    "what": "scorer trained on 1,500 episodes minus on 12,000: successful retries",
+    "value": -4.6565,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -8.2443,
+    "high": -0.916
+   },
+   "3000": {
+    "what": "scorer trained on 3,000 episodes minus on 12,000: successful retries",
+    "value": 1.0687,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -2.4427,
+    "high": 4.5802
+   },
+   "6000": {
+    "what": "scorer trained on 6,000 episodes minus on 12,000: successful retries",
+    "value": -2.5191,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -5.8015,
+    "high": 0.7634
+   }
+  },
+  "by_luck": {
+   "0_to_3": {
+    "failures": {
+     "what": "0 to 3 of ten others work: failures",
+     "value": 32.0,
+     "unit": "",
+     "table": "transport_retries.csv"
+    },
+    "policy": {
+     "what": "0 to 3 of ten others work: retries that work, plain retries",
+     "value": 32.5,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 25.625,
+     "high": 39.6875
+    },
+    "every_other": {
+     "what": "0 to 3 of ten others work: retries that work, every other decision",
+     "value": 47.8125,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 41.25,
+     "high": 54.0625
+    },
+    "perturbed": {
+     "what": "0 to 3 of ten others work: retries that work, every decision",
+     "value": 28.125,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 22.8125,
+     "high": 33.4375
+    },
+    "every_other_minus_policy": {
+     "what": "0 to 3 of ten others work: every other decision minus plain",
+     "value": 15.3125,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": 6.875,
+     "high": 23.4375
+    },
+    "perturbed_minus_policy": {
+     "what": "0 to 3 of ten others work: every decision minus plain",
+     "value": -4.375,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -14.0625,
+     "high": 5.3125
+    }
+   },
+   "4_to_5": {
+    "failures": {
+     "what": "4 to 5 of ten others work: failures",
+     "value": 50.0,
+     "unit": "",
+     "table": "transport_retries.csv"
+    },
+    "policy": {
+     "what": "4 to 5 of ten others work: retries that work, plain retries",
+     "value": 40.4,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 35.0,
+     "high": 45.6
+    },
+    "every_other": {
+     "what": "4 to 5 of ten others work: retries that work, every other decision",
+     "value": 53.2,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 48.8,
+     "high": 57.4
+    },
+    "perturbed": {
+     "what": "4 to 5 of ten others work: retries that work, every decision",
+     "value": 30.6,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 26.4,
+     "high": 34.8
+    },
+    "every_other_minus_policy": {
+     "what": "4 to 5 of ten others work: every other decision minus plain",
+     "value": 12.8,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": 7.2,
+     "high": 18.6
+    },
+    "perturbed_minus_policy": {
+     "what": "4 to 5 of ten others work: every decision minus plain",
+     "value": -9.8,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -16.8,
+     "high": -2.4
+    }
+   },
+   "6_to_7": {
+    "failures": {
+     "what": "6 to 7 of ten others work: failures",
+     "value": 30.0,
+     "unit": "",
+     "table": "transport_retries.csv"
+    },
+    "policy": {
+     "what": "6 to 7 of ten others work: retries that work, plain retries",
+     "value": 62.3333,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 56.3333,
+     "high": 68.6667
+    },
+    "every_other": {
+     "what": "6 to 7 of ten others work: retries that work, every other decision",
+     "value": 49.6667,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 43.3333,
+     "high": 55.6667
+    },
+    "perturbed": {
+     "what": "6 to 7 of ten others work: retries that work, every decision",
+     "value": 32.3333,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 26.6667,
+     "high": 38.0
+    },
+    "every_other_minus_policy": {
+     "what": "6 to 7 of ten others work: every other decision minus plain",
+     "value": -12.6667,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -20.3333,
+     "high": -4.6667
+    },
+    "perturbed_minus_policy": {
+     "what": "6 to 7 of ten others work: every decision minus plain",
+     "value": -30.0,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -39.0,
+     "high": -21.3333
+    }
+   },
+   "8_to_10": {
+    "failures": {
+     "what": "8 to 10 of ten others work: failures",
+     "value": 19.0,
+     "unit": "",
+     "table": "transport_retries.csv"
+    },
+    "policy": {
+     "what": "8 to 10 of ten others work: retries that work, plain retries",
+     "value": 71.0526,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 63.6842,
+     "high": 78.4211
+    },
+    "every_other": {
+     "what": "8 to 10 of ten others work: retries that work, every other decision",
+     "value": 59.4737,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 54.2105,
+     "high": 64.7368
+    },
+    "perturbed": {
+     "what": "8 to 10 of ten others work: retries that work, every decision",
+     "value": 35.2632,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 27.8947,
+     "high": 42.1053
+    },
+    "every_other_minus_policy": {
+     "what": "8 to 10 of ten others work: every other decision minus plain",
+     "value": -11.5789,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -20.0,
+     "high": -3.6842
+    },
+    "perturbed_minus_policy": {
+     "what": "8 to 10 of ten others work: every decision minus plain",
+     "value": -35.7895,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -45.7895,
+     "high": -25.7895
+    }
+   }
+  },
+  "lead": {
+   "every_other": {
+    "slope": {
+     "what": "every other decision: its lead changes with each further success of ten",
+     "value": -5.274,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -7.1257,
+     "high": -3.6399
+    },
+    "zero_at": {
+     "what": "every other decision: it leads below so many successes of ten",
+     "value": 5.729,
+     "unit": "",
+     "table": "transport_retries.csv",
+     "low": 5.0105,
+     "high": 6.552
+    }
+   },
+   "perturbed": {
+    "slope": {
+     "what": "every decision: its lead changes with each further success of ten",
+     "value": -5.6784,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -7.6,
+     "high": -3.7936
+    },
+    "zero_at": {
+     "what": "every decision: it leads below so many successes of ten",
+     "value": 1.9909,
+     "unit": "",
+     "table": "transport_retries.csv",
+     "low": 0.2233,
+     "high": 3.0177
+    }
+   },
+   "every_other_swapped": {
+    "slope": {
+     "what": "every other decision: its lead changes with each further success of ten, halves swapped",
+     "value": -3.7058,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -5.1695,
+     "high": -2.3208
+    },
+    "zero_at": {
+     "what": "every other decision: it leads below so many successes of ten, halves swapped",
+     "value": 5.4325,
+     "unit": "",
+     "table": "transport_retries.csv",
+     "low": 4.3351,
+     "high": 6.6742
+    }
+   },
+   "perturbed_swapped": {
+    "slope": {
+     "what": "every decision: its lead changes with each further success of ten, halves swapped",
+     "value": -5.7557,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": -7.1391,
+     "high": -4.4311
+    },
+    "zero_at": {
+     "what": "every decision: it leads below so many successes of ten, halves swapped",
+     "value": 1.5711,
+     "unit": "",
+     "table": "transport_retries.csv",
+     "low": 0.3679,
+     "high": 2.4094
+    }
+   }
+  },
+  "rescued_within": {
+   "3": {
+    "policy": {
+     "what": "failures rescued within 3 tries, plain retries",
+     "value": 81.9499,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 78.4906,
+     "high": 85.1875
+    },
+    "every_other": {
+     "what": "failures rescued within 3 tries, exploring in every other decision",
+     "value": 88.2634,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 85.5278,
+     "high": 90.827
+    },
+    "every_other_minus_policy": {
+     "what": "failures rescued within 3 tries, the difference",
+     "value": 6.3134,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": 2.7958,
+     "high": 9.7892
+    }
+   },
+   "5": {
+    "policy": {
+     "what": "failures rescued within 5 tries, plain retries",
+     "value": 91.7955,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 89.0092,
+     "high": 94.2717
+    },
+    "every_other": {
+     "what": "failures rescued within 5 tries, exploring in every other decision",
+     "value": 96.3831,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 94.5564,
+     "high": 98.0129
+    },
+    "every_other_minus_policy": {
+     "what": "failures rescued within 5 tries, the difference",
+     "value": 4.5876,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": 2.0592,
+     "high": 7.1923
+    }
+   },
+   "10": {
+    "policy": {
+     "what": "failures rescued within 10 tries, plain retries",
+     "value": 97.6256,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 95.56,
+     "high": 99.2116
+    },
+    "every_other": {
+     "what": "failures rescued within 10 tries, exploring in every other decision",
+     "value": 100.0,
+     "unit": "%",
+     "table": "transport_retries.csv",
+     "low": 100.0,
+     "high": 100.0
+    },
+    "every_other_minus_policy": {
+     "what": "failures rescued within 10 tries, the difference",
+     "value": 2.3744,
+     "unit": "points",
+     "table": "transport_retries.csv",
+     "low": 0.7884,
+     "high": 4.44
+    }
+   }
   }
  },
  "practice": {
@@ -2709,6 +3919,1103 @@
      "high": 21.0
     }
    }
+  }
+ },
+ "yardstick": {
+  "title": "The yardstick: one round with its own successes, or with a person's in the same scenes (Square, on a CPU)",
+  "before": {
+   "success": {
+    "what": "before: test success",
+    "value": 58.3,
+    "unit": "%",
+    "table": "cpu_tests.csv",
+    "low": 53.7569,
+    "high": 62.8431
+   },
+   "each": [
+    54.0,
+    60.0,
+    67.0,
+    59.0,
+    60.0,
+    56.33,
+    53.33,
+    63.33,
+    64.67,
+    45.33
+   ]
+  },
+  "own": {
+   "success": {
+    "what": "with its own successes: test success",
+    "value": 65.8333,
+    "unit": "%",
+    "table": "cpu_tests.csv",
+    "low": 62.0592,
+    "high": 69.6074
+   },
+   "each": [
+    61.33,
+    68.0,
+    74.33,
+    66.0,
+    70.33,
+    62.67,
+    63.33,
+    67.67,
+    69.0,
+    55.67
+   ],
+   "steps": {
+    "what": "the policy's successes: length",
+    "value": 190.2104,
+    "unit": "steps",
+    "table": "cpu_failures.csv",
+    "low": 178.2618,
+    "high": 202.159
+   },
+   "grasps": {
+    "what": "the policy's successes: the gripper closes more than once",
+    "value": 23.2728,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 18.5598,
+    "high": 27.9858
+   }
+  },
+  "shown": {
+   "success": {
+    "what": "with a person's: test success",
+    "value": 79.1,
+    "unit": "%",
+    "table": "cpu_tests.csv",
+    "low": 75.3802,
+    "high": 82.8198
+   },
+   "each": [
+    69.0,
+    80.33,
+    84.33,
+    83.67,
+    80.0,
+    85.0,
+    74.67,
+    73.33,
+    80.33,
+    80.33
+   ],
+   "steps": {
+    "what": "the person's: length",
+    "value": 151.1515,
+    "unit": "steps",
+    "table": "cpu_failures.csv",
+    "low": 149.2165,
+    "high": 153.0866
+   },
+   "grasps": {
+    "what": "the person's: the gripper closes more than once",
+    "value": 0.4145,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": -0.2127,
+    "high": 1.0417
+   }
+  },
+  "own_minus_before": {
+   "what": "with its own successes minus before",
+   "value": 7.5333,
+   "unit": "points",
+   "table": "cpu_tests.csv",
+   "low": 5.9468,
+   "high": 9.1199
+  },
+  "shown_minus_before": {
+   "what": "with a person's minus before",
+   "value": 20.8,
+   "unit": "points",
+   "table": "cpu_tests.csv",
+   "low": 15.6399,
+   "high": 25.9601
+  },
+  "shown_minus_own": {
+   "what": "with a person's minus with its own successes",
+   "value": 13.2667,
+   "unit": "points",
+   "table": "cpu_tests.csv",
+   "low": 8.7889,
+   "high": 17.7445
+  },
+  "failures": {
+   "what": "failures in 170 practised scenes",
+   "value": 73.8,
+   "unit": "",
+   "table": "cpu_failures.csv"
+  },
+  "rescued": {
+   "what": "of them rescued within ten tries",
+   "value": 68.836,
+   "unit": "%",
+   "table": "cpu_failures.csv",
+   "low": 63.1782,
+   "high": 74.4939
+  },
+  "one_retry": {
+   "itself": {
+    "what": "one retry of each failure works, the policy itself",
+    "value": 29.8069,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 24.4301,
+    "high": 35.1837
+   },
+   "exploring": {
+    "what": "one retry of each failure works, exploring in every plan",
+    "value": 21.843,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 15.1717,
+    "high": 28.5144
+   },
+   "difference": {
+    "what": "the second minus the first",
+    "value": -7.9639,
+    "unit": "points",
+    "table": "cpu_failures.csv",
+    "low": -15.4412,
+    "high": -0.4865
+   }
+  },
+  "added": {
+   "what": "successes to learn from",
+   "value": 50.1,
+   "unit": "",
+   "table": "cpu_failures.csv"
+  }
+ },
+ "explained": {
+  "title": "When is exploring worth it, and what does practice change? (Square, on a CPU, five new tries each)",
+  "all": {
+   "failures": {
+    "what": "all failures: in one repetition",
+    "value": 73.8,
+    "unit": "",
+    "table": "cpu_failures.csv"
+   },
+   "itself": {
+    "what": "all failures: new tries that work, the policy itself",
+    "value": 30.6956,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 26.6509,
+    "high": 34.7403
+   },
+   "every_plan": {
+    "what": "all failures: new tries that work, exploring in every plan",
+    "value": 21.8477,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 16.7514,
+    "high": 26.944
+   },
+   "every_second_plan": {
+    "what": "all failures: new tries that work, in every other",
+    "value": 34.3221,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 28.1849,
+    "high": 40.4593
+   },
+   "every_plan_minus_itself": {
+    "what": "all failures: exploring in every plan minus itself",
+    "value": -8.8479,
+    "unit": "points",
+    "table": "cpu_failures.csv",
+    "low": -13.21,
+    "high": -4.4857
+   },
+   "every_second_plan_minus_itself": {
+    "what": "all failures: in every other minus itself",
+    "value": 3.6265,
+    "unit": "points",
+    "table": "cpu_failures.csv",
+    "low": -0.367,
+    "high": 7.62
+   }
+  },
+  "unlucky": {
+   "failures": {
+    "what": "failures by bad luck: in one repetition",
+    "value": 50.1,
+    "unit": "",
+    "table": "cpu_failures.csv"
+   },
+   "itself": {
+    "what": "failures by bad luck: new tries that work, the policy itself",
+    "value": 42.6881,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 38.9774,
+    "high": 46.3988
+   },
+   "every_plan": {
+    "what": "failures by bad luck: new tries that work, exploring in every plan",
+    "value": 26.4805,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 21.5792,
+    "high": 31.3817
+   },
+   "every_second_plan": {
+    "what": "failures by bad luck: new tries that work, in every other",
+    "value": 43.4379,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 37.1066,
+    "high": 49.7692
+   },
+   "every_plan_minus_itself": {
+    "what": "failures by bad luck: exploring in every plan minus itself",
+    "value": -16.2076,
+    "unit": "points",
+    "table": "cpu_failures.csv",
+    "low": -20.1001,
+    "high": -12.3152
+   },
+   "every_second_plan_minus_itself": {
+    "what": "failures by bad luck: in every other minus itself",
+    "value": 0.7498,
+    "unit": "points",
+    "table": "cpu_failures.csv",
+    "low": -3.5481,
+    "high": 5.0477
+   }
+  },
+  "hard": {
+   "failures": {
+    "what": "hard failures: in one repetition",
+    "value": 23.7,
+    "unit": "",
+    "table": "cpu_failures.csv"
+   },
+   "itself": {
+    "what": "hard failures: new tries that work, the policy itself",
+    "value": 4.2056,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 2.1359,
+    "high": 6.2753
+   },
+   "every_plan": {
+    "what": "hard failures: new tries that work, exploring in every plan",
+    "value": 10.7197,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 4.4155,
+    "high": 17.0239
+   },
+   "every_second_plan": {
+    "what": "hard failures: new tries that work, in every other",
+    "value": 12.9992,
+    "unit": "%",
+    "table": "cpu_failures.csv",
+    "low": 7.4537,
+    "high": 18.5448
+   },
+   "every_plan_minus_itself": {
+    "what": "hard failures: exploring in every plan minus itself",
+    "value": 6.5141,
+    "unit": "points",
+    "table": "cpu_failures.csv",
+    "low": -0.3615,
+    "high": 13.3898
+   },
+   "every_second_plan_minus_itself": {
+    "what": "hard failures: in every other minus itself",
+    "value": 8.7937,
+    "unit": "points",
+    "table": "cpu_failures.csv",
+    "low": 2.6197,
+    "high": 14.9676
+   }
+  },
+  "by_luck": {
+   "none": {
+    "failures": {
+     "what": "none of ten retries had worked: failures",
+     "value": 237.0,
+     "unit": "",
+     "table": "cpu_failures.csv"
+    },
+    "itself": {
+     "what": "none of ten retries had worked: new tries that work, the policy itself",
+     "value": 4.2056,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 2.1359,
+     "high": 6.2753
+    },
+    "every_plan": {
+     "what": "none of ten retries had worked: new tries that work, exploring in every plan",
+     "value": 10.7197,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 4.4155,
+     "high": 17.0239
+    },
+    "every_second_plan": {
+     "what": "none of ten retries had worked: new tries that work, in every other",
+     "value": 12.9992,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 7.4537,
+     "high": 18.5448
+    },
+    "every_plan_minus_itself": {
+     "what": "none of ten retries had worked: exploring in every plan minus itself",
+     "value": 6.5141,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -0.3615,
+     "high": 13.3898
+    },
+    "every_second_plan_minus_itself": {
+     "what": "none of ten retries had worked: in every other minus itself",
+     "value": 8.7937,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": 2.6197,
+     "high": 14.9676
+    }
+   },
+   "4_to_10": {
+    "failures": {
+     "what": "the 4th to 10th had: failures",
+     "value": 136.0,
+     "unit": "",
+     "table": "cpu_failures.csv"
+    },
+    "itself": {
+     "what": "the 4th to 10th had: new tries that work, the policy itself",
+     "value": 24.5473,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 21.8471,
+     "high": 27.2475
+    },
+    "every_plan": {
+     "what": "the 4th to 10th had: new tries that work, exploring in every plan",
+     "value": 20.3455,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 14.328,
+     "high": 26.363
+    },
+    "every_second_plan": {
+     "what": "the 4th to 10th had: new tries that work, in every other",
+     "value": 31.7415,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 22.2299,
+     "high": 41.253
+    },
+    "every_plan_minus_itself": {
+     "what": "the 4th to 10th had: exploring in every plan minus itself",
+     "value": -4.2018,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -9.0738,
+     "high": 0.6702
+    },
+    "every_second_plan_minus_itself": {
+     "what": "the 4th to 10th had: in every other minus itself",
+     "value": 7.1941,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -0.6793,
+     "high": 15.0676
+    }
+   },
+   "2_to_3": {
+    "failures": {
+     "what": "the 2nd or 3rd had: failures",
+     "value": 151.0,
+     "unit": "",
+     "table": "cpu_failures.csv"
+    },
+    "itself": {
+     "what": "the 2nd or 3rd had: new tries that work, the policy itself",
+     "value": 39.1895,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 32.7925,
+     "high": 45.5865
+    },
+    "every_plan": {
+     "what": "the 2nd or 3rd had: new tries that work, exploring in every plan",
+     "value": 25.5332,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 20.0518,
+     "high": 31.0146
+    },
+    "every_second_plan": {
+     "what": "the 2nd or 3rd had: new tries that work, in every other",
+     "value": 44.7577,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 39.0644,
+     "high": 50.4511
+    },
+    "every_plan_minus_itself": {
+     "what": "the 2nd or 3rd had: exploring in every plan minus itself",
+     "value": -13.6563,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -20.8638,
+     "high": -6.4488
+    },
+    "every_second_plan_minus_itself": {
+     "what": "the 2nd or 3rd had: in every other minus itself",
+     "value": 5.5683,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -2.0738,
+     "high": 13.2104
+    }
+   },
+   "1": {
+    "failures": {
+     "what": "the first had: failures",
+     "value": 214.0,
+     "unit": "",
+     "table": "cpu_failures.csv"
+    },
+    "itself": {
+     "what": "the first had: new tries that work, the policy itself",
+     "value": 56.6703,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 52.7714,
+     "high": 60.5692
+    },
+    "every_plan": {
+     "what": "the first had: new tries that work, exploring in every plan",
+     "value": 31.9146,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 24.6387,
+     "high": 39.1905
+    },
+    "every_second_plan": {
+     "what": "the first had: new tries that work, in every other",
+     "value": 50.9402,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 43.3938,
+     "high": 58.4867
+    },
+    "every_plan_minus_itself": {
+     "what": "the first had: exploring in every plan minus itself",
+     "value": -24.7557,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -32.3623,
+     "high": -17.1492
+    },
+    "every_second_plan_minus_itself": {
+     "what": "the first had: in every other minus itself",
+     "value": -5.7301,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -12.3016,
+     "high": 0.8414
+    }
+   }
+  },
+  "never": {
+   "before": {
+    "what": "before: scenes never solved",
+    "value": 16.2,
+    "unit": "%",
+    "table": "cpu_scenes.csv",
+    "low": 10.2932,
+    "high": 22.1068
+   },
+   "own": {
+    "what": "after practice: scenes never solved",
+    "value": 12.5,
+    "unit": "%",
+    "table": "cpu_scenes.csv",
+    "low": 8.741,
+    "high": 16.259
+   },
+   "shown": {
+    "what": "after a person's solutions: scenes never solved",
+    "value": 3.2,
+    "unit": "%",
+    "table": "cpu_scenes.csv",
+    "low": 1.5548,
+    "high": 4.8452
+   },
+   "own_minus_before": {
+    "what": "after practice minus before: never solved",
+    "value": -3.7,
+    "unit": "points",
+    "table": "cpu_scenes.csv",
+    "low": -7.9796,
+    "high": 0.5796
+   },
+   "shown_minus_before": {
+    "what": "after a person's solutions minus before: never solved",
+    "value": -13.0,
+    "unit": "points",
+    "table": "cpu_scenes.csv",
+    "low": -18.5412,
+    "high": -7.4588
+   }
+  },
+  "always": {
+   "before": {
+    "what": "before: scenes always solved",
+    "value": 28.7,
+    "unit": "%",
+    "table": "cpu_scenes.csv",
+    "low": 24.3284,
+    "high": 33.0716
+   },
+   "own": {
+    "what": "after practice: scenes always solved",
+    "value": 34.9,
+    "unit": "%",
+    "table": "cpu_scenes.csv",
+    "low": 28.9582,
+    "high": 40.8418
+   },
+   "shown": {
+    "what": "after a person's solutions: scenes always solved",
+    "value": 44.3,
+    "unit": "%",
+    "table": "cpu_scenes.csv",
+    "low": 39.3893,
+    "high": 49.2107
+   },
+   "own_minus_before": {
+    "what": "after practice minus before: always solved",
+    "value": 6.2,
+    "unit": "points",
+    "table": "cpu_scenes.csv",
+    "low": 0.6301,
+    "high": 11.7699
+   },
+   "shown_minus_before": {
+    "what": "after a person's solutions minus before: always solved",
+    "value": 15.6,
+    "unit": "points",
+    "table": "cpu_scenes.csv",
+    "low": 9.2265,
+    "high": 21.9735
+   }
+  },
+  "apart": {
+   "failures": {
+    "before": {
+     "what": "at the start of the failures, ten plans lie apart, itself",
+     "value": 6.2382,
+     "unit": "mm",
+     "table": "cpu_plans.csv",
+     "low": 5.9313,
+     "high": 6.5451
+    },
+    "exploring": {
+     "what": "at the start of the failures, ten plans lie apart, exploring",
+     "value": 7.4313,
+     "unit": "mm",
+     "table": "cpu_plans.csv",
+     "low": 6.8134,
+     "high": 8.0491
+    }
+   },
+   "test_scenes": {
+    "before": {
+     "what": "at the start of the test scenes, ten plans lie apart, itself",
+     "value": 6.1703,
+     "unit": "mm",
+     "table": "cpu_plans.csv",
+     "low": 5.8945,
+     "high": 6.4462
+    },
+    "own": {
+     "what": "at the start of the test scenes, ten plans lie apart, after practice",
+     "value": 5.3094,
+     "unit": "mm",
+     "table": "cpu_plans.csv",
+     "low": 4.9892,
+     "high": 5.6297
+    },
+    "shown": {
+     "what": "at the start of the test scenes, ten plans lie apart, after a person's solutions",
+     "value": 7.5748,
+     "unit": "mm",
+     "table": "cpu_plans.csv",
+     "low": 7.2047,
+     "high": 7.9448
+    }
+   }
+  }
+ },
+ "practised_exploring": {
+  "title": "Does a policy improve more if it explores in every other plan of its retries? (Square, on a CPU)",
+  "success": {
+   "own": {
+    "what": "after practice by itself: test success",
+    "value": 66.0167,
+    "unit": "%",
+    "table": "cpu_explored.csv",
+    "low": 62.8725,
+    "high": 69.1608,
+    "each": [
+     60.33,
+     65.0,
+     72.33,
+     68.5,
+     70.0,
+     64.83,
+     62.17,
+     66.67,
+     70.67,
+     59.67
+    ]
+   },
+   "explored": {
+    "what": "after practice with exploring: test success",
+    "value": 69.4,
+    "unit": "%",
+    "table": "cpu_explored.csv",
+    "low": 64.9601,
+    "high": 73.8399,
+    "each": [
+     56.17,
+     71.83,
+     73.83,
+     72.5,
+     69.33,
+     66.0,
+     65.33,
+     75.17,
+     77.5,
+     66.33
+    ]
+   },
+   "explored_minus_own": {
+    "what": "with exploring minus by itself",
+    "value": 3.3833,
+    "unit": "points",
+    "table": "cpu_explored.csv",
+    "low": 0.5312,
+    "high": 6.2354
+   }
+  },
+  "gain": {
+   "own": {
+    "what": "practice by itself: gain over the first policy",
+    "value": 7.7167,
+    "unit": "points",
+    "table": "cpu_explored.csv",
+    "low": 5.4398,
+    "high": 9.9935
+   },
+   "explored": {
+    "what": "practice with exploring: gain over the first policy",
+    "value": 11.1,
+    "unit": "points",
+    "table": "cpu_explored.csv",
+    "low": 7.6293,
+    "high": 14.5707
+   }
+  },
+  "never": {
+   "own": {
+    "what": "after practice by itself: scenes never solved in two tries",
+    "value": 21.9,
+    "unit": "%",
+    "table": "cpu_explored.csv",
+    "low": 19.4629,
+    "high": 24.3371,
+    "each": [
+     26.0,
+     22.33,
+     16.33,
+     20.0,
+     19.67,
+     23.33,
+     25.67,
+     20.67,
+     18.67,
+     26.33
+    ]
+   },
+   "explored": {
+    "what": "after practice with exploring: scenes never solved in two tries",
+    "value": 17.2,
+    "unit": "%",
+    "table": "cpu_explored.csv",
+    "low": 12.81,
+    "high": 21.59,
+    "each": [
+     28.67,
+     15.67,
+     11.0,
+     14.0,
+     18.0,
+     21.33,
+     22.67,
+     10.0,
+     10.33,
+     20.33
+    ]
+   },
+   "explored_minus_own": {
+    "what": "never solved, with exploring minus by itself",
+    "value": -4.7,
+    "unit": "points",
+    "table": "cpu_explored.csv",
+    "low": -7.4199,
+    "high": -1.9801
+   }
+  },
+  "always": {
+   "own": {
+    "what": "after practice by itself: scenes always solved in two tries",
+    "value": 53.9333,
+    "unit": "%",
+    "table": "cpu_explored.csv",
+    "low": 50.0219,
+    "high": 57.8448,
+    "each": [
+     46.67,
+     52.33,
+     61.0,
+     57.0,
+     59.67,
+     53.0,
+     50.0,
+     54.0,
+     60.0,
+     45.67
+    ]
+   },
+   "explored": {
+    "what": "after practice with exploring: scenes always solved in two tries",
+    "value": 56.0,
+    "unit": "%",
+    "table": "cpu_explored.csv",
+    "low": 51.3408,
+    "high": 60.6592,
+    "each": [
+     41.0,
+     59.33,
+     58.67,
+     59.0,
+     56.67,
+     53.33,
+     53.33,
+     60.33,
+     65.33,
+     53.0
+    ]
+   },
+   "explored_minus_own": {
+    "what": "always solved, with exploring minus by itself",
+    "value": 2.0667,
+    "unit": "points",
+    "table": "cpu_explored.csv",
+    "low": -1.2237,
+    "high": 5.357
+   }
+  },
+  "rescued_within": {
+   "1": {
+    "own": {
+     "what": "failures rescued within 1 try, by itself",
+     "value": 29.8069,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 24.4301,
+     "high": 35.1837
+    },
+    "explored": {
+     "what": "failures rescued within 1 try, with exploring",
+     "value": 30.1352,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 24.3428,
+     "high": 35.9277
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 1 try: the difference",
+     "value": 0.3283,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -5.9643,
+     "high": 6.621
+    }
+   },
+   "2": {
+    "own": {
+     "what": "failures rescued within 2 tries, by itself",
+     "value": 43.5277,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 37.306,
+     "high": 49.7494
+    },
+    "explored": {
+     "what": "failures rescued within 2 tries, with exploring",
+     "value": 46.8313,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 39.6121,
+     "high": 54.0505
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 2 tries: the difference",
+     "value": 3.3036,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -3.7093,
+     "high": 10.3166
+    }
+   },
+   "3": {
+    "own": {
+     "what": "failures rescued within 3 tries, by itself",
+     "value": 50.3945,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 43.9566,
+     "high": 56.8323
+    },
+    "explored": {
+     "what": "failures rescued within 3 tries, with exploring",
+     "value": 55.9626,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 48.1246,
+     "high": 63.8006
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 3 tries: the difference",
+     "value": 5.5681,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -1.5572,
+     "high": 12.6935
+    }
+   },
+   "4": {
+    "own": {
+     "what": "failures rescued within 4 tries, by itself",
+     "value": 56.3866,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 50.1373,
+     "high": 62.6359
+    },
+    "explored": {
+     "what": "failures rescued within 4 tries, with exploring",
+     "value": 61.24,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 54.1977,
+     "high": 68.2822
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 4 tries: the difference",
+     "value": 4.8534,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -2.0804,
+     "high": 11.7872
+    }
+   },
+   "5": {
+    "own": {
+     "what": "failures rescued within 5 tries, by itself",
+     "value": 59.3642,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 53.1767,
+     "high": 65.5518
+    },
+    "explored": {
+     "what": "failures rescued within 5 tries, with exploring",
+     "value": 64.6425,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 57.9308,
+     "high": 71.3541
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 5 tries: the difference",
+     "value": 5.2782,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -0.6299,
+     "high": 11.1864
+    }
+   },
+   "6": {
+    "own": {
+     "what": "failures rescued within 6 tries, by itself",
+     "value": 61.1076,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 54.8846,
+     "high": 67.3305
+    },
+    "explored": {
+     "what": "failures rescued within 6 tries, with exploring",
+     "value": 68.5461,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 62.4301,
+     "high": 74.662
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 6 tries: the difference",
+     "value": 7.4385,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": 0.9123,
+     "high": 13.9646
+    }
+   },
+   "7": {
+    "own": {
+     "what": "failures rescued within 7 tries, by itself",
+     "value": 63.7374,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 57.5361,
+     "high": 69.9388
+    },
+    "explored": {
+     "what": "failures rescued within 7 tries, with exploring",
+     "value": 70.7985,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 64.6389,
+     "high": 76.9582
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 7 tries: the difference",
+     "value": 7.0611,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": 0.6947,
+     "high": 13.4275
+    }
+   },
+   "8": {
+    "own": {
+     "what": "failures rescued within 8 tries, by itself",
+     "value": 65.1796,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 59.1543,
+     "high": 71.2049
+    },
+    "explored": {
+     "what": "failures rescued within 8 tries, with exploring",
+     "value": 72.8642,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 66.4637,
+     "high": 79.2647
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 8 tries: the difference",
+     "value": 7.6845,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": 1.0889,
+     "high": 14.2801
+    }
+   },
+   "9": {
+    "own": {
+     "what": "failures rescued within 9 tries, by itself",
+     "value": 67.3822,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 61.6498,
+     "high": 73.1146
+    },
+    "explored": {
+     "what": "failures rescued within 9 tries, with exploring",
+     "value": 74.1169,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 67.8797,
+     "high": 80.3541
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 9 tries: the difference",
+     "value": 6.7347,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": -0.0877,
+     "high": 13.5572
+    }
+   },
+   "10": {
+    "own": {
+     "what": "failures rescued within 10 tries, by itself",
+     "value": 68.836,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 63.1782,
+     "high": 74.4939
+    },
+    "explored": {
+     "what": "failures rescued within 10 tries, with exploring",
+     "value": 75.6215,
+     "unit": "%",
+     "table": "cpu_failures.csv",
+     "low": 69.8012,
+     "high": 81.4418
+    },
+    "explored_minus_own": {
+     "what": "failures rescued within 10 tries: the difference",
+     "value": 6.7855,
+     "unit": "points",
+     "table": "cpu_failures.csv",
+     "low": 0.1107,
+     "high": 13.4603
+    }
+   }
+  },
+  "added": {
+   "what": "rescues found by exploring",
+   "value": 55.2,
+   "unit": "",
+   "table": "cpu_failures.csv"
+  },
+  "steps": {
+   "what": "their length",
+   "value": 182.3898,
+   "unit": "steps",
+   "table": "cpu_failures.csv",
+   "low": 176.4381,
+   "high": 188.3416
+  },
+  "grasps": {
+   "what": "in them the gripper closes more than once",
+   "value": 29.6925,
+   "unit": "%",
+   "table": "cpu_failures.csv",
+   "low": 14.2485,
+   "high": 45.1365
   }
  }
 }

@@ -20,6 +20,7 @@ jobs:
           cache: pip
       - name: Install
         run: |
+          sudo apt-get update && sudo apt-get install -y libgl1  # for OpenCV, which robosuite brings along
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"

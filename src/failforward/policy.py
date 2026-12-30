@@ -12,7 +12,7 @@ from torch import nn
 from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
 FLOW_STEPS = 10
-EPOCHS = 640  # how often a policy sees every moment of its lessons
+EPOCHS = 500  # how often a policy sees every moment of its lessons
 
 
 class Network(nn.Module):

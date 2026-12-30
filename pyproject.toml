@@ -4,14 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "failforward"
-version = "0.1.0"
-description = "What makes a robot policy improve from its own failures? Tools to go back into a failed attempt, try again and learn from what works, a small task that runs on a laptop, and the records of a study on RoboMimic."
+version = "0.2.0"
+description = "Targeted exploration for robot policy self-improvement: a study that starts from SOE and takes its loop apart, step by step, on two tasks of RoboMimic. With its code, the outcome of every attempt, and experiments that run on a CPU."
 readme = "README.md"
 license = "MIT"
 authors = [{name = "Shijie Zhou"}]
-requires-python = ">=3.10"
-keywords = ["robot learning", "imitation learning", "self-improvement", "failure recovery", "diffusion policy", "flow matching", "MuJoCo", "RoboMimic"]
-dependencies = ["numpy>=1.24", "mujoco>=3.3", "torch>=2.4"]
+requires-python = ">=3.10,<3.13"
+keywords = ["robot learning", "imitation learning", "policy self-improvement", "exploration", "failure recovery", "diffusion policy", "flow matching", "RoboMimic"]
+# RoboMimic's demonstrations of Square were recorded with these versions of the simulator's robots and objects
+dependencies = ["numpy>=1.24,<2", "torch>=2.4", "robosuite==1.4.1", "mujoco==3.2.3", "h5py>=3.8"]
 
 [project.optional-dependencies]
 figures = ["pymupdf>=1.24"]
@@ -23,9 +24,6 @@ Repository = "https://github.com/JerryPlain/FailForward"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.setuptools.package-data]
-failforward = ["*.xml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

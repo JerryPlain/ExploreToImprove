@@ -1,8 +1,9 @@
 # The study: tables and numbers
 
-What makes a robot policy improve from its own failures? We asked this step by step with simulated robots, and wrote
-down the outcome of every attempt. This folder holds those outcomes as small tables. One script recomputes every number
-from them, with its 95 % interval:
+Can a robot policy improve itself from its own attempts, and how should each step of that be done? We asked this step by
+step with simulated robots, and wrote down the outcome of every attempt. This folder holds those outcomes as small
+tables, and [the code](code/README.md) that made them. One script recomputes every number from the tables, with its 95 %
+interval:
 
 ```
 python scripts/study_report.py
@@ -34,12 +35,18 @@ random noise into the next few actions, so two attempts from the same start diff
 The numbers of the questions are those of the study; numbers without a result of their own are left out. Practice
 scenes, test scenes and the scorer's scenes never overlap.
 
+**A fault that was found later**, while the code was prepared for this repository: on Transport, the first action of
+nearly every demonstration tells one arm not to turn, and the conversion to absolute poses then kept an old orientation,
+off by 14 to 16 degrees in the median. The reproduction and questions 1 to 5 never train on that action. The policies of
+questions 6 to 8 do, in one step of each demonstration. They all share it, so none of them is favoured, but what it does
+to their success was not measured. The [code](code/selfimprove/actions.py) keeps it as it was and says where it is.
+
 **Whose policies these are.** The policies with images in the reproduction and in questions 1 to 5 are those of SOE
 (Jin et al., [SOE: Sample-Efficient Robot Policy Self-Improvement via On-Manifold
 Exploration](https://arxiv.org/abs/2509.19292)) in its public configuration. The low-dimensional ones, and the image
 policies of questions 6 to 8, follow UF-OPS (Attarian et al., [Update-Free On-Policy Steering via
-Verifiers](https://arxiv.org/abs/2603.10282)), which also is where the learned scorer comes from. Their training code is
-not part of this repository; the tables are.
+Verifiers](https://arxiv.org/abs/2603.10282)), which also is where the learned scorer comes from. What of the code is ours
+and what comes from others is written in [code/THIRD_PARTY.md](code/THIRD_PARTY.md).
 
 ## Words used below
 
@@ -72,6 +79,9 @@ interval is on that side.
 | 5. Can one predict when to step in? | The learned model guesses the point of no return surely better than the clock alone. | no, surely worse | +26.2 steps [+3.6, +50.5] more error |
 | 6/7. Does picking among several candidates help? | The policy with its scorer is surely better than the policy alone. | yes | +11.3 points [+7.3, +15.4]. A first try with the 20-demonstration policy was stopped before its test: its candidates were nearly the same (0.44 mm apart). |
 | | Retrying failures with SOE's perturbation in every chunk is surely better than plain retries. | no, surely worse | -16.9 points [-21.8, -12.1] |
+| 8. When does exploring help in the retries? | One way to explore is surely better than plain retries on all failures. | no, none | noise in every other decision +4.0 points [-0.2, +8.2]; in every decision, as published, -16.9 points [-21.8, -12.1] |
+| | The exploration path itself does harm: every decision on it, without noise, is surely worse than plain retries. | yes | -14.3 points [-18.9, -9.8] |
+| | With a scorer that picks: SOE's candidates added to the policy's own are surely better than ten of its own. | no | -1.0 points [-5.6, +3.4] |
 | 8. Does learning from rescues close the loop? | The retrained policy is surely better than before. | yes | +15.5 points [+11.2, +19.7] |
 | | Learning from the rescues of policy and scorer is surely better than learning from the policy's own. | no | +1.0 points [-3.2, +5.2] |
 | 12. What do rounds of practice bring? | To start: the policy succeeds in 20 to 80 % of the episodes, and picking helps (no interval asked). | 60 and 144 demonstrations yes, 300 no | 59.3, 78.1 and 83.5 % |
@@ -84,6 +94,21 @@ interval is on that side.
 | | Rescues of policy and scorer are surely better to learn from than plain retries. | no | +2.2 points [-1.7, +5.9] |
 | 13. Can the good parts of failed attempts teach something? | At step 96 the value model tells later success from later failure with an AUC surely above 0.6. | no; the next step was run all the same | 0.626 [0.583, 0.669] |
 | | Learning from the parts called good is surely better than plain retries. | no, surely worse, twice | -6.0 points [-9.5, -2.6] and -7.7 points [-11.2, -4.3] |
+
+**What exactly saves a failure from its middle?** Question 1 counts a failure as saved if one of the two perturbations
+worked, the one of a single chunk or the one to the end. Together they have twice as many tries as each alone. Side by
+side, at the same moments and with the same number of tries, they save
+
+| Way to go on from the middle | Square | Transport |
+|---|---|---|
+| fresh noise (measured again) | 15.7 % [9.4, 25.0] | 68.9 % [56.4, 79.1] |
+| one perturbed chunk | 21.7 % [14.2, 31.7] | 88.5 % [78.2, 94.3] |
+| perturbed to the end | 30.1 % [21.3, 40.7] | 80.3 % [68.7, 88.4] |
+
+of the failures. So going back is worth something even if nothing is changed. A single chunk is enough: try by try, it is
+as good as perturbing to the end, -1.1 points [-3.0, +0.8] on Square and -0.3 points [-3.1, +2.5] on Transport. And it
+matters most where the policy is stuck. After the point of no return, fresh noise works in 0.4 % and 2.3 % of the tries,
+one perturbed chunk in 6.1 % and 19.0 %.
 
 One more question was asked after the study, when the tables were complete, so no rule was fixed beforehand: **what does
 practice change?** Every test scene was tried five times by every policy. Counting the scenes that are solved in none and
@@ -103,9 +128,102 @@ scenes it never solves stay (+1.5 points [-2.3, +5.3]), while more demonstration
 After three rounds, the policy on Square has learned from nearly as many episodes, 293, as the one with 300
 demonstrations, and that one is surely better (+9.9 points [+4.5, +15.3]). It was trained with one seed only.
 
-Question 8 also had side experiments that are not in these tables. In short: without a scorer, no gentler use of SOE's
-perturbation was surely better than plain retries, and a scorer that could also pick SOE's candidates did no better than
-one that picked among the policy's own.
+**When does exploring help?** The failures were sorted beforehand by ten other plain retries: *unlucky* if four or more of
+them work (99 of 131), *hard* if one to three do (29), *never saved* if none does (3). Only the difference between the
+kinds explains the results:
+
+| Retries, minus plain ones | unlucky failures | hard failures |
+|---|---|---|
+| noise in every decision, as published | -20.9 points [-26.3, -15.6] | -6.2 points [-16.9, +4.1] |
+| no noise, but every decision on the exploration path | -17.4 points [-22.7, -12.0] | -7.2 points [-14.5, +0.0] |
+| noise in every other decision | +0.4 points [-4.2, +4.9] | +16.2 points [+7.2, +25.2] |
+
+So the noise is not what does harm. The exploration path rebuilds the policy's inner description from 16 numbers, and this
+copy is a little blurred. One decision with it is harmless, many in a row lead the hand astray. With a decision of the
+policy itself in between, exploring saves hard failures more often. Only 29 failures are hard, and this split was one of
+several looks at the data, so it is a good guess and not a proof. It was tested again later, with new tries on Square and
+a rule fixed beforehand, and it held: see [below](#afterwards-on-a-cpu).
+
+**Where is the border?** The kind *unlucky* reaches from four to ten of ten tries, and that hid something. Split further,
+which was done after the study, exploring in every other decision helps the harder half of these failures and harms the
+easier half:
+
+| Of ten other plain retries work | failures | plain retries | noise in every other decision | the difference | noise in every decision |
+|---|---|---|---|---|---|
+| 0 to 3 | 32 | 32.5 % [25.6, 39.7] | 47.8 % [41.3, 54.1] | +15.3 points [+6.9, +23.4] | 28.1 % [22.8, 33.4] |
+| 4 or 5 | 50 | 40.4 % [35.0, 45.6] | 53.2 % [48.8, 57.4] | +12.8 points [+7.2, +18.6] | 30.6 % [26.4, 34.8] |
+| 6 or 7 | 30 | 62.3 % [56.3, 68.7] | 49.7 % [43.3, 55.7] | -12.7 points [-20.3, -4.7] | 32.3 % [26.7, 38.0] |
+| 8 to 10 | 19 | 71.1 % [63.7, 78.4] | 59.5 % [54.2, 64.7] | -11.6 points [-20.0, -3.7] | 35.3 % [27.9, 42.1] |
+
+With each further success of ten, the lead of exploring in every other decision changes by -5.3 points [-7.1, -3.6], and
+it is gone at 5.7 of ten [5.0, 6.6]. If the two halves of the plain retries change places, one sorting and the other one
+being compared, the answers are -3.7 points [-5.2, -2.3] and 5.4 of ten [4.3, 6.7]. The reason is that exploring has a
+success rate of its own, which hardly depends on the failure, while that of the policy alone does.
+
+This matters when every failure is to be rescued at least once. Within three tries, plain retries rescue
+81.9 % [78.5, 85.2] of the failures and exploring in every other decision 88.3 % [85.5, 90.8]; within ten tries it is
+97.6 % [95.6, 99.2] and all of them. Whether a policy also learns more from such rescues was tested later, on a CPU: see
+[below](#afterwards-on-a-cpu).
+
+**Do practised scenes flatter the gain?** SOE's public code scores every policy on the same 100 scenes on which it
+practises. We did the same, and also tested on 200 scenes that no policy had practised. This comparison was made after the study, too:
+
+| Gain of one round | on the 100 practised scenes | the same minus the gain on new scenes |
+|---|---|---|
+| Square, SOE | +16.5 points [+11.5, +21.8] | +9.5 points [+3.7, +15.3] |
+| Square, plain diffusion policy | +0.8 points [-3.8, +5.3] | -0.6 points [-5.6, +4.3] |
+| Transport, SOE | +17.5 points [+10.8, +24.3] | +1.3 points [-6.3, +9.0] |
+| Transport, plain diffusion policy | +14.0 points [+7.5, +20.3] | +2.7 points [-4.5, +9.7] |
+
+On Square, more than half of SOE's gain is gone in new scenes.
+
+## Afterwards, on a CPU
+
+Three more experiments need no GPU and can be repeated by anybody, with `scripts/improve_square.py`,
+`scripts/explain_square.py` and `scripts/practise_exploring.py`. The task is Square again, with RoboMimic's 200
+demonstrations by one skilled person. The policy is smaller, sees positions, and learns with flow matching, a close
+relative of diffusion.
+
+One repetition: a first policy learns from 30 demonstrations and acts in the scenes in which the other 170 begin. It
+tries every failure again, up to ten times. For each scene that it rescues there are now two solutions, its own and the
+person's. One new policy learns from its own ones, one from the person's; the scenes, their number and everything else
+are the same. All are tested in 300 new scenes. There are ten repetitions, each with other demonstrations, other scenes
+and other trainings, and the intervals (Student's t) are made over these ten. So they cover the luck of training, too.
+
+| Question | Rule fixed beforehand | Met? | What came out |
+|---|---|---|---|
+| What is a success of its own worth, compared with a person's in the same scene? | The person's teach more if the difference in test success surely lies above zero. | yes | With the person's, 79.1 % [75.4, 82.8] of the test scenes are solved, with its own 65.8 % [62.1, 69.6], and before 58.3 % [53.8, 62.8]. The person's are ahead by +13.3 points [+8.8, +17.7]. One round with its own successes, about 50, brings +7.5 points [+5.9, +9.1]. |
+| When is exploring worth it? Every failure gets five new tries in each of three ways. It is *hard* if none of the ten retries before had worked. | On hard failures, exploring in every other plan is surely better than the policy itself. | yes | On hard failures (237 of 738), 13.0 % [7.5, 18.5] of the tries work, and 4.2 % [2.1, 6.3] of the policy's own: +8.8 points [+2.6, +15.0]. On all failures it stays open, +3.6 points [-0.4, +7.6]. Exploring in every plan is worse there than the policy itself, -8.8 points [-13.2, -4.5]. |
+| What does practice change? Each policy tries 100 of the test scenes five more times. | It makes a policy surer if surely more scenes are always solved, and more able if surely fewer are never solved. | surer: yes; more able: open | After its own successes, +6.2 points [+0.6, +11.8] more scenes are always solved, while those never solved change by -3.7 points [-8.0, +0.6]. The person's solutions do both: +15.6 points [+9.2, +22.0] and -13.0 points [-18.5, -7.5]. |
+| Does a policy improve more if it explores in its retries? It tries the same failures again, as often, but explores in every other plan, beginning with the first. A new policy learns from what worked. | It improves more if the difference in test success surely lies above zero, and less if it surely lies below. | yes, more | After exploring, 69.4 % [65.0, 73.8] of the test scenes are solved, after plain retries 66.0 % [62.9, 69.2]: +3.4 points [+0.5, +6.2]. One round brings +11.1 points [+7.6, +14.6] instead of +7.7 points [+5.4, +10.0]. |
+
+The second question was asked after a hint: when the first four repetitions of the first experiment were done, one try
+with exploring had saved 13 of their 82 hard failures. All tries that count here were made afterwards. The last question
+was asked when two of the ten repetitions of the check were done. The 30 demonstrations and the length of the training
+were chosen before the ten repetitions, by looking at the first policy only.
+
+**Where is the border here?** Sorted by the first of the ten earlier retries that had worked, a finer split that was made
+afterwards, the failures show the same as on Transport:
+
+| First retry that had worked | failures | the policy itself | exploring in every other plan | the difference | exploring in every plan |
+|---|---|---|---|---|---|
+| none | 237 | 4.2 % [2.1, 6.3] | 13.0 % [7.5, 18.5] | +8.8 points [+2.6, +15.0] | 10.7 % [4.4, 17.0] |
+| the 4th to 10th | 136 | 24.5 % [21.8, 27.2] | 31.7 % [22.2, 41.3] | +7.2 points [-0.7, +15.1] | 20.3 % [14.3, 26.4] |
+| the 2nd or 3rd | 151 | 39.2 % [32.8, 45.6] | 44.8 % [39.1, 50.5] | +5.6 points [-2.1, +13.2] | 25.5 % [20.1, 31.0] |
+| the first | 214 | 56.7 % [52.8, 60.6] | 50.9 % [43.4, 58.5] | -5.7 points [-12.3, +0.8] | 31.9 % [24.6, 39.2] |
+
+The lead changes sides where about half of the policy's own tries work, as on Transport.
+
+**What do the lessons do to the plans?** At the first moment of a test scene, ten plans of the first policy lie 6.17 mm
+[5.89, 6.45] apart. After its own successes it is 5.31 mm [4.99, 5.63], after the person's solutions 7.57 mm [7.20, 7.94]. So the
+policy's own lessons make it narrower, and lessons from outside make it wider.
+
+**What does exploring add to practice?** This goes beyond the rule. Within ten tries, exploring in every other plan rescues
+75.6 % [69.8, 81.4] of the failures, and the policy by itself 68.8 % [63.2, 74.5], a difference of +6.8 points [+0.1, +13.5].
+After learning from these rescues, 17.2 % [12.8, 21.6] of the test scenes are solved in none of two tries, instead of
+21.9 % [19.5, 24.3]: -4.7 points [-7.4, -2.0]. Those solved in both tries hardly differ, +2.1 points [-1.2, +5.4]. So plain
+retries make the policy surer, and exploring opens scenes to it that it could not solve before. The policy that had explored
+was ahead in eight of the ten repetitions.
 
 ## The tables
 
@@ -124,6 +242,16 @@ Do the published methods work here? Test episodes before and after one round of 
 | `seed` | training seed |
 | `scene` | test scene, 0 to 199 |
 | `trials`, `successes` | episodes on this scene |
+
+### `practised_scenes.csv` (4,000 rows)
+
+The same policies on the 100 scenes on which they practise, one episode each.
+
+| Column | Meaning |
+|---|---|
+| `task`, `method`, `round`, `seed` | as in `reproduction.csv`: `SOE`, `SIME` or `DP`; for `SIME`, only round 1, because its round 0 is that of `DP` |
+| `scene` | practised scene, 0 to 99 |
+| `trials`, `successes` | the episode |
 
 ### `failures.csv` (144 rows)
 
@@ -219,16 +347,27 @@ Questions 6 to 8. Test episodes on Transport.
 | `policy` | `base` (300 demonstrations), `picked` (the same policy, the scorer picks 1 of 10), `teacher_retries` (retrained with 379 rescues of policy and scorer), `own_retries` (with 328 rescues of the policy alone), `teacher_retries_328` (with 328 random ones of the 379) |
 | `scene`, `trials`, `successes` | test scene and its 5 episodes |
 
-### `transport_retries.csv` (524 rows)
+### `transport_retries.csv` (2,227 rows)
 
-Questions 7 and 8. The 131 failures on 300 practice scenes, each retried 10 times from the start in four ways.
+Questions 7 and 8. The 131 failures on 300 practice scenes, each retried 10 times from the start in 17 ways.
 
 | Column | Meaning |
 |---|---|
-| `arm` | `policy` (plain retries), `policy_again` (ten more), `perturbed` (SOE's perturbation in every chunk), `teacher` (policy and scorer) |
+| `arm` | the way to retry, see below |
 | `scene`, `trials`, `successes` | the failure and its 10 tries |
-| `successes_first_5` | successes among the first five tries; these became training data in question 8 |
+| `successes_first_5` | successes among the first five tries; those of `policy` and `teacher` became training data in question 8 |
 | `env_steps` | simulator steps of all 10 tries |
+
+The ways, by how every decision of the retry is made:
+
+- `policy`, `policy_again`: plain retries, and ten more to sort the failures into unlucky, hard and never saved
+- `teacher`: the scorer picks one of ten of the policy's own candidates
+- `teacher_1500_episodes`, `teacher_3000_episodes`, `teacher_6000_episodes`: the same with a scorer trained on fewer episodes than 12,000
+- `perturbed`, `perturbed_gently`, `path_only`: always SOE's exploration path, with noise of scale 2 (as published), 0.7 or none
+- `every_other`, `every_other_gently`, `every_other_path_only`: the same in every other decision, the policy itself in between
+- `half_at_random`: noise of scale 2 in half of the decisions, drawn at random
+- `picks_from_10_own`, `picks_from_10_perturbed`, `picks_from_5_own_5_perturbed`: a second scorer, trained also on explored episodes, picks one of ten; SOE's candidates have noise of scale 0.7
+- `random_from_5_own_5_perturbed`: chance picks one of the same ten
 
 ### `square_tests.csv` (7,600 rows)
 
@@ -317,6 +456,61 @@ their label and is asked for good ones at test time.
 | `good_credit_1` | segments over which the value rises; all others are bad (policy `credit_1`) |
 | `good_credit_2`, `bad_credit_2` | segments over which it rises or falls by more than 0.015, twice its noise; all others are unknown (policy `credit_2`) |
 
+### `cpu_tests.csv` (9,000 rows)
+
+The first experiment on a CPU: each policy in each of the 300 new test scenes, one try.
+
+| Column | Meaning |
+|---|---|
+| `repetition` | 0 to 9 |
+| `policy` | `before` (30 demonstrations), `own` (and its own successes), `shown` (and a person's in the same scenes) |
+| `scene`, `success` | test scene, and 1 if the try succeeded |
+
+### `cpu_failures.csv` (738 rows)
+
+All three experiments on a CPU: every failure of the first policy in the 170 practised scenes.
+
+| Column | Meaning |
+|---|---|
+| `repetition`, `failure` | which one |
+| `tries` | the number of the retry that rescued it, 1 to 10, or 0 if none did |
+| `explored` | 1 if one more try succeeded that explored in every plan |
+| `own_steps`, `shown_steps` | length of the policy's own solution and of the person's; empty if the scene was not rescued |
+| `own_grasps`, `shown_grasps` | how often the gripper closes in them |
+| `itself`, `every_plan`, `every_second_plan` | successes among five new tries: by the policy itself, exploring in every plan, and in every other one |
+| `exploring_tries` | like `tries`, for ten other retries that explore in every other plan, beginning with the first |
+| `exploring_steps`, `exploring_grasps` | length of the solution that was found like this, and how often the gripper closes in it; empty if there is none |
+
+### `cpu_scenes.csv` (3,000 rows)
+
+The second experiment on a CPU: each policy in 100 of the test scenes.
+
+| Column | Meaning |
+|---|---|
+| `repetition`, `policy`, `scene` | as in `cpu_tests.csv`: `before`, `own` or `shown` |
+| `successes`, `trials` | five more tries in this scene |
+
+### `cpu_plans.csv` (50 rows)
+
+How different ten plans for the same moment are, at the start of an episode. Measured as in `candidate_spread.csv`.
+
+| Column | Meaning |
+|---|---|
+| `repetition`, `policy` | as in `cpu_tests.csv`: `before`, `own` or `shown`; `exploring` is the policy `before` with SOE's exploration |
+| `at_the_start_of` | `failures` or `test scenes` |
+| `apart_mm` | the median over these states |
+
+### `cpu_explored.csv` (6,000 rows)
+
+The third experiment on a CPU: practice by itself and practice with exploring, in the 300 new test scenes.
+
+| Column | Meaning |
+|---|---|
+| `repetition` | 0 to 9 |
+| `policy` | `own`, the same policy as in `cpu_tests.csv`, and `explored`, which has learned from the retries that explored |
+| `scene` | test scene |
+| `successes`, `trials` | two more tries in this scene |
+
 ### `quoted.csv` (9 rows)
 
 Numbers copied from the notes of the study, because the data behind them were not kept.
@@ -332,6 +526,7 @@ Numbers copied from the notes of the study, because the data behind them were no
 - **Bootstrap.** The scenes, or the failed episodes, are drawn again with replacement 10,000 times with a fixed seed.
   All attempts on one scene stay together, and two policies are always compared on the same scenes. For retries from
   the middle, the differences are averaged within a failed episode first, so that every failure counts once.
+- **Student's t.** For the experiments on a CPU, over their ten repetitions.
 - **Wilson.** For the share of failures that can be saved or are lost midway, and for the pooled attempts of question 1.
   Attempts from one failure are not independent, so the intervals of the pooled attempts are a little too narrow; the
   rules rest on the bootstrap.
@@ -339,8 +534,8 @@ Numbers copied from the notes of the study, because the data behind them were no
 ## Read with care
 
 - **Luck of training.** The intervals cover the choice of scenes and the randomness of episodes. They do not cover the
-  luck of training a policy. Only the reproduction (4) and questions 12 and 13 (3) use several training seeds;
-  `results.json` lists the seeds of every round.
+  luck of training a policy. Only the reproduction (4), questions 12 and 13 (3) and the experiments on a CPU (10) use
+  several training seeds; `results.json` lists the seeds of every round.
 - **A small gain in round 2.** On the 200 test scenes it is not sure: +2.0 points [-0.6, +4.6]. On the scorer's 6,048
   scenes it is small but sure: +2.1 points [+0.8, +3.4]. Round 3 brings nothing sure on either: +0.4 points [-1.7, +2.5]
   on the test scenes and +0.2 points [-1.0, +1.5] on the scorer's.
@@ -356,8 +551,9 @@ Numbers copied from the notes of the study, because the data behind them were no
 
 ## `results.json`
 
-One entry per topic: `reproduction`, `saved_from_the_middle`, `skill_or_luck`, `transfer`, `which_rescue`,
-`when_to_step_in`, `picking`, `first_loop`, `practice`, `value_credit` and `surer`. Every number has the same fields:
+One entry per topic: `reproduction`, `practised_scenes`, `saved_from_the_middle`, `skill_or_luck`, `transfer`,
+`which_rescue`, `when_to_step_in`, `picking`, `first_loop`, `exploring`, `practice`, `value_credit`, `surer`, and for the
+CPU `yardstick` and `explained`. Every number has the same fields:
 
 ```json
 {"what": "gain from picking", "value": 11.3, "unit": "points", "table": "transport_tests.csv", "low": 7.3, "high": 15.4}
@@ -365,4 +561,5 @@ One entry per topic: `reproduction`, `saved_from_the_middle`, `skill_or_luck`, `
 
 `low` and `high` are the 95 % interval; plain counts have none. Shares are in percent and differences in points.
 `value_credit.auc_curve` holds the whole curve of the value model, step by step, and `scenes_solved_in_0_to_5_tries` the
-share of the scenes that a policy solves in none, one, ... all of its five tries.
+share of the scenes that a policy solves in none, one, ... all of its five tries. `yardstick` also has the success in
+`each` of the ten repetitions.

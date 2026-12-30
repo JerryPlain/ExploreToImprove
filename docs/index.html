@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FailForward: What Makes a Robot Policy Improve from Its Own Failures</title>
-    <meta name="description" content="A robot misses. Go back to any moment and let it try again: the physics and the policy run live in your browser. And a study of what its failures can teach it." />
-    <meta property="og:title" content="FailForward: What Makes a Robot Policy Improve from Its Own Failures" />
-    <meta property="og:description" content="A robot misses. Go back to any moment and let it try again: the physics and the policy run live in your browser." />
+    <title>FailForward: Targeted Exploration for Robot Policy Self-Improvement</title>
+    <meta name="description" content="Can a robot policy improve itself from its own attempts? Watch ten tries in the same scene, before and after practice, and see what each step of the loop is worth." />
+    <meta property="og:title" content="FailForward: Targeted Exploration for Robot Policy Self-Improvement" />
+    <meta property="og:description" content="Can a robot policy improve itself from its own attempts? Watch ten tries in the same scene, before and after practice, and see what each step of the loop is worth." />
     <meta property="og:image" content="https://jerryplain.github.io/assets/img/projects/failforward.jpg" />
     <meta name="theme-color" content="#0e141c" />
     <link rel="icon" href="https://jerryplain.github.io/assets/img/sz-mark.svg" type="image/svg+xml" />
@@ -15,13 +15,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap" />
     <link rel="stylesheet" href="demo/showcase.css?v=d87dbe57ab" />
     <link rel="stylesheet" href="demo/chart.css?v=1" />
-    <link rel="stylesheet" href="demo/demo.css?v=1" />
+    <link rel="stylesheet" href="demo/demo.css?v=3" />
     <script type="importmap">
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-          "mujoco": "https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.2.0/mujoco.js"
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
         }
       }
     </script>
@@ -41,75 +40,238 @@
         <div class="hero">
           <div>
             <h1>FailForward</h1>
-            <p class="hero__line">A robot misses. Go back to any moment, and let it try again.</p>
-            <a class="watch" href="#video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i>Watch it explained <span>2:31</span></a>
+            <p class="hero__line">Targeted exploration for robot policy self-improvement.</p>
+            <a class="watch" href="#video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i>Watch it explained <span>3:49</span></a>
           </div>
           <dl class="story">
             <div>
               <dt>Why</dt>
-              <dd>A robot that has learned from a few demonstrations still fails in every second attempt. These failures are expensive, and usually they are <b>thrown away</b>.</dd>
+              <dd>A robot policy learns from demonstrations, and for every one of them somebody has to steer the robot. Its own attempts cost only time, but the failed ones are <b>thrown away</b>.</dd>
             </div>
             <div>
-              <dt>Goal</dt>
-              <dd>Find out what a failure is good for: <b>can it be saved</b>, what does a rescue teach, and how far does a robot get that practises on its own failures?</dd>
+              <dt>Question</dt>
+              <dd>Can a policy improve itself from its own attempts? It tries, keeps what works, and learns from that. <b>How should each step of this loop be done</b> so that it gets better?</dd>
             </div>
             <div>
               <dt>Outcome</dt>
-              <dd>One round of plain retries brings <b>10 to 15 points</b> to a robot that solves half of the scenes. Only before that, exploration does better. Then it dries up, and <b>who solves the scene</b> counts most: somebody has to show it.</dd>
+              <dd>The loop runs on <b>variety that works</b>: tries that differ, and some that succeed. Trying again gives it for free. Exploring adds to it when it is <b>targeted</b> at the failures where trying again rarely works: one round then brings 11 points instead of 8. And practice uses it up.</dd>
             </div>
           </dl>
         </div>
 
-        <div class="stage" id="stage" data-label="A gantry robot puts a square nut on a square peg; drag the nut to move or turn it, drag the board to look around">
-          <p class="stage__wait">Waking the robot</p>
-          <p class="say" id="say" aria-live="polite"></p>
-          <p class="hint" id="hint">Your turn: drag the white dot back, or the nut to another place</p>
+        <div class="stage" id="stage" data-label="Three robot arms side by side, each putting a square nut on a square peg, with the ways of the nut in ten tries; drag to look around">
+          <p class="stage__wait">Waking the robots</p>
           <div class="desk">
-            <div class="time">
-              <div class="time__line">
-                <div id="bars" aria-hidden="true"></div>
-                <input type="range" id="time" min="0" max="300" value="0" step="1" aria-label="Moment of the attempt" />
-              </div>
-              <output id="clock">0.0 s</output>
-            </div>
-            <div class="acts">
-              <button type="button" class="btn btn--go" id="again">Try again <em id="from">from the start</em></button>
-              <button type="button" class="btn" id="many">20 tries from here</button>
-              <button type="button" class="btn" id="every">20 from every moment</button>
-              <button type="button" class="btn" id="new">New scene</button>
-            </div>
+            <button type="button" class="btn btn--round" id="play" aria-label="Play or stop">
+              <svg class="is-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z" /></svg>
+              <svg class="is-stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z" /></svg>
+            </button>
+            <input type="range" id="time" min="0" max="200" value="0" step="0.5" aria-label="Moment of the tries" />
+            <output id="clock">0.0 s</output>
+            <span id="which">Test scene 1</span>
+            <button type="button" class="btn" id="next">Next scene</button>
           </div>
         </div>
-        <div class="under">
-          <div class="brains">
-            <span>The robot</span>
-            <div class="seg" role="group" aria-label="Which policy acts">
-              <button type="button" data-policy="base" class="is-on">before practice</button>
-              <button type="button" data-policy="own_1">after round 1</button>
-              <button type="button" data-policy="own_2">2</button>
-              <button type="button" data-policy="own_3">3</button>
-              <button type="button" data-policy="shown_1">shown instead</button>
-            </div>
-          </div>
-          <p>Live, not a video: the physics and the network run in your browser.</p>
+        <div class="seg looks" role="group" aria-label="Which robot">
+          <button type="button" data-look="before">Before</button>
+          <button type="button" data-look="exploring">Exploring</button>
+          <button type="button" data-look="after">After practice</button>
         </div>
+        <div class="trio">
+          <section data-way="before">
+            <h2>Before practice</h2>
+            <b></b>
+            <p>It has learned from 30 demonstrations. The same scene works once and fails the next time.</p>
+            <div class="tiles"></div>
+          </section>
+          <section data-way="exploring">
+            <h2>Exploring</h2>
+            <b></b>
+            <p>The same policy with SOE's exploration in every other step. Its tries differ more: that finds new ways, and spoils good ones.</p>
+            <div class="tiles"></div>
+          </section>
+          <section data-way="after">
+            <h2>After practice</h2>
+            <b></b>
+            <p>It has tried its failures again, and learned from the tries that worked.</p>
+            <div class="tiles"></div>
+          </section>
+        </div>
+        <div class="table" id="table"><p>How many of ten tries work, scene by scene. Click a number to see them.</p></div>
+        <p class="fine">
+          Every robot tries the same scene ten times. You see the nut in all ten tries at once, and the arm in one of them: blue works, pink fails. Click a square to see that try.
+          The task is Square, from the benchmark <a href="https://robomimic.github.io">RoboMimic</a>. These are the first 24 test scenes of one of ten repetitions, the one in which these scenes come nearest to the average of all ten, shown at twice the speed.
+        </p>
 
         <section class="part" id="video">
           <h2>The project, explained</h2>
-          <p class="part__line">What the problem is, how it is solved, and what comes out of it. With a voice, and with captions.</p>
+          <p class="part__line">What the question is, what others have done, what we tried and what came out. With a voice, and with captions.</p>
           <div class="told">
-            <video controls playsinline preload="none" width="1920" height="1080" poster="assets/explained.jpg?v=1b26ae2e" src="assets/explained.mp4?v=1b26ae2e"></video>
+            <video controls playsinline preload="none" width="1920" height="1080" poster="assets/explained.jpg?v=cb3d80ea" src="assets/explained.mp4?v=cb3d80ea"></video>
             <button type="button" aria-label="Play the video"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.6v12.8L14 8z" /></svg></i></button>
           </div>
         </section>
 
+        <section class="part" id="map">
+          <h2>Three places where variety that works comes from</h2>
+          <p class="part__line">If a policy only repeats what it does anyway, it learns nothing new. Something in its lessons must be better than its habits. The methods for self-improvement differ in where they take that from.</p>
+          <div class="three map">
+            <article>
+              <img src="assets/draw-own.svg" width="428" height="160" alt="Six plans from the hand to the peg. Two of them hit, four miss." />
+              <h3>From its own plans</h3>
+              <p>A diffusion policy starts from random numbers and turns them into a plan. Other numbers give another plan. So <b>trying again is exploring, too</b>, and it is free.</p>
+              <p class="map__who">RoboCat, SOAR; picking with a learned judge: UF-OPS</p>
+            </article>
+            <article>
+              <img src="assets/draw-close.svg" width="428" height="160" alt="Ten plans that are all alike miss the peg. Three disturbed ones differ, and one of them hits." />
+              <h3>From close to them</h3>
+              <p>If all its plans are alike, trying again does not help. So <b>disturb</b> them a little, in a way that still makes sense, and learn from what works.</p>
+              <p class="map__who">SOE, SIME, ReGuide, reinforcement learning</p>
+            </article>
+            <article>
+              <img src="assets/draw-else.svg" width="428" height="160" alt="Ten plans that are all alike miss the peg. A way that somebody else has shown leads over the top and onto it." />
+              <h3>From outside</h3>
+              <p>A person or a planner solves the scene. That is no self-improvement any more. Here it serves as the <b>yardstick</b>: what would a demonstration have been worth?</p>
+              <p class="map__who">DAgger, RaC, MimicGen</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="part" id="soe">
+          <h2>The starting point: SOE</h2>
+          <p class="part__line"><a href="https://arxiv.org/abs/2509.19292">SOE</a> (Jin and others, 2025) is a published method for exactly this question: it makes a policy explore close to its own plans. The project began with it. We ran it again, took it apart, and asked which part does the work.</p>
+          <div class="how">
+            <article>
+              <div class="fans">
+                <figure><img src="assets/draw-alike.svg" width="428" height="135" alt="Ten plans, one like the other. All miss the peg." /><figcaption>itself: <b>0.4&nbsp;mm</b> apart</figcaption></figure>
+                <figure><img src="assets/draw-varied.svg" width="428" height="135" alt="Ten plans that differ. One hits the peg." /><figcaption style="--c: var(--ours)">with SOE: <b>3.1&nbsp;mm</b></figcaption></figure>
+              </div>
+              <div>
+                <h3>Why it is needed</h3>
+                <p>After 20 demonstrations, a policy does nearly the same every time. On the task Transport, ten plans for the same moment lie 0.4&nbsp;mm apart. After a failure, four of five new tries fail as well, and on Square 19 of 20. So there is little to learn from.</p>
+                <p>Shaking the hand at random would make the tries differ. But a shaking hand solves nothing.</p>
+              </div>
+            </article>
+            <article>
+              <img src="assets/draw-path.svg" width="428" height="170" alt="The policy has an encoder E and an action decoder D. SOE adds a second path between them: p theta squeezes the features c into 16 numbers z, noise is added, and q phi turns them back into features for the decoder." />
+              <div>
+                <h3>How it explores</h3>
+                <p>SOE does not change what the hand does. It changes, a little, what the policy thinks it sees. A second path squeezes its view <i>c</i> into 16 numbers <i>z</i>, and every bit that passes has a price. So only what matters for the action gets through: a <b>variational information bottleneck</b>.</p>
+                <p>Then these numbers are moved by random noise, and the policy plans for this slightly different scene. Each plan still makes sense, and they lie 3.1&nbsp;mm apart. The policy itself is not changed.</p>
+              </div>
+            </article>
+            <article>
+              <img src="assets/draw-loop.svg" width="428" height="190" alt="A loop. The policy tries 100 scenes once. Each failure gets five more tries, with exploring. Successes join the 20 demonstrations, and the policy is trained again." />
+              <div>
+                <h3>How it learns from that</h3>
+                <p>The policy acts in 100 scenes and tries every failure five more times, exploring in every step. What works joins the demonstrations, and a new policy learns from all of them. This is <b>self-imitation</b>, the plainest kind of reinforcement learning.</p>
+                <p>We ran it again on two tasks. After 20 demonstrations on Square, one round brings <b>7 points</b>. The same round with plain retries brings 1.</p>
+              </div>
+            </article>
+          </div>
+          <div class="took">
+            <div>
+              <h3>What we took from it</h3>
+              <p>The loop, the exploration, its policies and settings, and the two methods it is compared with: plain retries, and <a href="https://arxiv.org/abs/2505.01396">SIME</a>.</p>
+            </div>
+            <div>
+              <h3>What we changed, and why</h3>
+              <ul>
+                <li><b>New scenes for the test.</b> SOE's public code tests a policy in the 100 scenes in which it has practised. There, the gain on Square looks like 16.5 points. In new scenes it is 7.0.</li>
+                <li><b>Every moment can be saved and loaded again, exactly,</b> so that one can go back into the middle of a failure.</li>
+                <li><b>Plain retries are a full rival,</b> with as many tries. They turned out to be the hardest one.</li>
+                <li><b>The rules came first.</b> What counts as a success was written down before each run.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="part" id="explore">
+          <h2>Explore where trying again rarely works</h2>
+          <p class="part__line">Targeted exploration: only where fewer than about half of the policy's own tries work, and only in every other step. Both charts go from the hardest failures on the left to the easiest on the right.</p>
+          <div class="crossing">
+            <article id="exploring-0"><h3></h3><div></div></article>
+            <article id="exploring-1"><h3></h3><div></div></article>
+          </div>
+          <div class="took">
+            <div>
+              <h3>Exploring has a success rate of its own</h3>
+              <p>How often it works depends less on the failure than trying again does, and on Transport hardly at all. So the lines cross, on both tasks where about half of the policy's own tries work. Left of the crossing, exploring finds what the policy alone does not: on Square, where ten retries had all failed, it works <b>three times as often</b>, 13 instead of 4&nbsp;%. Right of it, it spoils what would have worked.</p>
+            </div>
+            <div>
+              <h3>Every other step, not every step</h3>
+              <p>SOE explores in every step. For a policy that has learned a lot, that does harm: 31 instead of 48&nbsp;% of all retries work. The noise is not to blame, for without it the loss is nearly as large. The policy then acts on a copy of the scene, rebuilt from 16 numbers, and the copy is a little blurred. One step with it is harmless, many in a row lead the hand astray.</p>
+            </div>
+          </div>
+          <div class="learned">
+            <div>
+              <h3>And the policy learns more from it</h3>
+              <p>A rescue that the policy hardly finds alone should also teach it more. So the same policy practised for one round in two ways. It took the same failures, with up to ten tries for each: once it only tried again, and once it explored in every other step. Then it learned from the tries that worked.</p>
+              <table>
+                <thead><tr><th scope="col">Square (CPU), ten repetitions</th><th scope="col">tries again</th><th scope="col">explores</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">failures that it rescues</th><td>69&nbsp;%</td><td>76&nbsp;%</td></tr>
+                  <tr><th scope="row">points gained in new scenes</th><td>+7.7</td><td>+11.1</td></tr>
+                  <tr><th scope="row">new scenes that it still never solves</th><td>22&nbsp;%</td><td>17&nbsp;%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h4>Failures rescued within so many tries</h4>
+              <div id="rescued"></div>
+            </div>
+          </div>
+          <p class="fine">
+            The bands hold the shares with 95&nbsp;% certainty. Transport: 131 failures, sorted by ten other retries, and ten new tries in each way. Square (CPU) is the part that you can run yourself, with a smaller policy: the failures of ten repetitions, and five new tries in each way.
+            The first split of the failures was fixed beforehand, this finer one was made afterwards. That exploring makes the round better was tested once, on Square, with its rule fixed beforehand: the lead of 3.4 points lies between 0.5 and 6.2.
+          </p>
+        </section>
+
+        <section class="part" id="real">
+          <h2>Our idea: go back, and change one second</h2>
+          <p class="part__line">SOE disturbs the whole attempt. But most mistakes are made in one moment. So we went back into the middle of a failure, explored for one second only, and left the rest to the policy. That keeps what already works, and it shows where the mistake was made.</p>
+          <div class="choose"><div class="seg" id="failure" role="group" aria-label="Failure"></div></div>
+          <div class="real">
+            <figure><video muted playsinline preload="none"></video><figcaption style="--c: var(--other)"><b>as it was</b></figcaption></figure>
+            <figure><video muted playsinline preload="none"></video><figcaption style="--c: var(--ours)"><b>one second changed</b> <span id="failure-from"></span></figcaption></figure>
+            <div id="failure-chart"></div>
+          </div>
+          <p class="real__say" id="failure-about"></p>
+          <div class="took">
+            <div>
+              <h3>What worked</h3>
+              <p>Going back into the middle and just trying again saves 16&nbsp;% of the failures on Square and 69&nbsp;% on Transport. With one changed second, and as many tries, it is <b>22&nbsp;%</b> and <b>89&nbsp;%</b>. One second is enough: exploring to the end is not better. Done again in the same place, the same rescue works again. So it is a skill, and not luck.</p>
+            </div>
+            <div>
+              <h3>What did not</h3>
+              <p>The plan was to keep such a rescue as a skill, use it at once in similar failures, and build it into the policy later. But in another failure it is worth nothing: +0.2 points. No network could say beforehand which rescue will work, and none could say when it is time to step in. A rescue belongs to its place. The robot has to <b>learn</b> from it by training, as from a demonstration.</p>
+            </div>
+          </div>
+          <p class="fine">These are recordings of the study. The curves show how many tries succeed when they start at different moments of this failure. The three were chosen to be seen well.</p>
+        </section>
+
+        <section class="part" id="lessons">
+          <h2>What works is lesson enough</h2>
+          <p class="part__line">Two ideas for better lessons did not beat the simplest way: keep the tries that worked, and learn from them.</p>
+          <div class="took">
+            <div>
+              <h3>A judge that picks the plans</h3>
+              <p>A <b>verifier</b> (after <a href="https://arxiv.org/abs/2603.10282">UF-OPS</a>) has learned from the policy's own episodes which plans lead to success. With it, 56&nbsp;% of the retries work instead of 48&nbsp;%. Yet the policy that learns from them is not surely better: +2 and +1 points. After ten tries, plain retries have rescued nearly the same scenes. Of 131 failures, only 6 were left to the judge alone.</p>
+            </div>
+            <div>
+              <h3>Credit for the good parts of a failure</h3>
+              <p>A failed attempt is not bad from start to end. So a <b>value model</b> marks the steps that brought it closer to success, and the policy learns those, too. That made it 6 points worse than learning from successes alone. What looks good in a failure may still be what led to it.</p>
+            </div>
+          </div>
+        </section>
+
         <section class="part" id="practice">
-          <h2>What practice changes</h2>
-          <p class="part__line">The robot tries its failures again, keeps what works and learns from it. Every dot is one of 200 test scenes, and each scene is tried five times.</p>
+          <h2>Practice uses up what it lives on</h2>
+          <p class="part__line">One round helps a lot, the next ones hardly at all. Every dot is one of 200 test scenes, and each scene is tried five times.</p>
           <div class="choose">
             <div class="seg" id="task" role="group" aria-label="Task">
-              <button type="button" data-task="small">The small task above</button>
-              <button type="button" data-task="square">Square, from RoboMimic</button>
+              <button type="button" data-task="square">Square: a nut on a peg</button>
+              <button type="button" data-task="transport">Transport: two arms and a hammer</button>
             </div>
             <div class="seg" id="round" role="group" aria-label="Policy"></div>
           </div>
@@ -119,94 +281,58 @@
               <div style="--c: var(--other)"><i></i><dt>never solved</dt><dd id="never"></dd></div>
               <div style="--c: rgb(111 171 236 / 0.4)"><i></i><dt>sometimes</dt><dd id="sometimes"></dd></div>
               <div style="--c: #8fc2f8"><i></i><dt>always solved</dt><dd id="always"></dd></div>
+              <div class="counts__apart" id="apart-line"><dt>ten plans for the same moment lie apart by</dt><dd><span id="apart"></span><small> mm</small></dd></div>
             </dl>
             <p class="scenes__say"><b><span id="rate"></span> % of all tries succeed.</b> <span id="lesson"></span></p>
           </div>
-          <p class="fine" id="dots-note"></p>
-        </section>
-
-        <section class="part" id="who">
-          <h2>Who should solve the scene?</h2>
-          <p class="part__line">After one round, practice brings little more. So where should the next episodes come from? Four sources, as many episodes from each, and the same 200 test scenes afterwards.</p>
-          <div class="who" id="who-solves"></div>
-          <p class="who__say">
-            <b>Who solves a scene matters most, and which scene it is matters little.</b> The robot's own rescues work, but they also teach the detours: in 18 % of them it had
-            to grasp the nut a second time, in demonstrations never. On RoboMimic it looks the same: 144 demonstrations from people lead to 78 % on Square, and 157 episodes
-            of which 97 are its own rescues lead to 71 %.
-          </p>
-          <p class="fine">The small task above, one round. The dots show one of ten trainings, the numbers are the average of all ten. The demonstrator is a program that moves like a person with a joystick.</p>
+          <p class="fine"><span id="trainings"></span> On Square, a verifier picked the actions of the retries. Without it, the first round brings about as much.</p>
+          <div class="took">
+            <div>
+              <h3>What a round is worth</h3>
+              <p>The yardstick is a person who solves the same scenes. On a CPU, a policy with 30 demonstrations learns from about 50 failures that it has rescued itself. That brings it from 58 to <b>66&nbsp;%</b>, and with a person's solutions of the same 50 scenes to 79&nbsp;%. So a round of its own brings a little more than a third of what as many demonstrations bring, and nobody has to steer the robot for it.</p>
+            </div>
+            <div>
+              <h3>When it is time to stop</h3>
+              <p>On Square, practice leaves the scenes that the policy never solves as they are: 11&nbsp;% before, 12&nbsp;% after three rounds. A policy with 300 demonstrations instead of 60 has only 4&nbsp;% of them. So when these scenes no longer get fewer, the next lessons have to come from outside. They also make the tries differ again: on the CPU, ten plans for the same moment lie 6.2&nbsp;mm apart, after its own lessons 5.3&nbsp;mm, and after a person's 7.6&nbsp;mm.</p>
+            </div>
+          </div>
         </section>
 
         <section class="part" id="ideas">
-          <h2>Every idea, one by one</h2>
-          <p class="part__line">Each is measured against the simplest thing one could do instead. The dot is the effect in points of success, and the line holds it with 95 % certainty.</p>
+          <h2>Every idea, step by step of the loop</h2>
+          <p class="part__line">Each is measured against the simplest thing one could do instead. The dot is the effect in points of success, and the line holds it with 95&nbsp;% certainty.</p>
           <div class="ideas" id="ideas-list"></div>
           <p class="fine">
-            Square (one arm puts a nut on a peg) and Transport (two arms hand over a hammer) come from RoboMimic. The rule for each idea was written down before its runs, with two exceptions: SOE after 20 demonstrations repeats the published method, and &ldquo;Square, other scenes&rdquo; was compared afterwards.
+            The rule for each idea was written down before its runs; only the choice of the hardest failures on Transport was made afterwards. SOE after 20 demonstrations repeats the published method. Square (CPU) is the part that you can run yourself, with a smaller policy.
             <a href="https://github.com/JerryPlain/FailForward/blob/main/study/README.md">All rules, tables and numbers</a>
           </p>
         </section>
 
-        <section class="part" id="real">
-          <h2>Three failures from RoboMimic, and how they were saved</h2>
-          <p class="part__line">Left, an attempt that failed. Right, the same attempt up to the gold dot. There, one second is changed by <a href="https://arxiv.org/abs/2509.19292">SOE</a>'s exploration, and then the robot goes on alone.</p>
-          <div class="choose"><div class="seg" id="failure" role="group" aria-label="Failure"></div></div>
-          <div class="real">
-            <figure><video muted playsinline preload="none"></video><figcaption style="--c: var(--other)"><b>failed</b></figcaption></figure>
-            <figure><video muted playsinline preload="none"></video><figcaption style="--c: var(--ours)"><b>rescued</b> <span id="failure-from"></span></figcaption></figure>
-            <div id="failure-chart"></div>
-          </div>
-          <p class="real__say" id="failure-about"></p>
-          <p class="fine">The curves show how many tries succeed when they start at different moments of this failure. The three were chosen to be seen well. Of all failures, one changed second saves 33 % on Square and 90 % on Transport.</p>
-        </section>
-
-        <section class="part" id="how">
-          <h2>How it works</h2>
-          <div class="how">
-            <article>
-              <img src="assets/how-flow.webp" width="900" height="700" loading="lazy" alt="Above, two good ways around an obstacle, and their average, which runs into it. Below, three pictures of the hand: 16 sets of random numbers as tangled lines, the same half way, and the 16 plans they have become, all leading to the nut." />
-              <div>
-                <h3>Why a second try can work: flow matching</h3>
-                <p>The nut can be turned one way or the other, and both are good. A network that learns the average of the demonstrations learns neither.</p>
-                <p>So the policy uses <b>flow matching</b>, the simplest relative of a diffusion policy. It begins with random numbers, and in ten small steps a network turns them into a plan: five actions, the next half second. Other random numbers, another plan.</p>
-                <p>Most plans differ by only 1 to 2 mm. The peg leaves 4 mm of play, so that can be enough to miss it, or to save a failure.</p>
-                <img class="eq" src="assets/eq-flow.svg" width="180" height="65" alt="The change of the numbers x is what the network v says for x, for the progress tau and for what the robot sees, s." />
-                <p class="signs"><i>x</i> the numbers that become the plan, <i>τ</i> how far they have got, <i>s</i> what the robot sees, <i>v</i> the network</p>
-              </div>
-            </article>
-            <article>
-              <img src="assets/how-back.webp" width="900" height="846" loading="lazy" alt="The robot holds the nut, three seconds into a failure. Lines show 20 new tries from here, four of them work. Below, bars show how many tries work from each moment: 45 percent at the start, 80 after one and a half seconds, then fewer and fewer, and none after four seconds." />
-              <div>
-                <h3>Until when: back to every moment</h3>
-                <p>A failure is seen at the end, but it is made before. To find out where, the simulator saves every moment of it. From each one, the robot tries again, 20 times.</p>
-                <p>The last moment from which a try still works is the <b>point of no return</b>. The picture shows the tries from the <b style="--c: var(--gold)">gold bar</b>, a second before it.</p>
-                <p>Most failures have such a way out: 88 % can still be saved after the start.</p>
-              </div>
-            </article>
-            <article>
-              <img src="assets/how-practise.webp" width="900" height="642" loading="lazy" alt="Twenty robots after practice. Twelve have solved their scene at the first try, six after more tries, and two still fail." />
-              <div>
-                <h3>Practise: self-imitation</h3>
-                <p>A rescue belongs to its place, so it cannot be copied. The robot has to learn from it, just as it learns from a demonstration.</p>
-                <p>It acts in 200 new scenes and tries each of its failures again, up to ten times. What works is <b style="--c: var(--ours)">added to the lessons</b>, and a new policy learns from all of them. This is <b>self-imitation</b>, the plainest kind of reinforcement learning: a try that succeeds counts, a try that fails does not.</p>
-                <p class="eqs">
-                  <img class="eq" src="assets/eq-add.svg" width="238" height="36" alt="The rescues are added to the lessons D." />
-                  <img class="eq" src="assets/eq-learn.svg" width="381" height="67" alt="Training makes the squared difference between what the network v says and the straight way from the random numbers to the actions as small as possible, over all lessons D." />
-                </p>
-                <p class="signs"><i>D</i> all lessons, demonstrations and rescues, <i>x</i><sub>0</sub> random numbers, <i>x</i><sub>1</sub> the actions of the lesson</p>
-              </div>
-            </article>
-            <article>
-              <img src="assets/how-ideas.webp" width="900" height="560" loading="lazy" alt="Three small drawings. SOE: ways close to one that was shown. Verifier: ten plans from one point, one of them chosen. Credit: a way that misses the peg, its first part marked as good." />
-              <div>
-                <h3>Cleverer: three ideas on top</h3>
-                <p><a href="https://arxiv.org/abs/2509.19292"><b>SOE</b></a> explores close to what was shown. After 20 demonstrations, one such step saves a failure more often than a plain new try, by 4 and 14 points, and a round of practice with it is 5 points better on Square. After 300, it disturbs more than it finds: 17 points fewer of the retries work.</p>
-                <p>A <a href="https://arxiv.org/abs/2603.10282"><b>verifier</b></a> has learned which plans succeed, and picks one of ten. While the robot acts, that brings 7 to 11 points. As lessons, its rescues are no better than plain ones.</p>
-                <p><b>Credit</b> does not throw failed tries away. A value network finds the parts where success became more likely, and the policy learns from these, too. The robot gets 6 points worse.</p>
-              </div>
-            </article>
-          </div>
-          <p class="fine"><a href="https://github.com/JerryPlain/FailForward/blob/main/docs/small_task.md">The small task in detail</a> &nbsp; <a href="https://github.com/JerryPlain/FailForward/blob/main/study/README.md">The study in detail</a></p>
+        <section class="part" id="advice">
+          <h2>How to let a policy improve itself</h2>
+          <p class="part__line">What we would do with a policy that still fails, in this order.</p>
+          <ol class="steps">
+            <li>
+              <h3>See how much it varies</h3>
+              <p>Let it plan ten times for the same moment. After 20 demonstrations, the plans lay 0.4&nbsp;mm apart, and exploring was the better start. After 300, they lay 1.3&nbsp;mm apart, and exploring in every step did harm.</p>
+            </li>
+            <li>
+              <h3>Try again first</h3>
+              <p>Every failure from its start, up to ten times. This alone brought 10 to 15 points. It needs no saved moments, so it can be done with a real robot, if somebody puts the scene back.</p>
+            </li>
+            <li>
+              <h3>Explore where that rarely works</h3>
+              <p>If fewer than half of its tries work, explore in every other step. On the CPU, one round then brought 11 points instead of 8. If most of its tries work, let the policy do it alone.</p>
+            </li>
+            <li>
+              <h3>Learn from what worked</h3>
+              <p>Add the successes to the demonstrations and train again. No judge and no credit for failures.</p>
+            </li>
+            <li>
+              <h3>Test in new scenes, and stop in time</h3>
+              <p>Try each test scene five times. When the scenes that it never solves do not get fewer, more practice only makes it surer.</p>
+            </li>
+          </ol>
         </section>
 
         <section class="part blog" id="blog">
@@ -247,7 +373,7 @@
         <a href="https://jerryplain.github.io/projects/">All projects</a>
       </footer>
     </div>
-    <script type="module" src="demo/app.js?v=1"></script>
+    <script type="module" src="demo/app.js?v=3"></script>
     <script type="module" src="demo/told.js?v=1"></script>
   </body>
 </html>

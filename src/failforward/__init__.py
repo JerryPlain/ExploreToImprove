@@ -1,3 +1,3 @@
-"""FailForward: what makes a robot policy improve from its own failures."""
+"""FailForward: targeted exploration for robot policy self-improvement."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

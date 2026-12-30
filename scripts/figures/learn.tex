@@ -1,0 +1,56 @@
+% What a policy learns from the rescues that it finds by exploring: docs/assets/learn. Built by draw_figures.py.
+\input{style}
+\input{results}
+
+\tikzset{shares/.style={line width=1.2pt, line join=round}}
+
+% The left axis and light lines. #1 the values, #2 from where, #3 to where
+\newcommand{\height}[3]{%
+  \foreach \v in {#1} {
+    \draw[line!55, line width=0.4pt] (#2,\v) -- (#3,\v);
+    \node[tiny text, anchor=east, xshift=-0.5mm] at (#2,\v) {\v};
+  }}
+
+\begin{document}
+\begin{paperfigure}
+  % ---------------------------------------------------------------- (a) how many failures are rescued
+  \node[title] at (-0.45,4.28) {(a) Failures rescued (\%)};
+  \foreach \x/\colour/\words in {0/ink/tries again, 2.0/works/explores in every other step} {
+    \draw[shares, \colour] (\x-0.42,3.86) -- ++(0.42,0);
+    \node[small, anchor=west] at (\x+0.06,3.86) {\words};
+  }
+  \begin{scope}[x=0.56cm, y=0.0405cm]
+    \height{0,20,40,60,80}{0.35}{10.65}
+    \draw[line width=0.6pt] (0.35,0) -- (10.65,0);
+    \rescued
+    \foreach \x in {1,...,10} \node[small, anchor=base] at (\x,-10) {\x};
+    \node[tiny text, dim, anchor=base] at (5.5,-19) {within so many tries};
+  \end{scope}
+
+  % ---------------------------------------------------------------- (b) how good the next policy is
+  \begin{scope}[shift={(7.55,0)}]
+    \node[title] at (-0.45,4.28) {(b) Success in new scenes (\%)};
+    \node[small, anchor=base west] at (-0.45,3.78) {ten repetitions, each a line};
+    \begin{scope}[shift={(0.45,-3.24)}, x=1.75cm, y=0.081cm]
+      \height{40,50,60,70,80}{-0.29}{2.45}
+      \draw[line width=0.6pt] (-0.29,40) -- (2.45,40);
+      \learned
+    \end{scope}
+    \foreach \x/\words in {0/{before}, 1/{after a round of\\[-1pt]trying again}, 2/{after a round of\\[-1pt]exploring}}
+      \node[small, anchor=north, align=center] at (0.45+1.75*\x,-0.14) {\words};
+  \end{scope}
+
+  % ---------------------------------------------------------------- (c) which scenes stay
+  \begin{scope}[shift={(13.6,0)}]
+    \node[title] at (-0.45,4.28) {(c) Never solved (\%)};
+    \node[small, anchor=base west] at (-0.45,3.78) {of the scenes, in two tries};
+    \begin{scope}[shift={(0.35,0)}, x=1.75cm, y=0.108cm]
+      \height{0,10,20,30}{-0.29}{1.45}
+      \draw[line width=0.6pt] (-0.29,0) -- (1.45,0);
+      \unsolved
+    \end{scope}
+    \foreach \x/\words in {0/{trying again}, 1/{exploring}}
+      \node[small, anchor=north, align=center] at (0.35+1.75*\x,-0.14) {\words};
+  \end{scope}
+\end{paperfigure}
+\end{document}

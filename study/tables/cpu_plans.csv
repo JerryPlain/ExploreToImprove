@@ -1,0 +1,51 @@
+repetition,policy,at_the_start_of,apart_mm
+0,before,failures,5.9273
+0,exploring,failures,7.0388
+0,before,test scenes,6.0605
+0,own,test scenes,5.7565
+0,shown,test scenes,7.3392
+1,before,failures,6.5257
+1,exploring,failures,6.8499
+1,before,test scenes,6.2469
+1,own,test scenes,5.2473
+1,shown,test scenes,7.5864
+2,before,failures,5.6061
+2,exploring,failures,9.3259
+2,before,test scenes,5.8698
+2,own,test scenes,4.7777
+2,shown,test scenes,7.6271
+3,before,failures,5.8297
+3,exploring,failures,6.7522
+3,before,test scenes,5.8999
+3,own,test scenes,4.7841
+3,shown,test scenes,7.4343
+4,before,failures,6.1391
+4,exploring,failures,6.5881
+4,before,test scenes,5.9201
+4,own,test scenes,5.1423
+4,shown,test scenes,8.3962
+5,before,failures,6.2208
+5,exploring,failures,7.7563
+5,before,test scenes,6.2429
+5,own,test scenes,5.0511
+5,shown,test scenes,7.8355
+6,before,failures,5.9794
+6,exploring,failures,7.7578
+6,before,test scenes,5.662
+6,own,test scenes,5.2745
+6,shown,test scenes,6.8527
+7,before,failures,6.4478
+7,exploring,failures,8.2441
+7,before,test scenes,6.2196
+7,own,test scenes,5.3267
+7,shown,test scenes,6.979
+8,before,failures,6.7229
+8,exploring,failures,7.3273
+8,before,test scenes,6.6203
+8,own,test scenes,5.465
+8,shown,test scenes,8.3783
+9,before,failures,6.9831
+9,exploring,failures,6.6724
+9,before,test scenes,6.9613
+9,own,test scenes,6.269
+9,shown,test scenes,7.319

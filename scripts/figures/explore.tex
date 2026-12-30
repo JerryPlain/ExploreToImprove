@@ -1,0 +1,57 @@
+% When is exploring worth it? docs/assets/explore. Built by draw_figures.py, which writes the lines.
+\input{style}
+\input{results}
+
+\tikzset{shares/.style={line width=1.2pt, line join=round}}
+
+% The retries of one way to try again. #1 y, #2 #3 its name in two lines, #4 share, #5 colour, #6 in words
+\newcommand{\way}[6]{%
+  \if\relax#3\relax \node[small, anchor=base west] at (0,#1+0.055) {#2};
+  \else \node[small, anchor=base west] at (0,#1+0.2) {#2}; \node[tiny text, dim, anchor=base west] at (0,#1-0.09) {#3}; \fi
+  \fill[#5] (2.05,#1-0.04) rectangle ++(0.044*#4,0.34);
+  \node[small, anchor=base west] at (2.1+0.044*#4,#1+0.055) {\textbf{#6}};}
+
+% One task, from the hardest failures to the easiest. #1 its lines, #2 #3 #4 #5 the kinds of failures, #6 how they are sorted
+\newcommand{\crossing}[6]{%
+  \begin{scope}[x=1.36cm, y=0.0415cm]
+    \foreach \v in {0,20,40,60,80} {
+      \draw[line!55, line width=0.4pt] (-0.24,\v) -- (3.24,\v);
+      \node[tiny text, anchor=east, xshift=-0.5mm] at (-0.24,\v) {\v};
+    }
+    \draw[line width=0.6pt] (-0.24,0) -- (3.24,0);
+    #1
+    \foreach \x/\words in {0/{#2},1/{#3},2/{#4},3/{#5}} \node[small, anchor=base] at (\x,-9.6) {\words};
+    \node[tiny text, dim, anchor=base] at (1.5,-18.4) {#6};
+  \end{scope}}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{document}
+\begin{paperfigure}
+  % ---------------------------------------------------------------- (a) from the hardest failures to the easiest
+  \node[title] at (-0.75,4.4) {(a) Tries that work (\%), from the hardest failures to the easiest};
+  \foreach \x/\colour/\words in {0/ink/tries again, 2.0/works/explores in every other step, 5.9/fails/explores in every step} {
+    \draw[shares, \colour] (\x-0.72,3.98) -- ++(0.42,0);
+    \node[small, anchor=west] at (\x-0.24,3.98) {\words};
+  }
+  \begin{scope}[shift={(0,0)}]
+    \node[small, anchor=base west] at (-0.33,3.5) {\textbf{Transport}, 300 demonstrations};
+    \crossing{\transportLines}{0 to 3}{4 or 5}{6 or 7}{8 to 10}{how many of ten other retries work}
+  \end{scope}
+  \begin{scope}[shift={(6.15,0)}]
+    \node[small, anchor=base west] at (-0.33,3.5) {\textbf{Square} (CPU), 30 demonstrations};
+    \crossing{\squareLines}{none}{4th--10th}{2nd or 3rd}{1st}{the first of ten earlier retries that worked}
+  \end{scope}
+
+  % ---------------------------------------------------------------- (b) why it can do harm
+  \begin{scope}[shift={(11.75,0)}]
+    \node[title] at (0,4.4) {(b) Why not in every step};
+    \node[tiny text, dim, anchor=base west] at (0,3.92) {Transport: all retries that work (\%)};
+    \way{3.2}{tries again}{}{\theItself}{ink!45!paper}{\sayItself}
+    \way{2.5}{explores}{in every step}{\theEvery}{fails!80}{\sayEvery}
+    \way{1.8}{the same}{without its noise}{\theBlurred}{fails!55}{\sayBlurred}
+    \way{1.1}{explores}{in every other step}{\theSecond}{works!80}{\saySecond}
+    \node[small, anchor=north west, align=left, text width=4.75cm] at (-0.03,0.66)
+      {It then acts on a copy of the scene, rebuilt from 16 numbers and \textbf{a little blurred}. Many such steps in a row lead it astray.};
+  \end{scope}
+\end{paperfigure}
+\end{document}

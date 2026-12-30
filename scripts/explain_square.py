@@ -6,13 +6,13 @@
 
 1. When is exploring worth it? The first policy has tried each of its failures up to ten times. In some of them it only
    had bad luck: a retry worked. The others are hard: none of the ten did. Now every failure gets five new tries in each
-   of three ways: by the policy itself, exploring as in SOE in every plan, and exploring in every second plan.
+   of three ways: by the policy itself, exploring as in SOE in every plan, and exploring in every other plan.
 2. What does practice change? Each policy tries 100 of the new test scenes five more times. How many does it always
    solve, how many never? And how far apart are ten of its plans for the same moment?
 
 The rules, written down before the runs. Exploring is worth it for one kind of failure if the whole 95 % interval of its
 lead over the policy itself lies above zero, and does harm if it lies below, over the ten repetitions (Student's t). The
-comparison that counts is the one on hard failures, exploring in every second plan. Practice makes a policy surer if more
+comparison that counts is the one on hard failures, exploring in every other plan. Practice makes a policy surer if more
 scenes are always solved, and more able if fewer are never solved, by the same kind of interval.
 
 The first question was asked after four repetitions had given a hint: there, one try with exploring had saved 13 of 82
@@ -38,7 +38,7 @@ POLICIES = ("before", "own", "shown")
 
 
 class EverySecond:
-    """Explores in every second plan, beginning with the first. For episodes that all begin at the same time."""
+    """Explores in every other plan, beginning with the first. For episodes that all begin at the same time."""
 
     def __init__(self, explorer):
         self.explorer, self.size, self.plans = explorer, explorer.size, 0

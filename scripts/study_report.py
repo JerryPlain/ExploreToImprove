@@ -9,6 +9,7 @@ The intervals:
     bootstrap   the scenes (or the failed episodes) are drawn again with replacement, 10,000 times. All attempts
                 on one scene stay together, and two policies are always compared scene by scene.
     Wilson      for a share of failed episodes, and for the pooled attempts of the first question.
+    Student's t over the ten repetitions of the last experiment, each with other demonstrations, scenes and trainings.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ RESAMPLES, SEED = 10_000, 0
 NEAR = 1.480  # moments closer than this count as alike; fixed before the borrowed rescues were tried
 TASKS = ("square", "transport")
 EPOCHS = range(50, 351, 50)
+T_OF_TEN = 2.2622  # 97.5 % point of Student's t with nine degrees of freedom
 
 Table = dict[str, np.ndarray]
 Moment = tuple[int, int]  # scene and step
@@ -140,10 +142,10 @@ def wilson(successes: float, trials: float, z: float = 1.96) -> Estimate:
     return Estimate(share, float(centre - half), float(centre + half))
 
 
-def resampled_means(values: np.ndarray) -> np.ndarray:
-    """Means of 10,000 samples drawn from the rows of ``values`` with replacement, in blocks to save memory."""
-    rng, count = np.random.default_rng(SEED), len(values)
-    block = max(1, min(RESAMPLES, 2_000_000 // count))
+def resampled_means(values: np.ndarray, seed: int = SEED) -> np.ndarray:
+    """Means of 10,000 samples drawn from the rows of ``values`` with replacement, in small blocks: much faster."""
+    rng, count = np.random.default_rng(seed), len(values)
+    block = max(1, min(RESAMPLES, 100_000 // count))
     sizes = [min(block, RESAMPLES - done) for done in range(0, RESAMPLES, block)]
     return np.concatenate([values[rng.integers(count, size=(size, count))].mean(axis=1) for size in sizes])
 
@@ -186,6 +188,20 @@ def gain(rows: Table, reference: Table) -> Estimate:
     if not np.array_equal(np.unique(rows["scene"]), np.unique(reference["scene"])):
         raise ValueError("the two sides cover different scenes")
     return bootstrap_mean(scene_rates(rows) - scene_rates(reference)).times(100)
+
+
+def over_repetitions(values: np.ndarray) -> Estimate:
+    """Mean of one value for each of the ten repetitions, with the interval of Student's t."""
+    if len(values) != 10:
+        raise ValueError(f"ten repetitions expected, not {len(values)}")
+    half = T_OF_TEN * values.std(ddof=1) / np.sqrt(len(values))
+    return Estimate(float(values.mean()), float(values.mean() - half), float(values.mean() + half))
+
+
+def difference_of_gains(first: np.ndarray, second: np.ndarray) -> Estimate:
+    """Mean of ``first`` minus mean of ``second``, two gains on different scenes, each drawn again on its own."""
+    samples = resampled_means(first) - resampled_means(second, seed=SEED + 1)
+    return Estimate(float(first.mean() - second.mean()), *middle_95(samples)).times(100)
 
 
 def moment_rates(rows: Table) -> dict[Moment, float]:
@@ -239,32 +255,69 @@ def reproduction(report: Report) -> None:
         report.add(f"{task}.SOE_minus_DP", text, difference, "points", table)
 
 
+def practised_scenes(report: Report) -> None:
+    """Asked after the study: is the gain as large on new scenes as on those that the policy has practised?"""
+    title = "Is the gain the same on the 100 practised scenes and on 200 new ones? (asked after the study)"
+    report.section("practised_scenes", title)
+    table = "practised_scenes.csv"
+    for task in TASKS:
+        for method in ("SOE", "SIME", "DP"):
+            start = "DP" if method == "SIME" else method
+            practised, new = (
+                [pick(read(name), task=task, method=how, round=number) for how, number in ((start, 0), (method, 1))]
+                for name in (table, "reproduction.csv")
+            )
+            name, key = f"{task.capitalize()}, {method}", f"{task}.{method}"
+            report.add(f"{key}.before", f"{name}: practised scenes, before", success(practised[0]), "%", table)
+            report.add(f"{key}.after", f"{name}: practised scenes, after one round", success(practised[1]), "%", table)
+            gains = [scene_rates(after) - scene_rates(before) for before, after in (practised, new)]
+            report.add(f"{key}.gain", f"{name}: gain there", bootstrap_mean(gains[0]).times(100), "points", table)
+            text = f"{name}: that gain minus the one on new scenes"
+            report.add(f"{key}.minus_new", text, difference_of_gains(*gains), "points", "both tables")
+
+
 def saved_from_the_middle(report: Report) -> None:
     """Question 1: retries that start in the middle of a failed episode."""
     report.section("saved_from_the_middle", "1. Can a failed attempt still be saved from its middle?")
     table = "middle_retries.csv"
-    ways = {"fresh_noise": "fresh noise", "one_chunk": "one perturbed chunk", "to_the_end": "perturbed to the end"}
+    ways = {
+        "fresh_noise": "fresh noise",
+        "fresh_noise_again": "fresh noise, measured again",
+        "one_chunk": "one perturbed chunk",
+        "to_the_end": "perturbed to the end",
+    }
     places = {"start": "from step 0", "before": "just before the point of no return", "after": "after that point"}
     for task in TASKS:
         name = task.capitalize()
         point = pick(read("failures.csv"), task=task)["point_of_no_return"]
         retries = pick(read(table), task=task)
         later = pick(retries, position=("before", "after"))
-        perturbed = pick(later, arm=("one_chunk", "to_the_end"))
-        saved = int((scene_sums(perturbed, perturbed["successes"]) > 0).sum())
         midway = point[point > 0]
         of_all = f"of {len(point)}"
 
-        report.add(f"{task}.saved", f"{name}: failures saved by a perturbation after step 0", saved, of_all, table)
-        share = wilson(saved, len(point)).times(100)
+        # Both perturbations together have twice as many tries as each of them; so each is given on its own, too.
+        saved = {way: is_saved(pick(later, arm=way)) for way in ("fresh_noise_again", "one_chunk", "to_the_end")}
+        either = saved["one_chunk"] | saved["to_the_end"]
+        text = f"{name}: failures saved after step 0 by either perturbation"
+        report.add(f"{task}.saved", text, either.sum(), of_all, table)
+        share = wilson(either.sum(), len(point)).times(100)
         report.add(f"{task}.saved_share", f"{name}: the same as a share", share, "%", table)
-        for way, baseline, key, remark in (
-            ("one_chunk", "fresh_noise", "one_chunk_gain", ""),
-            ("one_chunk", "fresh_noise_again", "one_chunk_gain_checked", " (measured again)"),
-            ("to_the_end", "fresh_noise", "to_the_end_gain", ""),
+        for way, failures in saved.items():
+            share = wilson(failures.sum(), len(point)).times(100)
+            report.add(f"{task}.saved_by.{way}", f"{name}: failures saved by {ways[way]}", share, "%", table)
+        for way in ("one_chunk", "to_the_end"):
+            difference = bootstrap_mean(saved[way].astype(float) - saved["fresh_noise_again"]).times(100)
+            text = f"{name}: failures saved, {ways[way]} minus fresh noise"
+            report.add(f"{task}.saved_by.{way}_minus_fresh_noise", text, difference, "points", table)
+        for way, baseline, key in (
+            ("one_chunk", "fresh_noise", "one_chunk_gain"),
+            ("one_chunk", "fresh_noise_again", "one_chunk_gain_checked"),
+            ("to_the_end", "fresh_noise", "to_the_end_gain"),
+            ("to_the_end", "fresh_noise_again", "to_the_end_gain_checked"),
+            ("one_chunk", "to_the_end", "one_chunk_minus_to_the_end"),
         ):
             difference = moment_gain(pick(later, arm=way), pick(later, arm=baseline))
-            report.add(f"{task}.{key}", f"{name}: {ways[way]} minus fresh noise{remark}", difference, "points", table)
+            report.add(f"{task}.{key}", f"{name}: {ways[way]} minus {ways[baseline]}", difference, "points", table)
 
         source = "failures.csv"
         report.add(f"{task}.lost_at_step_0", f"{name}: lost from step 0", len(point) - len(midway), of_all, source)
@@ -276,8 +329,15 @@ def saved_from_the_middle(report: Report) -> None:
         for place, place_text in places.items():
             for way, way_text in ways.items():
                 rows = pick(retries, position=place, arm=way)
+                if not len(rows["trials"]):  # from step 0, fresh noise was measured only once
+                    continue
                 share = wilson(rows["successes"].sum(), rows["trials"].sum()).times(100)
                 report.add(f"{task}.{place}.{way}", f"{name}: {way_text}, {place_text}", share, "%", table)
+
+
+def is_saved(rows: Table) -> np.ndarray:
+    """For every failed episode: did at least one try work?"""
+    return scene_sums(rows, rows["successes"]) > 0
 
 
 def skill_or_luck(report: Report) -> None:
@@ -387,11 +447,14 @@ def perfect_scorer(means: np.ndarray, share: float, candidates: int = 16, repeat
     width = 1 / share - 1
     rates = rng.beta(means * width, (1 - means) * width, size=(repeats, len(means), candidates))
     good = rng.random(rates.shape) < rates
-    pairs = good[..., :, None] & ~good[..., None, :]
-    left, right = rates[..., :, None], rates[..., None, :]
-    won = (((left > right) + 0.5 * (left == right)) * pairs).sum(axis=(-1, -2))
-    count = pairs.sum(axis=(-1, -2))
-    return float((won[count > 0] / count[count > 0]).mean())
+    found = []
+    for rate, worked in zip(rates, good, strict=True):  # one repeat after the other: much faster than all at once
+        pairs = worked[:, :, None] & ~worked[:, None, :]
+        left, right = rate[:, :, None], rate[:, None, :]
+        won = (((left > right) + 0.5 * (left == right)) * pairs).sum(axis=(-1, -2))
+        count = pairs.sum(axis=(-1, -2))
+        found.append(won[count > 0] / count[count > 0])
+    return float(np.concatenate(found).mean())
 
 
 def when_to_step_in(report: Report) -> None:
@@ -476,6 +539,121 @@ def first_loop(report: Report) -> None:
     report.add("student_minus_picking", text, gain(teacher, picked), "points", table)
 
 
+KINDS = {"unlucky": (4, 10), "hard": (1, 3), "never_saved": (0, 0)}  # of ten other plain retries, fixed beforehand
+FINER = {"0_to_3": (0, 3), "4_to_5": (4, 5), "6_to_7": (6, 7), "8_to_10": (8, 10)}  # the same, split afterwards
+EXPLORING = {
+    "perturbed": "every decision, noise 2, as published",
+    "perturbed_gently": "every decision, noise 0.7",
+    "path_only": "every decision, no noise",
+    "every_other": "every other decision, noise 2",
+    "every_other_gently": "every other decision, noise 0.7",
+    "every_other_path_only": "every other decision, no noise",
+    "half_at_random": "half of the decisions at random, noise 2",
+}
+PICKING = {
+    "picks_from_10_own": "scorer picks from 10 of its own",
+    "picks_from_5_own_5_perturbed": "scorer picks from 5 of its own and 5 of SOE's",
+    "random_from_5_own_5_perturbed": "chance picks from 5 of its own and 5 of SOE's",
+    "picks_from_10_perturbed": "scorer picks from 10 of SOE's",
+}
+
+
+def exploring(report: Report) -> None:
+    """Side experiments of question 8: ways to explore in the retries, on failures of different kinds."""
+    title = "8. When does exploring help? (Transport, 300 demonstrations, 131 failures, 10 retries each)"
+    report.section("exploring", title)
+    table = "transport_retries.csv"
+    rows = {name: pick(read(table), arm=name) for name in ("policy", "policy_again", *EXPLORING, *PICKING)}
+    luck = rows["policy_again"]["successes"]
+    kinds = {name: (luck >= low) & (luck <= high) for name, (low, high) in KINDS.items()}
+    of_all = f"of {len(luck)}"
+    for kind, (low, high) in KINDS.items():
+        text = f"failures that {low} to {high} of ten other plain retries save" if high else "failures that none saves"
+        report.add(f"failures.{kind}", f"{kind.replace('_', ' ')}: {text}", int(kinds[kind].sum()), of_all, table)
+        plain = success(where(rows["policy"], kinds[kind]))
+        report.add(f"plain.{kind}", f"{kind.replace('_', ' ')}: successful plain retries", plain, "%", table)
+    for name, text in (EXPLORING | PICKING).items():
+        report.add(f"{name}.success", f"{text}: successful retries", success(rows[name]), "%", table)
+        report.add(f"{name}.gain", f"{text}: minus plain", gain(rows[name], rows["policy"]), "points", table)
+        for kind in ("unlucky", "hard"):
+            difference = gain(where(rows[name], kinds[kind]), where(rows["policy"], kinds[kind]))
+            report.add(f"{name}.{kind}", f"  the same on {kind} failures", difference, "points", table)
+    for key, first, second, what in (
+        ("noise_alone", "every_other", "every_other_path_only", "every other decision: noise 2 minus none"),
+        ("picking_alone", "picks_from_10_perturbed", "perturbed_gently", "SOE's plans: picked minus not picked"),
+        ("more_choice", "picks_from_5_own_5_perturbed", "picks_from_10_own", "picking: SOE's plans added minus not"),
+    ):
+        report.add(f"{key}.all", what, gain(rows[first], rows[second]), "points", table)
+        difference = gain(where(rows[first], kinds["hard"]), where(rows[second], kinds["hard"]))
+        report.add(f"{key}.hard", "  the same on hard failures", difference, "points", table)
+    for count in (1500, 3000, 6000):
+        fewer = gain(pick(read(table), arm=f"teacher_{count}_episodes"), pick(read(table), arm="teacher"))
+        text = f"scorer trained on {count:,} episodes minus on 12,000: successful retries"
+        report.add(f"scorer_episodes.{count}", text, fewer, "points", table)
+    exploring_by_luck(report, rows, table)
+    rescued_sooner(report, rows, table)
+
+
+def exploring_by_luck(report: Report, rows: dict[str, Table], table: str) -> None:
+    """Asked after the study: how does the use of exploring depend on how often trying again works?
+
+    The failures are sorted by one half of the plain retries and compared with the other half, so that luck in sorting
+    does not come back as a difference. For the slope this is done both ways.
+    """
+    ways = {"policy": "plain retries", "every_other": "every other decision", "perturbed": "every decision"}
+    luck = rows["policy_again"]["successes"]
+    for name, (low, high) in FINER.items():
+        these = {way: where(rows[way], (luck >= low) & (luck <= high)) for way in ways}
+        words = f"{low} to {high} of ten others work"
+        report.add(f"by_luck.{name}.failures", f"{words}: failures", len(these["policy"]["scene"]), "", table)
+        for way, text in ways.items():
+            report.add(f"by_luck.{name}.{way}", f"{words}: retries that work, {text}", success(these[way]), "%", table)
+        for way in ("every_other", "perturbed"):
+            difference = gain(these[way], these["policy"])
+            report.add(
+                f"by_luck.{name}.{way}_minus_policy", f"{words}: {ways[way]} minus plain", difference, "points", table
+            )
+    for sorter, other, remark in (("policy_again", "policy", ""), ("policy", "policy_again", ", halves swapped")):
+        for way in ("every_other", "perturbed"):
+            lead = 100 * (scene_rates(rows[way]) - scene_rates(rows[other]))
+            slope, zero = line(rows[sorter]["successes"].astype(float), lead)
+            key = f"lead.{way}{'_swapped' if remark else ''}"
+            text = f"{ways[way]}: its lead changes with each further success of ten{remark}"
+            report.add(f"{key}.slope", text, slope, "points", table)
+            report.add(
+                f"{key}.zero_at", f"{ways[way]}: it leads below so many successes of ten{remark}", zero, "", table
+            )
+
+
+def rescued_sooner(report: Report, rows: dict[str, Table], table: str) -> None:
+    """Asked after the study, too: how many failures does either way rescue with the same number of tries?"""
+    both = {name: rows["policy"][name] + rows["policy_again"][name] for name in ("trials", "successes")}
+    for tries in (3, 5, 10):
+        plain, explored = chance_within(both, tries), chance_within(rows["every_other"], tries)
+        for way, text, number, unit in (
+            ("policy", "plain retries", plain, "%"),
+            ("every_other", "exploring in every other decision", explored, "%"),
+            ("every_other_minus_policy", "the difference", explored - plain, "points"),
+        ):
+            what = f"failures rescued within {tries} tries, {text}"
+            report.add(f"rescued_within.{tries}.{way}", what, bootstrap_mean(number).times(100), unit, table)
+
+
+def line(x: np.ndarray, y: np.ndarray) -> tuple[Estimate, Estimate]:
+    """The slope of the straight line through the points, and where it crosses zero, drawing the points again."""
+
+    def fit(weights: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        total = weights.sum(axis=1)
+        mean_x, mean_y = weights @ x / total, weights @ y / total
+        slope = (weights @ (x * y) / total - mean_x * mean_y) / (weights @ x**2 / total - mean_x**2)
+        return slope, mean_x - mean_y / slope
+
+    slope, zero = (float(value[0]) for value in fit(np.ones((1, len(x)))))
+    drawn = np.random.default_rng(SEED).multinomial(len(x), np.full(len(x), 1 / len(x)), size=RESAMPLES)
+    slopes, zeros = fit(drawn.astype(float))
+    return Estimate(slope, *middle_95(slopes)), Estimate(zero, *middle_95(zeros))
+
+
 def square(**wanted: object) -> Table:
     """Test episodes on Square: 60 demonstrations, 350 epochs, no scorer, first group, unless asked otherwise."""
     usual = {"demonstrations": 60, "epochs": 350, "picked_by": "none", "group": 1}
@@ -515,10 +693,15 @@ def practice_start(report: Report) -> None:
         report.add(f"spread_by_epoch.{epochs}", text, value, "mm", "quoted.csv")
 
 
-def rescued_within(rows: Table, tries: int) -> Estimate:
-    """How many failures at least one of ``tries`` tries rescues, on average over the order of the recorded tries."""
+def chance_within(rows: Table, tries: int) -> np.ndarray:
+    """Per failure: does at least one of ``tries`` tries rescue it? On average over the order of the recorded tries."""
     counts = zip(rows["trials"].tolist(), rows["successes"].tolist(), strict=True)
-    chance = np.array([1 - comb(trials - good, tries) / comb(trials, tries) for trials, good in counts])
+    return np.array([1 - comb(trials - good, tries) / comb(trials, tries) for trials, good in counts])
+
+
+def rescued_within(rows: Table, tries: int) -> Estimate:
+    """How many failures at least one of ``tries`` tries rescues."""
+    chance = chance_within(rows, tries)
     return bootstrap_mean(chance).times(len(chance))
 
 
@@ -733,8 +916,186 @@ def surer_on(
             report.add(f"{task}.{after}_minus_{before}.{end}", text, difference, "points", table)
 
 
+def each_repetition(rows: Table, column: str, factor: float = 100) -> np.ndarray:
+    """The average of a column in each of the ten repetitions."""
+    seeds = np.unique(rows["repetition"])
+    return factor * np.array([rows[column][rows["repetition"] == seed].mean() for seed in seeds])
+
+
+def yardstick(report: Report) -> None:
+    """After the study, on a CPU: what is a success of its own worth, compared with a person's in the same scene?"""
+    title = "The yardstick: one round with its own successes, or with a person's in the same scenes (Square, on a CPU)"
+    report.section("yardstick", title)
+    table, tests = "cpu_tests.csv", read("cpu_tests.csv")
+    texts = {"before": "before", "own": "with its own successes", "shown": "with a person's"}
+    rate = {policy: each_repetition(pick(tests, policy=policy), "success") for policy in texts}
+    for policy, text in texts.items():
+        report.add(f"{policy}.success", f"{text}: test success", over_repetitions(rate[policy]), "%", table)
+        report.tree["yardstick"][policy]["each"] = [round(value, 2) for value in rate[policy].tolist()]
+    for after, before in (("own", "before"), ("shown", "before"), ("shown", "own")):
+        text = f"{texts[after]} minus {texts[before]}"
+        report.add(f"{after}_minus_{before}", text, over_repetitions(rate[after] - rate[before]), "points", table)
+
+    table, rows = "cpu_failures.csv", read("cpu_failures.csv")
+    rows = rows | {"rescued": rows["tries"] > 0, "at_once": rows["tries"] == 1}
+    failures = np.bincount(rows["repetition"])
+    report.add("failures", "failures in 170 practised scenes", failures.mean(), "", table)
+    report.add(
+        "rescued", "of them rescued within ten tries", over_repetitions(each_repetition(rows, "rescued")), "%", table
+    )
+    itself, exploring = (each_repetition(rows, column) for column in ("at_once", "explored"))
+    for key, text, values, unit in (
+        ("itself", "one retry of each failure works, the policy itself", itself, "%"),
+        ("exploring", "one retry of each failure works, exploring in every plan", exploring, "%"),
+        ("difference", "the second minus the first", exploring - itself, "points"),
+    ):
+        report.add(f"one_retry.{key}", text, over_repetitions(values), unit, table)
+    rescued = where(rows, rows["rescued"])
+    report.add("added", "successes to learn from", np.bincount(rescued["repetition"]).mean(), "", table)
+    for whose, text in (("own", "the policy's successes"), ("shown", "the person's")):
+        steps = each_repetition(rescued, f"{whose}_steps", 1)
+        report.add(f"{whose}.steps", f"{text}: length", over_repetitions(steps), "steps", table)
+        twice = each_repetition(rescued | {"twice": rescued[f"{whose}_grasps"] > 1}, "twice")
+        report.add(f"{whose}.grasps", f"{text}: the gripper closes more than once", over_repetitions(twice), "%", table)
+
+
+def explained(report: Report) -> None:
+    """The check after it: when is exploring worth it, and what does practice change?"""
+    title = "When is exploring worth it, and what does practice change? (Square, on a CPU, five new tries each)"
+    report.section("explained", title)
+    table, rows = "cpu_failures.csv", read("cpu_failures.csv")
+    ways = {
+        "itself": "the policy itself",
+        "every_plan": "exploring in every plan",
+        "every_second_plan": "in every other",
+    }
+    for kind, words, these in (
+        ("all", "all failures", rows["tries"] >= 0),
+        ("unlucky", "failures by bad luck", rows["tries"] > 0),
+        ("hard", "hard failures", rows["tries"] == 0),
+    ):
+        some = where(rows, these)
+        report.add(f"{kind}.failures", f"{words}: in one repetition", np.bincount(some["repetition"]).mean(), "", table)
+        rate = {way: each_repetition(some, way, 100 / 5) for way in ways}
+        for way, text in ways.items():
+            report.add(
+                f"{kind}.{way}", f"{words}: new tries that work, {text}", over_repetitions(rate[way]), "%", table
+            )
+        for way in ("every_plan", "every_second_plan"):
+            difference = over_repetitions(rate[way] - rate["itself"])
+            report.add(f"{kind}.{way}_minus_itself", f"{words}: {ways[way]} minus itself", difference, "points", table)
+
+    for name, words, these in (
+        ("none", "none of ten retries had worked", rows["tries"] == 0),
+        ("4_to_10", "the 4th to 10th had", rows["tries"] > 3),
+        ("2_to_3", "the 2nd or 3rd had", np.isin(rows["tries"], (2, 3))),
+        ("1", "the first had", rows["tries"] == 1),
+    ):
+        some = where(rows, these)
+        report.add(f"by_luck.{name}.failures", f"{words}: failures", len(some["tries"]), "", table)
+        rate = {way: each_repetition(some, way, 100 / 5) for way in ways}
+        for way, text in ways.items():
+            report.add(
+                f"by_luck.{name}.{way}",
+                f"{words}: new tries that work, {text}",
+                over_repetitions(rate[way]),
+                "%",
+                table,
+            )
+        for way in ("every_plan", "every_second_plan"):
+            difference = over_repetitions(rate[way] - rate["itself"])
+            report.add(
+                f"by_luck.{name}.{way}_minus_itself", f"{words}: {ways[way]} minus itself", difference, "points", table
+            )
+
+    table, rows = "cpu_scenes.csv", read("cpu_scenes.csv")
+    texts = {"before": "before", "own": "after practice", "shown": "after a person's solutions"}
+    for end, count in (("never", 0), ("always", 5)):
+        reached = rows | {"reached": rows["successes"] == count}
+        share = {policy: each_repetition(pick(reached, policy=policy), "reached") for policy in texts}
+        for policy, text in texts.items():
+            report.add(f"{end}.{policy}", f"{text}: scenes {end} solved", over_repetitions(share[policy]), "%", table)
+        for policy in ("own", "shown"):
+            difference = over_repetitions(share[policy] - share["before"])
+            report.add(
+                f"{end}.{policy}_minus_before",
+                f"{texts[policy]} minus before: {end} solved",
+                difference,
+                "points",
+                table,
+            )
+
+    table, rows = "cpu_plans.csv", read("cpu_plans.csv")
+    texts = {
+        "before": "itself",
+        "exploring": "exploring",
+        "own": "after practice",
+        "shown": "after a person's solutions",
+    }
+    for place, names in (("failures", ("before", "exploring")), ("test scenes", ("before", "own", "shown"))):
+        for policy in names:
+            apart = each_repetition(pick(rows, policy=policy, at_the_start_of=place), "apart_mm", 1)
+            key, text = place.replace(" ", "_"), f"at the start of the {place}, ten plans lie apart, {texts[policy]}"
+            report.add(f"apart.{key}.{policy}", text, over_repetitions(apart), "mm", table)
+
+
+def practised_exploring(report: Report) -> None:
+    """The last question: does a policy improve more if it explores in its retries?"""
+    title = "Does a policy improve more if it explores in every other plan of its retries? (Square, on a CPU)"
+    report.section("practised_exploring", title)
+    table, tests = "cpu_explored.csv", read("cpu_explored.csv")
+    before = each_repetition(pick(read("cpu_tests.csv"), policy="before"), "success")
+    texts = {"own": "by itself", "explored": "with exploring"}
+    success = {policy: each_repetition(pick(tests, policy=policy), "successes", 100 / 2) for policy in texts}
+    for policy, text in texts.items():
+        report.add(
+            f"success.{policy}", f"after practice {text}: test success", over_repetitions(success[policy]), "%", table
+        )
+        report.tree["practised_exploring"]["success"][policy]["each"] = [round(v, 2) for v in success[policy].tolist()]
+    for policy, text in texts.items():
+        gain_of = over_repetitions(success[policy] - before)
+        report.add(f"gain.{policy}", f"practice {text}: gain over the first policy", gain_of, "points", table)
+    difference = over_repetitions(success["explored"] - success["own"])
+    report.add("success.explored_minus_own", "with exploring minus by itself", difference, "points", table)
+    for end, count in (("never", 0), ("always", 2)):
+        reached = tests | {"reached": tests["successes"] == count}
+        share = {policy: each_repetition(pick(reached, policy=policy), "reached") for policy in texts}
+        for policy, text in texts.items():
+            words = f"after practice {text}: scenes {end} solved in two tries"
+            report.add(f"{end}.{policy}", words, over_repetitions(share[policy]), "%", table)
+            report.tree["practised_exploring"][end][policy]["each"] = [round(v, 2) for v in share[policy].tolist()]
+        difference = over_repetitions(share["explored"] - share["own"])
+        report.add(
+            f"{end}.explored_minus_own", f"{end} solved, with exploring minus by itself", difference, "points", table
+        )
+
+    table, rows = "cpu_failures.csv", read("cpu_failures.csv")
+    columns = {"own": "tries", "explored": "exploring_tries"}
+    for tries in range(1, 11):
+        saved = {
+            policy: each_repetition(rows | {"saved": (rows[column] > 0) & (rows[column] <= tries)}, "saved")
+            for policy, column in columns.items()
+        }
+        words = f"failures rescued within {tries} {'try' if tries == 1 else 'tries'}"
+        for policy, text in texts.items():
+            report.add(
+                f"rescued_within.{tries}.{policy}", f"{words}, {text}", over_repetitions(saved[policy]), "%", table
+            )
+        difference = over_repetitions(saved["explored"] - saved["own"])
+        report.add(
+            f"rescued_within.{tries}.explored_minus_own", f"{words}: the difference", difference, "points", table
+        )
+    rescued = where(rows, rows["exploring_tries"] > 0)
+    report.add("added", "rescues found by exploring", np.bincount(rescued["repetition"]).mean(), "", table)
+    steps = each_repetition(rescued, "exploring_steps", 1)
+    report.add("steps", "their length", over_repetitions(steps), "steps", table)
+    twice = each_repetition(rescued | {"twice": rescued["exploring_grasps"] > 1}, "twice")
+    report.add("grasps", "in them the gripper closes more than once", over_repetitions(twice), "%", table)
+
+
 QUESTIONS = (
     reproduction,
+    practised_scenes,
     saved_from_the_middle,
     skill_or_luck,
     transfer,
@@ -742,9 +1103,13 @@ QUESTIONS = (
     when_to_step_in,
     picking,
     first_loop,
+    exploring,
     practice,
     value_credit,
     surer,
+    yardstick,
+    explained,
+    practised_exploring,
 )
 
 

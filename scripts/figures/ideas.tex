@@ -2,23 +2,27 @@
 \input{style}
 \input{results}
 
-% One result. #1 y, #2 name, #3 task, #4 value, #5 low, #6 high, #7 colour, #8 what it says
-\newcommand{\result}[8]{%
+% The name of an idea, what it is compared with, and one result of it. #1 y, #2 name, #3 rival
+\newcommand{\idea}[3]{%
   \node[small, anchor=base west] at (0,#1) {#2};
-  \node[small, dim, anchor=base west] at (6.35,#1) {#3};
-  \begin{scope}[shift={(11.0,#1+0.085)}, x=0.073cm]
-    \interval{#7}{#4,0}{#5,0}{#6,0}
+  \node[small, dim, anchor=base west] at (5.75,#1) {#3};}
+% #1 y, #2 task, #3 value, #4 low, #5 high, #6 colour, #7 what it says
+\newcommand{\result}[7]{%
+  \node[small, dim, anchor=base west] at (8.75,#1) {#2};
+  \begin{scope}[shift={(11.75,#1+0.085)}, x=0.066cm]
+    \interval{#6}{#3,0}{#4,0}{#5,0}
   \end{scope}
-  \node[small, anchor=base east, text=#7] at (17.0,#1) {#8};}
+  \node[small, anchor=base east, text=#6] at (17.0,#1) {#7};}
 
 \begin{document}
 \begin{paperfigure}
-  \begin{scope}[shift={(11.0,0)}, x=0.073cm]
+  \begin{scope}[shift={(11.75,0)}, x=0.066cm]
     \foreach \v in {-20,20,40,60} \draw[line!60, line width=0.4pt] (\v,\theBottom) -- (\v,\theTop);
     \draw[line width=0.6pt] (0,\theBottom) -- (0,\theTop);
     \foreach \v/\words in {-20/$-$20, 0/0, 20/+20, 40/+40, 60/+60} \node[tiny text, anchor=base] at (\v,\theBottom-0.3) {\words};
     \node[small, anchor=base] at (20,\theBottom-0.68) {points of success (95\,\% interval)};
   \end{scope}
+  \node[small, dim, anchor=base west] at (5.75,\theTop-0.3) {compared with};
   \theRows
 \end{paperfigure}
 \end{document}

@@ -2,20 +2,49 @@
 import { lineChart } from "./chart.js";
 
 const $ = (id) => document.getElementById(id);
-const NS = "http://www.w3.org/2000/svg";
-const make = (tag, at = {}, parent, text) => {
-  const el = document.createElementNS(NS, tag);
-  for (const [key, value] of Object.entries(at)) el.setAttribute(key, value);
-  if (text !== undefined) el.textContent = text;
-  parent?.append(el);
-  return el;
-};
 const signed = (v) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(1)}`;
 
-export async function study(get) {
-  const told = await get("study.json").then((r) => r.json());
+export function study(told) {
+  exploring(told.exploring);
+  learning(told.learning);
   ideas(told.ideas);
   failures(told.failures);
+}
+
+/** From the hardest failures to the easiest: how many tries work when the policy tries again, and when it explores. */
+function exploring(tasks) {
+  const most = 10 * Math.ceil(Math.max(...tasks.flatMap((t) => [t.itself, t.every_second, t.every].flat().map((v) => v[2]))) / 10);
+  const ticks = [0, 20, 40, 60, 80, 100].filter((v) => v <= most);
+  tasks.forEach(({ task, sorted_by, kinds, itself, every_second, every }, n) => {
+    $(`exploring-${n}`).querySelector("h3").textContent = task;
+    const line = (values) => values.map((v, k) => [k, ...v]);
+    lineChart($(`exploring-${n}`).querySelector("div"), {
+      label: `${task}: share of tries that work, from the hardest failures to the easiest`,
+      x: { from: -0.25, to: kinds.length - 0.75, ticks: kinds.map((name, k) => [k, name]), title: sorted_by },
+      y: { from: 0, to: most, ticks: ticks.map((v) => [v, `${v} %`]), text: (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)} %` },
+      start: 0,
+      lines: [
+        { name: "tries again", color: "var(--text)", points: line(itself) },
+        { name: "explores in every other step", color: "var(--ours)", points: line(every_second) },
+        { name: "explores in every step", color: "var(--other)", points: line(every) },
+      ],
+    });
+  });
+}
+
+/** The same failures, tried again and explored: how many are rescued within one to ten tries. */
+function learning({ own, explored }) {
+  const line = (values) => values.map((v, k) => [k + 1, ...v]);
+  lineChart($("rescued"), {
+    label: "Share of failures that are rescued within one to ten tries",
+    x: { from: 0.6, to: 10.4, ticks: own.map((_, k) => [k + 1, `${k + 1}`]), title: "tries for each failure" },
+    y: { from: 0, to: 90, ticks: [0, 20, 40, 60, 80].map((v) => [v, `${v} %`]), text: (v) => `${Math.round(v)} %` },
+    start: 10,
+    lines: [
+      { name: "tries again", color: "var(--text)", points: line(own) },
+      { name: "explores in every other step", color: "var(--ours)", points: line(explored) },
+    ],
+  });
 }
 
 /** Every idea on one scale: its effect in points, with the interval that surely holds it. */
@@ -26,12 +55,12 @@ function ideas(groups) {
   for (const { title, about, rows } of groups) {
     const box = document.createElement("div");
     box.className = "ideas__group";
-    box.innerHTML = `<h3>${title}</h3><p>${about}</p>`;
-    for (const { name, task, value, ends } of rows) {
+    box.innerHTML = `<h3>${title}</h3><p>${about}</p><div class="idea idea--head"><span>idea</span><span class="idea__against">compared with</span><span class="idea__task">task</span><span></span><span class="idea__value">points</span></div>`;
+    for (const { name, against, task, value, ends } of rows) {
       const sure = ends[0] > 0 ? "good" : ends[1] < 0 ? "bad" : "open";
       const row = document.createElement("div");
       row.className = `idea is-${sure}${name ? "" : " is-same"}`; // no name: the same idea on another task
-      row.innerHTML = `<span class="idea__name">${name}</span><span class="idea__task">${task}</span>
+      row.innerHTML = `<span class="idea__name">${name}</span><span class="idea__against">${against}</span><span class="idea__task">${task}</span>
         <span class="idea__line" style="--zero:${x(0)}%"><i style="left:${x(ends[0])}%;width:${x(ends[1]) - x(ends[0])}%"></i><b style="left:${x(value)}%"></b></span>
         <span class="idea__value">${signed(value)}</span>`;
       row.title = `${signed(value)} points, surely between ${signed(ends[0])} and ${signed(ends[1])}`;

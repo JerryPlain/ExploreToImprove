@@ -5,7 +5,7 @@
     python scripts/practise_exploring.py --report                                     # the table from the saved results
 
 There, the first policy has tried each of its failures again by itself, up to ten times, and a new policy has learned
-from what worked ("own"). Here it tries the same failures again, as often, but explores in every second plan, beginning
+from what worked ("own"). Here it tries the same failures again, as often, but explores in every other plan, beginning
 with the first. What works joins the same 30 demonstrations, and a new policy learns from them, with the same seed and
 as many epochs ("explored"). Both are tested in the 300 new scenes, two new tries in each, with the same random numbers.
 
@@ -33,7 +33,7 @@ POLICIES = ("own", "explored")
 
 
 def retry(world, explorer, starts: np.ndarray, rng) -> tuple[dict, np.ndarray]:
-    """Like practice.try_again, but exploring in every second plan: each try begins with an explored one."""
+    """Like practice.try_again, but exploring in every other plan: each try begins with an explored one."""
     from failforward.attempts import go_on
     from failforward.practice import cut
 

@@ -9,12 +9,14 @@
 \newenvironment{paperfigure}{\begin{lrbox}{\drawing}\begin{tikzpicture}}{\end{tikzpicture}\end{lrbox}%
   \pdfpagewidth=\dimexpr\wd\drawing+4pt\relax \pdfpageheight=\dimexpr\ht\drawing+\dp\drawing+4pt\relax
   \hoffset=-1in \voffset=-1in \shipout\vbox{\kern2pt\hbox{\kern2pt\usebox\drawing}}}
-\definecolor{ink}{HTML}{1C1C1C}
-\definecolor{soft}{HTML}{6B6B6B}
-\definecolor{line}{HTML}{BDBDBD}
-\definecolor{works}{HTML}{2C66A8}
-\definecolor{fails}{HTML}{C5404F}
-\definecolor{shown}{HTML}{C97F00}
+% The page is dark: there, draw_figures.py defines \dark before it reads this file.
+\ifdefined\dark
+  \definecolor{ink}{HTML}{EDF1F5}\definecolor{paper}{HTML}{0E1722}\definecolor{soft}{HTML}{9AA7B5}\definecolor{line}{HTML}{3A4757}
+  \definecolor{works}{HTML}{6FABEC}\definecolor{fails}{HTML}{F08394}\definecolor{shown}{HTML}{ECBA55}\definecolor{wood}{HTML}{ECBA55}
+\else
+  \definecolor{ink}{HTML}{1C1C1C}\definecolor{paper}{HTML}{FFFFFF}\definecolor{soft}{HTML}{6B6B6B}\definecolor{line}{HTML}{BDBDBD}
+  \definecolor{works}{HTML}{2C66A8}\definecolor{fails}{HTML}{C5404F}\definecolor{shown}{HTML}{C97F00}\definecolor{wood}{HTML}{A9762F}
+\fi
 
 \tikzset{
   every picture/.style={color=ink, line width=0.5pt, >={Stealth[length=1.7mm, width=1.3mm]}},
@@ -23,7 +25,6 @@
   tiny text/.style={font=\fontsize{6.4}{7.4}\selectfont},
   dim/.style={text=soft},
   flow/.style={->, line width=0.6pt, draw=ink},
-  model/.style={draw=ink, fill=black!4, line width=0.6pt, align=center, inner sep=3pt, minimum height=7mm},
   title/.style={anchor=base west, inner sep=0pt, font=\fontsize{9}{10}\selectfont\bfseries},
   photo/.style={inner sep=0pt, outer sep=0pt, anchor=south west},
 }
@@ -31,4 +32,4 @@
 % A value with its 95 % interval. #1 the look, #2 #3 #4 value, low, high as places
 \newcommand{\interval}[4]{%
   \draw[#1, line width=0.9pt] (#3) -- (#4);
-  \fill[#1, draw=white, line width=0.4pt] (#2) circle[radius=0.8mm];}
+  \fill[#1, draw=paper, line width=0.4pt] (#2) circle[radius=0.8mm];}
