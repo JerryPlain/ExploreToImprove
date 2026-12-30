@@ -30,6 +30,8 @@ def over_seeds(values: np.ndarray) -> tuple[float, float, float]:
     """The mean of one value per training and its interval (Student's t): how much of it is the luck of training?"""
     values = np.asarray(values, float)
     z, free = 1.959964, len(values) - 1
+    if not free:
+        return float(values[0]), float("-inf"), float("inf")
     # the 97.5 % point of the t distribution, by its expansion around the normal one
     t = z + (z**3 + z) / (4 * free) + (5 * z**5 + 16 * z**3 + 3 * z) / (96 * free**2)
     t += (3 * z**7 + 19 * z**5 + 17 * z**3 - 15 * z) / (384 * free**3)
