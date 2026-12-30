@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import multiprocessing
 import os
+import sys
+import types
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -135,7 +137,11 @@ _env = None
 
 def _open_scene() -> None:
     global _env
-    os.environ.setdefault("MUJOCO_GL", "disabled")
+    # Nothing is drawn here. But robosuite wants a graphics library (EGL) as soon as it is imported, unless its
+    # private settings say otherwise; without this, it would not start on a machine that has none.
+    sys.modules["robosuite.macros_private"] = settings = types.ModuleType("robosuite.macros_private")
+    settings.MUJOCO_GPU_RENDERING = False
+    os.environ["MUJOCO_GL"] = "disabled"
     os.environ["OMP_NUM_THREADS"] = "1"
     import robosuite
     from robosuite.controllers import load_controller_config

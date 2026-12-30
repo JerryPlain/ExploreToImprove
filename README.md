@@ -210,6 +210,7 @@ What we would do with a policy that still fails, in this order:
 git clone https://github.com/JerryPlain/ExploreToImprove.git && cd ExploreToImprove
 pip install torch --index-url https://download.pytorch.org/whl/cpu    # only if there is no PyTorch yet
 pip install -e ".[dev]"
+sudo apt install libgl1    # only on a server without a display: OpenCV, which robosuite brings along, asks for it
 
 # 200 demonstrations by one person, 53 MB
 curl -LO http://downloads.cs.stanford.edu/downloads/rt_benchmark/square/ph/low_dim_v141.hdf5
