@@ -1,0 +1,5 @@
+# data, results and clones of other projects
+/datasets/
+/runs/
+/runs_debug/
+/third_party/

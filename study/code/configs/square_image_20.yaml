@@ -1,0 +1,58 @@
+# Square (one arm), camera images, 20 demonstrations: SOE's setting (https://arxiv.org/abs/2509.19292).
+#   Used for:  the reproduction and questions 1 to 5.
+#   Settings:  those SOE published for this task in simulation.
+#   Data:      RoboMimic's 200 demonstrations of one skilled person, every 10th of them, 84 x 84 images.
+# Relative paths are relative to the folder that holds configs/.
+task:
+  name: square
+  dataset: datasets/square/ph/image_v141_abs_6drot.hdf5   # scripts/make_dataset.py --task square
+  demonstrations: core_20       # every 10th demonstration (scripts/make_demo_subset.py)
+  horizon: 400                  # episode limit in steps
+  arms: 1
+
+policy:
+  obs:                          # SOE's cameras and the low-dimensional keys of RoboMimic's image setting
+    agentview_image: {shape: [3, 84, 84], type: rgb}
+    robot0_eye_in_hand_image: {shape: [3, 84, 84], type: rgb}
+    robot0_eef_pos: {shape: [3], type: low_dim}
+    robot0_eef_quat: {shape: [4], type: low_dim}
+    robot0_gripper_qpos: {shape: [2], type: low_dim}
+  action_dim: 10                # absolute: 3 position, 6 rotation, 1 gripper (selfimprove/actions.py)
+  chunk: 20                     # actions predicted and executed per decision
+  crop: null                    # SOE crops nothing
+  image_features: 64            # numbers per camera after the image encoder
+  num_inference_steps: 20
+  latent_dim: 16                # SOE's exploration path (0: a plain diffusion policy)
+  latent_hidden_dim: 128
+  down_dims: [512, 1024, 2048]  # width of the denoiser
+  kl_weight: 1.0e-3
+  # Positions go to [-1, 1] by these bounds, the range over all demonstrations (actions.position_bounds).
+  position_min: [-0.226, -0.049, 0.779]
+  position_max: [0.296, 0.313, 1.101]
+
+train:
+  iterations: 10000
+  batch_size: 1024
+  lr: 1.0e-3
+  betas: [0.95, 0.999]
+  weight_decay: 1.0e-6
+  save_every: 2000              # last.pt only, rewritten
+
+explore:
+  soe_scale: 2.0                # alpha in SOE
+  sime_scale: 0.5               # s in SIME
+
+frontier:                       # question 1 (selfimprove/frontier.py); fixed before it ran
+  spacing: 40                   # steps between the moments at which recoverability is measured (2 chunks)
+  tau: 0.2                      # below this success rate, the policy alone basically cannot succeed any more
+  trials: [8, 16, 32]           # attempts per moment, more only while the Wilson interval contains tau
+  perturb_trials: 8             # per moment and way to perturb
+  gate_rescued: 0.10            # the rule: more than this share of the failures is rescued from a step after 0
+
+# Fixed sets of initial states (selfimprove/splits.py), name: [split id, size]. Different ids never share a state.
+splits:
+  debug: [0, 20]                # only to try the code
+  pool: [1, 100]                # practice: scored in every round, and its failures are tried again
+  eval: [2, 200]                # test: never used for data
+
+device: cuda

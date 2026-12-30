@@ -1,0 +1,97 @@
+# Transport (two arms), camera images, 300 demonstrations: UF-OPS's setting (https://arxiv.org/abs/2603.10282).
+#   Used for:  questions 6 to 8.
+#   Settings:  the policy is Diffusion Policy as UF-OPS trains it; what UF-OPS does not say comes from Diffusion
+#              Policy's own settings for images and for this task (https://github.com/real-stanford/diffusion_policy,
+#              commit 5ba07ac). The scorer is UF-OPS's classifier for images.
+#   Data:      RoboMimic's 300 demonstrations of six people of different skill, four cameras, 84 x 84 images.
+#   Differs:   SOE's exploration path is added. It trains only itself, so the policy is the one it would be without.
+# Relative paths are relative to the folder that holds configs/.
+task:
+  name: transport
+  dataset: datasets/transport/mh/image_v141_abs_6drot.hdf5   # scripts/make_dataset.py --task transport --kind mh
+  demonstrations: null          # all 300
+  horizon: 700                  # episode limit in steps
+  arms: 2
+
+policy:
+  obs:                          # SOE's cameras and the low-dimensional keys of RoboMimic's image setting
+    shouldercamera0_image: {shape: [3, 84, 84], type: rgb}
+    shouldercamera1_image: {shape: [3, 84, 84], type: rgb}
+    robot0_eye_in_hand_image: {shape: [3, 84, 84], type: rgb}
+    robot1_eye_in_hand_image: {shape: [3, 84, 84], type: rgb}
+    robot0_eef_pos: {shape: [3], type: low_dim}
+    robot0_eef_quat: {shape: [4], type: low_dim}
+    robot0_gripper_qpos: {shape: [2], type: low_dim}
+    robot1_eef_pos: {shape: [3], type: low_dim}
+    robot1_eef_quat: {shape: [4], type: low_dim}
+    robot1_gripper_qpos: {shape: [2], type: low_dim}
+  action_dim: 20                # absolute, per arm: 3 position, 6 rotation, 1 gripper (selfimprove/actions.py)
+  convention: diffusion_policy  # its windows, absolute targets and normalization (selfimprove/train.py, policy.py)
+  chunk: 16                     # actions predicted per decision, from the first observation step
+  execute: 8                    # actions played per decision, from the current step
+  obs_steps: 2                  # the policy sees two steps
+  crop: [76, 76]                # random crop in training, centre crop otherwise
+  image_features: null          # all 512 features of ResNet-18 per camera: 4 x 512 + 18 = 2066 numbers per step
+  sampler: ddpm                 # 100 denoising steps, variance type fixed_small
+  num_inference_steps: 100
+  latent_dim: 16                # SOE's exploration path
+  latent_hidden_dim: 128
+  down_dims: [512, 1024, 2048]  # width of the denoiser
+  step_embed_dim: 128
+  kl_weight: 1.0e-4
+  # Normalization as in Diffusion Policy: exact ranges over all 300 demonstrations, the held-out ones included.
+  # Actions: positions to [-1, 1] (actions.position_bounds); rotation and gripper stay as they are.
+  position_min: [[-0.4697432816028595, -0.803126335144043, 0.7613542675971985], [-0.31353646516799927, -0.08575183898210526, 0.752685010433197]]
+  position_max: [[0.5154482126235962, 0.14800231158733368, 1.6821402311325073], [0.36795100569725037, 0.6832258701324463, 1.720088243484497]]
+  low_dim_bounds:               # observations: positions and fingers to [-1, 1] (actions.low_dim_bounds), rotations as they are
+    robot0_eef_pos: [[-0.46325671672821045, -0.7981563806533813, 0.7727438807487488], [0.49150457978248596, 0.11423255503177643, 1.6736587285995483]]
+    robot0_gripper_qpos: [[-0.003075570333749056, -0.04273596778512001], [0.04282882437109947, 0.002781301736831665]]
+    robot1_eef_pos: [[-0.2988240718841553, -0.05010879039764404, 0.7667127847671509], [0.3547661602497101, 0.6846309900283813, 1.7157214879989624]]
+    robot1_gripper_qpos: [[-0.0005018945666961372, -0.04317029193043709], [0.040675852447748184, 0.0020094530191272497]]
+
+train:
+  epochs: 150                   # short on purpose: a longer training makes the policy's plans more alike
+  batch_size: 64                # epoch by epoch, the last batch of an epoch is smaller
+  lr: 1.0e-4                    # cosine schedule after the warm-up
+  betas: [0.95, 0.999]
+  weight_decay: 1.0e-6
+  warmup: 500                   # training steps
+  ema: true                     # the policy is the moving average of the trained weights
+  val_ratio: 0.02               # 6 of the 300 demonstrations are never trained on, drawn with this seed
+  val_seed: 42
+  save_every: 20000             # last.pt only, rewritten
+
+scorer:                         # selfimprove/verifier.py; it sees the policy's own observation features, standardized
+  encoder: 64                   # of the observation and of the actions: linear, LayerNorm, GELU, linear, LayerNorm
+  time_embedding: 64            # of the step in the episode
+  trunk: [128, 64]              # two blocks: linear, LayerNorm, activation, with dropout in between
+  trunk_activation: relu
+  encoder_activation: gelu
+  spectral_norm: true           # of all linear layers up to the head
+  encoder_layernorm: true
+  obs_layernorm: true           # the observation goes through a LayerNorm first
+  obs_noise: 0.02               # added after it, in training only
+  dropout_trunk: 0.1
+  dropout_head: 0.5             # before the last linear layer
+  contrastive_weight: 0.1       # loss: cross-entropy + 0.1 x max(0, margin - |z+ - z-|)^2
+  contrastive_margin: 1.0
+  lr: 5.0e-5                    # falls in a straight line to lr_end x lr
+  lr_end: 0.01
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+  batch_size: 1024
+  epochs: 200                   # the epoch with the lowest validation loss is kept
+  val_fraction: 0.2             # of the initial states
+
+explore:
+  soe_scale: 2.0                # alpha in SOE
+  sime_scale: 0.5               # s in SIME
+
+# Fixed sets of initial states (selfimprove/splits.py), name: [split id, size]. Different ids never share a state.
+splits:
+  debug: [0, 20]                # only to try the code
+  pool: [1, 300]                # practice: its failures are tried again
+  eval: [2, 200]                # test: never used for data
+  verifier: [3, 12000]          # the scorer's training episodes, one per state
+
+device: cuda
