@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "failforward"
+version = "0.1.0"
+description = "What makes a robot policy improve from its own failures? Tools to go back into a failed attempt, try again and learn from what works, a small task that runs on a laptop, and the records of a study on RoboMimic."
+readme = "README.md"
+license = "MIT"
+authors = [{name = "Shijie Zhou"}]
+requires-python = ">=3.10"
+keywords = ["robot learning", "imitation learning", "self-improvement", "failure recovery", "diffusion policy", "flow matching", "MuJoCo", "RoboMimic"]
+dependencies = ["numpy>=1.24", "mujoco>=3.3", "torch>=2.4"]
+
+[project.optional-dependencies]
+figures = ["pymupdf>=1.24"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://jerryplain.github.io/FailForward/"
+Repository = "https://github.com/JerryPlain/FailForward"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+failforward = ["*.xml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B905", "E501"]  # the formatter keeps the code short; some texts are long on purpose

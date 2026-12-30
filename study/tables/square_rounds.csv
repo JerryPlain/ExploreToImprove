@@ -1,0 +1,4 @@
+round,scorer_episodes,scorer_successes,scorer_steps,practice_scenes,practice_failures,practice_steps,rescued,retry_steps
+1,6048,3714,2130000,300,110,103286,97,231533
+2,6048,4224,2027947,300,89,98943,78,201664
+3,6048,4353,1994050,300,76,99243,58,261490

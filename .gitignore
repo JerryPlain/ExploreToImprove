@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# what the commands write
+/results/
+MUJOCO_LOG.TXT
+
+# editors and systems
+.DS_Store
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,2215 @@
+{
+ "reproduction": {
+  "title": "Do the published methods work here? (4 training seeds, 200 test scenes)",
+  "square": {
+   "SOE": {
+    "before": {
+     "what": "Square, SOE: success before",
+     "value": 14.8333,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 11.4167,
+     "high": 18.4167
+    },
+    "after": {
+     "what": "Square, SOE: success after one round",
+     "value": 21.875,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 18.1667,
+     "high": 25.7083
+    },
+    "gain": {
+     "what": "Square, SOE: gain",
+     "value": 7.0417,
+     "unit": "points",
+     "table": "reproduction.csv",
+     "low": 4.3333,
+     "high": 9.8333
+    }
+   },
+   "SIME": {
+    "before": {
+     "what": "Square, SIME: success before",
+     "value": 15.5417,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 11.9167,
+     "high": 19.3333
+    },
+    "after": {
+     "what": "Square, SIME: success after one round",
+     "value": 20.125,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 16.5,
+     "high": 24.0
+    },
+    "gain": {
+     "what": "Square, SIME: gain",
+     "value": 4.5833,
+     "unit": "points",
+     "table": "reproduction.csv",
+     "low": 1.749,
+     "high": 7.5
+    }
+   },
+   "DP": {
+    "before": {
+     "what": "Square, DP: success before",
+     "value": 15.5417,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 11.9167,
+     "high": 19.3333
+    },
+    "after": {
+     "what": "Square, DP: success after one round",
+     "value": 16.9167,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 13.5833,
+     "high": 20.4583
+    },
+    "gain": {
+     "what": "Square, DP: gain",
+     "value": 1.375,
+     "unit": "points",
+     "table": "reproduction.csv",
+     "low": -0.8333,
+     "high": 3.5833
+    }
+   },
+   "SOE_minus_DP": {
+    "what": "Square: SOE minus DP after one round",
+    "value": 4.9583,
+    "unit": "points",
+    "table": "reproduction.csv",
+    "low": 2.2083,
+    "high": 7.7094
+   }
+  },
+  "transport": {
+   "SOE": {
+    "before": {
+     "what": "Transport, SOE: success before",
+     "value": 37.7083,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 34.7083,
+     "high": 40.75
+    },
+    "after": {
+     "what": "Transport, SOE: success after one round",
+     "value": 53.875,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 50.8333,
+     "high": 56.7083
+    },
+    "gain": {
+     "what": "Transport, SOE: gain",
+     "value": 16.1667,
+     "unit": "points",
+     "table": "reproduction.csv",
+     "low": 12.8333,
+     "high": 19.5
+    }
+   },
+   "SIME": {
+    "before": {
+     "what": "Transport, SIME: success before",
+     "value": 39.875,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 36.8333,
+     "high": 43.0
+    },
+    "after": {
+     "what": "Transport, SIME: success after one round",
+     "value": 44.3333,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 41.2917,
+     "high": 47.3333
+    },
+    "gain": {
+     "what": "Transport, SIME: gain",
+     "value": 4.4583,
+     "unit": "points",
+     "table": "reproduction.csv",
+     "low": 1.4573,
+     "high": 7.4583
+    }
+   },
+   "DP": {
+    "before": {
+     "what": "Transport, DP: success before",
+     "value": 39.875,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 36.8333,
+     "high": 43.0
+    },
+    "after": {
+     "what": "Transport, DP: success after one round",
+     "value": 51.2083,
+     "unit": "%",
+     "table": "reproduction.csv",
+     "low": 47.7083,
+     "high": 54.7083
+    },
+    "gain": {
+     "what": "Transport, DP: gain",
+     "value": 11.3333,
+     "unit": "points",
+     "table": "reproduction.csv",
+     "low": 8.3333,
+     "high": 14.4167
+    }
+   },
+   "SOE_minus_DP": {
+    "what": "Transport: SOE minus DP after one round",
+    "value": 2.6667,
+    "unit": "points",
+    "table": "reproduction.csv",
+    "low": -0.4583,
+    "high": 5.7917
+   }
+  }
+ },
+ "saved_from_the_middle": {
+  "title": "1. Can a failed attempt still be saved from its middle?",
+  "square": {
+   "saved": {
+    "what": "Square: failures saved by a perturbation after step 0",
+    "value": 27.0,
+    "unit": "of 83",
+    "table": "middle_retries.csv"
+   },
+   "saved_share": {
+    "what": "Square: the same as a share",
+    "value": 32.5301,
+    "unit": "%",
+    "table": "middle_retries.csv",
+    "low": 23.4192,
+    "high": 43.1867
+   },
+   "one_chunk_gain": {
+    "what": "Square: one perturbed chunk minus fresh noise",
+    "value": 3.6333,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 1.186,
+    "high": 6.5951
+   },
+   "one_chunk_gain_checked": {
+    "what": "Square: one perturbed chunk minus fresh noise (measured again)",
+    "value": 3.5643,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 1.0668,
+    "high": 6.539
+   },
+   "to_the_end_gain": {
+    "what": "Square: perturbed to the end minus fresh noise",
+    "value": 4.7628,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 1.8573,
+    "high": 8.2957
+   },
+   "lost_at_step_0": {
+    "what": "Square: lost from step 0",
+    "value": 66.0,
+    "unit": "of 83",
+    "table": "failures.csv"
+   },
+   "lost_midway": {
+    "what": "Square: lost midway",
+    "value": 17.0,
+    "unit": "of 83",
+    "table": "failures.csv"
+   },
+   "lost_midway_share": {
+    "what": "Square: the same as a share",
+    "value": 20.4819,
+    "unit": "%",
+    "table": "failures.csv",
+    "low": 13.1998,
+    "high": 30.3757
+   },
+   "median_point": {
+    "what": "Square: their median point of no return",
+    "value": 60.0,
+    "unit": "steps",
+    "table": "failures.csv"
+   },
+   "start": {
+    "fresh_noise": {
+     "what": "Square: fresh noise, from step 0",
+     "value": 5.6347,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 4.5908,
+     "high": 6.8989
+    },
+    "one_chunk": {
+     "what": "Square: one perturbed chunk, from step 0",
+     "value": 7.3795,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 5.6267,
+     "high": 9.6226
+    },
+    "to_the_end": {
+     "what": "Square: perturbed to the end, from step 0",
+     "value": 5.7229,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 4.1976,
+     "high": 7.7576
+    }
+   },
+   "before": {
+    "fresh_noise": {
+     "what": "Square: fresh noise, just before the point of no return",
+     "value": 23.0,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 17.7093,
+     "high": 29.3084
+    },
+    "one_chunk": {
+     "what": "Square: one perturbed chunk, just before the point of no return",
+     "value": 27.7778,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 21.1121,
+     "high": 35.5983
+    },
+    "to_the_end": {
+     "what": "Square: perturbed to the end, just before the point of no return",
+     "value": 25.6944,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 19.2543,
+     "high": 33.3978
+    }
+   },
+   "after": {
+    "fresh_noise": {
+     "what": "Square: fresh noise, after that point",
+     "value": 0.1282,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 0.0352,
+     "high": 0.4663
+    },
+    "one_chunk": {
+     "what": "Square: one perturbed chunk, after that point",
+     "value": 6.125,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 4.6638,
+     "high": 8.0056
+    },
+    "to_the_end": {
+     "what": "Square: perturbed to the end, after that point",
+     "value": 7.75,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 6.0925,
+     "high": 9.8113
+    }
+   }
+  },
+  "transport": {
+   "saved": {
+    "what": "Transport: failures saved by a perturbation after step 0",
+    "value": 55.0,
+    "unit": "of 61",
+    "table": "middle_retries.csv"
+   },
+   "saved_share": {
+    "what": "Transport: the same as a share",
+    "value": 90.1639,
+    "unit": "%",
+    "table": "middle_retries.csv",
+    "low": 80.1552,
+    "high": 95.4136
+   },
+   "one_chunk_gain": {
+    "what": "Transport: one perturbed chunk minus fresh noise",
+    "value": 13.943,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 10.4208,
+    "high": 17.5506
+   },
+   "one_chunk_gain_checked": {
+    "what": "Transport: one perturbed chunk minus fresh noise (measured again)",
+    "value": 13.2514,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 9.597,
+    "high": 16.9399
+   },
+   "to_the_end_gain": {
+    "what": "Transport: perturbed to the end minus fresh noise",
+    "value": 14.2162,
+    "unit": "points",
+    "table": "middle_retries.csv",
+    "low": 10.4251,
+    "high": 18.0713
+   },
+   "lost_at_step_0": {
+    "what": "Transport: lost from step 0",
+    "value": 12.0,
+    "unit": "of 61",
+    "table": "failures.csv"
+   },
+   "lost_midway": {
+    "what": "Transport: lost midway",
+    "value": 49.0,
+    "unit": "of 61",
+    "table": "failures.csv"
+   },
+   "lost_midway_share": {
+    "what": "Transport: the same as a share",
+    "value": 80.3279,
+    "unit": "%",
+    "table": "failures.csv",
+    "low": 68.6898,
+    "high": 88.3723
+   },
+   "median_point": {
+    "what": "Transport: their median point of no return",
+    "value": 120.0,
+    "unit": "steps",
+    "table": "failures.csv"
+   },
+   "start": {
+    "fresh_noise": {
+     "what": "Transport: fresh noise, from step 0",
+     "value": 19.9176,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 17.9465,
+     "high": 22.047
+    },
+    "one_chunk": {
+     "what": "Transport: one perturbed chunk, from step 0",
+     "value": 31.9672,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 27.9842,
+     "high": 36.232
+    },
+    "to_the_end": {
+     "what": "Transport: perturbed to the end, from step 0",
+     "value": 22.9508,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 19.4397,
+     "high": 26.8845
+    }
+   },
+   "before": {
+    "fresh_noise": {
+     "what": "Transport: fresh noise, just before the point of no return",
+     "value": 25.2381,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 22.4178,
+     "high": 28.2838
+    },
+    "one_chunk": {
+     "what": "Transport: one perturbed chunk, just before the point of no return",
+     "value": 33.1439,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 29.2631,
+     "high": 37.2683
+    },
+    "to_the_end": {
+     "what": "Transport: perturbed to the end, just before the point of no return",
+     "value": 34.0909,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 30.1756,
+     "high": 38.2361
+    }
+   },
+   "after": {
+    "fresh_noise": {
+     "what": "Transport: fresh noise, after that point",
+     "value": 0.6219,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 0.3381,
+     "high": 1.141
+    },
+    "one_chunk": {
+     "what": "Transport: one perturbed chunk, after that point",
+     "value": 18.9773,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 16.5234,
+     "high": 21.7008
+    },
+    "to_the_end": {
+     "what": "Transport: perturbed to the end, after that point",
+     "value": 20.2273,
+     "unit": "%",
+     "table": "middle_retries.csv",
+     "low": 17.7052,
+     "high": 23.0081
+    }
+   }
+  }
+ },
+ "skill_or_luck": {
+  "title": "2. Skill or luck? A stored rescue, tried again in the same state",
+  "square": {
+   "failures": {
+    "what": "Square: failed episodes with a stored rescue",
+    "value": 18.0,
+    "unit": "",
+    "table": "stored_rescues.csv"
+   },
+   "moments": {
+    "what": "Square: moments with a stored rescue",
+    "value": 28.0,
+    "unit": "",
+    "table": "stored_rescues.csv"
+   },
+   "replay": {
+    "what": "Square: stored actions replayed",
+    "value": 87.25,
+    "unit": "%",
+    "table": "stored_rescues.csv",
+    "low": 80.4245,
+    "high": 92.5
+   },
+   "same_latent_noise": {
+    "what": "Square: same latent noise, new sampling",
+    "value": 74.0,
+    "unit": "%",
+    "table": "stored_rescues.csv",
+    "low": 67.4479,
+    "high": 80.5921
+   },
+   "fresh_perturbation": {
+    "what": "Square: a fresh perturbation",
+    "value": 39.9554,
+    "unit": "%",
+    "table": "stored_rescues.csv",
+    "low": 28.8462,
+    "high": 51.2153
+   },
+   "policy_alone": {
+    "what": "Square: the policy alone at the same moments",
+    "value": 9.8214,
+    "unit": "%",
+    "table": "middle_retries.csv",
+    "low": 3.2609,
+    "high": 18.75
+   },
+   "replay_gain": {
+    "what": "Square: stored actions replayed, minus a fresh perturbation",
+    "value": 52.7778,
+    "unit": "points",
+    "table": "stored_rescues.csv",
+    "low": 42.3611,
+    "high": 63.1944
+   },
+   "same_latent_noise_gain": {
+    "what": "Square: same latent noise, new sampling, minus a fresh perturbation",
+    "value": 39.5833,
+    "unit": "points",
+    "table": "stored_rescues.csv",
+    "low": 28.9931,
+    "high": 50.5208
+   }
+  },
+  "transport": {
+   "failures": {
+    "what": "Transport: failed episodes with a stored rescue",
+    "value": 54.0,
+    "unit": "",
+    "table": "stored_rescues.csv"
+   },
+   "moments": {
+    "what": "Transport: moments with a stored rescue",
+    "value": 120.0,
+    "unit": "",
+    "table": "stored_rescues.csv"
+   },
+   "replay": {
+    "what": "Transport: stored actions replayed",
+    "value": 65.6548,
+    "unit": "%",
+    "table": "stored_rescues.csv",
+    "low": 60.5502,
+    "high": 70.7763
+   },
+   "same_latent_noise": {
+    "what": "Transport: same latent noise, new sampling",
+    "value": 54.3452,
+    "unit": "%",
+    "table": "stored_rescues.csv",
+    "low": 47.9392,
+    "high": 60.3685
+   },
+   "fresh_perturbation": {
+    "what": "Transport: a fresh perturbation",
+    "value": 32.6042,
+    "unit": "%",
+    "table": "stored_rescues.csv",
+    "low": 27.7122,
+    "high": 37.8646
+   },
+   "policy_alone": {
+    "what": "Transport: the policy alone at the same moments",
+    "value": 14.375,
+    "unit": "%",
+    "table": "middle_retries.csv",
+    "low": 10.8471,
+    "high": 18.1145
+   },
+   "replay_gain": {
+    "what": "Transport: stored actions replayed, minus a fresh perturbation",
+    "value": 32.6775,
+    "unit": "points",
+    "table": "stored_rescues.csv",
+    "low": 26.7839,
+    "high": 38.8409
+   },
+   "same_latent_noise_gain": {
+    "what": "Transport: same latent noise, new sampling, minus a fresh perturbation",
+    "value": 21.0069,
+    "unit": "points",
+    "table": "stored_rescues.csv",
+    "low": 15.8372,
+    "high": 26.3795
+   }
+  }
+ },
+ "transfer": {
+  "title": "3. Does a rescue transfer to another failure? (Transport)",
+  "moments": {
+   "what": "moments with a similar moment in another failure",
+   "value": 34.0,
+   "unit": "",
+   "table": "borrowed_rescues.csv"
+  },
+  "failures": {
+   "what": "failed episodes they belong to",
+   "value": 24.0,
+   "unit": "",
+   "table": "borrowed_rescues.csv"
+  },
+  "borrowed_gain": {
+   "what": "borrowed rescue minus a fresh perturbation",
+   "value": 0.1736,
+   "unit": "points",
+   "table": "borrowed_rescues.csv",
+   "low": -11.5451,
+   "high": 12.4577
+  },
+  "borrowed_gain_everywhere": {
+   "what": "borrowed rescue minus a fresh perturbation, all 120 moments",
+   "value": 0.0482,
+   "unit": "points",
+   "table": "borrowed_rescues.csv",
+   "low": -5.8548,
+   "high": 6.366
+  },
+  "own_gain": {
+   "what": "the failure's own rescue minus a fresh perturbation, at the similar moments",
+   "value": 13.8455,
+   "unit": "points",
+   "table": "stored_rescues.csv",
+   "low": 3.8618,
+   "high": 24.2622
+  }
+ },
+ "which_rescue": {
+  "title": "4. Can one predict which perturbation will work? (Transport; an AUC of 0.5 is guessing)",
+  "attempts": {
+   "what": "attempts recorded for this question",
+   "value": 14904.0,
+   "unit": "",
+   "table": "four tables"
+  },
+  "states": {
+   "what": "states they start from",
+   "value": 237.0,
+   "unit": "",
+   "table": "rescue_scores.csv"
+  },
+  "states_with_both": {
+   "what": "states with both successes and failures",
+   "value": 166.0,
+   "unit": "",
+   "table": "rescue_scores.csv"
+  },
+  "score_a": {
+   "what": "scorer A: AUC within a state",
+   "value": 0.5249,
+   "unit": "AUC",
+   "table": "rescue_scores.csv",
+   "low": 0.4928,
+   "high": 0.5581
+  },
+  "score_b": {
+   "what": "scorer B: AUC within a state",
+   "value": 0.4683,
+   "unit": "AUC",
+   "table": "rescue_scores.csv",
+   "low": 0.4346,
+   "high": 0.5028
+  },
+  "score_a_ranking": {
+   "what": "scorer A, trained to rank: AUC within a state",
+   "value": 0.5331,
+   "unit": "AUC",
+   "table": "rescue_scores.csv",
+   "low": 0.5021,
+   "high": 0.5642
+  },
+  "score_b_ranking": {
+   "what": "scorer B, trained to rank: AUC within a state",
+   "value": 0.4948,
+   "unit": "AUC",
+   "table": "rescue_scores.csv",
+   "low": 0.4612,
+   "high": 0.5282
+  },
+  "score_a_shuffled": {
+   "what": "scorer A, trained on shuffled outcomes: AUC within a state",
+   "value": 0.4997,
+   "unit": "AUC",
+   "table": "rescue_scores.csv",
+   "low": 0.4643,
+   "high": 0.5354
+  },
+  "score_b_shuffled": {
+   "what": "scorer B, trained on shuffled outcomes: AUC within a state",
+   "value": 0.4835,
+   "unit": "AUC",
+   "table": "rescue_scores.csv",
+   "low": 0.4464,
+   "high": 0.5212
+  },
+  "ceiling_same_latent_noise": {
+   "what": "the best possible scorer that sees the latent noise",
+   "value": 0.8557,
+   "unit": "AUC",
+   "table": "stored_rescues.csv",
+   "low": 0.8042,
+   "high": 0.8924
+  },
+  "ceiling_replay": {
+   "what": "the best possible scorer that sees the actions",
+   "value": 0.92,
+   "unit": "AUC",
+   "table": "stored_rescues.csv",
+   "low": 0.8901,
+   "high": 0.943
+  }
+ },
+ "when_to_step_in": {
+  "title": "5. Can one predict when to step in? (Transport)",
+  "time": {
+   "error": {
+    "what": "average error of the clock alone",
+    "value": 81.3115,
+    "unit": "steps",
+    "table": "guessed_steps.csv",
+    "low": 64.918,
+    "high": 99.3443
+   },
+   "auc": {
+    "what": "is a step past the point? the clock alone",
+    "value": 0.8998,
+    "unit": "AUC",
+    "table": "measured.csv"
+   }
+  },
+  "learned": {
+   "error": {
+    "what": "average error of the learned model",
+    "value": 107.541,
+    "unit": "steps",
+    "table": "guessed_steps.csv",
+    "low": 86.2295,
+    "high": 129.5082
+   },
+   "error_minus_time": {
+    "what": "error of the learned model minus that of the clock",
+    "value": 26.2295,
+    "unit": "steps of error",
+    "table": "guessed_steps.csv",
+    "low": 3.6066,
+    "high": 50.4918
+   },
+   "auc": {
+    "what": "is a step past the point? the learned model (copied, not recomputed)",
+    "value": 0.8599,
+    "unit": "AUC",
+    "table": "quoted.csv"
+   }
+  },
+  "true_state": {
+   "error": {
+    "what": "average error of a model given the simulator state",
+    "value": 116.3934,
+    "unit": "steps",
+    "table": "guessed_steps.csv",
+    "low": 93.4426,
+    "high": 141.3115
+   },
+   "error_minus_time": {
+    "what": "error of a model given the simulator state minus that of the clock",
+    "value": 35.082,
+    "unit": "steps of error",
+    "table": "guessed_steps.csv",
+    "low": 15.082,
+    "high": 56.0656
+   },
+   "auc": {
+    "what": "is a step past the point? a model given the simulator state (copied, not recomputed)",
+    "value": 0.853,
+    "unit": "AUC",
+    "table": "quoted.csv"
+   }
+  }
+ },
+ "picking": {
+  "title": "6/7. Does picking among several candidates with a learned scorer help? (Transport, images)",
+  "base": {
+   "what": "the policy alone",
+   "value": 54.4,
+   "unit": "%",
+   "table": "transport_tests.csv",
+   "low": 50.5,
+   "high": 58.2
+  },
+  "picked": {
+   "what": "the scorer picks 1 of 10 candidates",
+   "value": 65.7,
+   "unit": "%",
+   "table": "transport_tests.csv",
+   "low": 62.2,
+   "high": 69.2
+  },
+  "gain": {
+   "what": "gain from picking",
+   "value": 11.3,
+   "unit": "points",
+   "table": "transport_tests.csv",
+   "low": 7.3,
+   "high": 15.4
+  },
+  "spread_300": {
+   "own": {
+    "what": "spread of the policy's own candidates, 300 demonstrations",
+    "value": 1.287,
+    "unit": "mm",
+    "table": "candidate_spread.csv"
+   },
+   "perturbed": {
+    "what": "spread of SOE's candidates, 300 demonstrations",
+    "value": 8.939,
+    "unit": "mm",
+    "table": "candidate_spread.csv"
+   }
+  },
+  "spread_20": {
+   "own": {
+    "what": "spread of the policy's own candidates, 20 demonstrations",
+    "value": 0.444,
+    "unit": "mm",
+    "table": "candidate_spread.csv"
+   },
+   "perturbed": {
+    "what": "spread of SOE's candidates, 20 demonstrations",
+    "value": 3.1195,
+    "unit": "mm",
+    "table": "candidate_spread.csv"
+   }
+  }
+ },
+ "first_loop": {
+  "title": "8. First closed loop: retry the failures, learn from the rescues (Transport, images)",
+  "failures": {
+   "what": "failures among 300 practice scenes, each retried 10 times",
+   "value": 131.0,
+   "unit": "",
+   "table": "transport_retries.csv"
+  },
+  "retries": {
+   "policy": {
+    "what": "successful retries, the policy alone",
+    "value": 47.9389,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 43.9695,
+    "high": 51.9084
+   },
+   "perturbed": {
+    "what": "successful retries, SOE's perturbation",
+    "value": 31.0687,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 28.3206,
+    "high": 33.8168
+   },
+   "teacher": {
+    "what": "successful retries, policy and scorer",
+    "value": 56.1069,
+    "unit": "%",
+    "table": "transport_retries.csv",
+    "low": 52.0611,
+    "high": 60.0763
+   },
+   "teacher_gain": {
+    "what": "successful retries, policy and scorer minus the policy alone",
+    "value": 8.1679,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": 4.2748,
+    "high": 11.9084
+   },
+   "perturbed_gain": {
+    "what": "successful retries, SOE's perturbation minus the policy alone",
+    "value": -16.8702,
+    "unit": "points",
+    "table": "transport_retries.csv",
+    "low": -21.7557,
+    "high": -12.0611
+   }
+  },
+  "only_teacher": {
+   "what": "failures rescued by policy and scorer only",
+   "value": 6.0,
+   "unit": "of 131",
+   "table": "transport_retries.csv"
+  },
+  "base": {
+   "what": "the policy before",
+   "value": 54.4,
+   "unit": "%",
+   "table": "transport_tests.csv",
+   "low": 50.5,
+   "high": 58.2
+  },
+  "teacher_retries": {
+   "episodes": {
+    "what": "trained on the rescues of policy and scorer: episodes added",
+    "value": 379.0,
+    "unit": "",
+    "table": "transport_retries.csv"
+   },
+   "success": {
+    "what": "trained on the rescues of policy and scorer: test success",
+    "value": 69.9,
+    "unit": "%",
+    "table": "transport_tests.csv",
+    "low": 66.2,
+    "high": 73.4
+   },
+   "gain": {
+    "what": "trained on the rescues of policy and scorer: gain",
+    "value": 15.5,
+    "unit": "points",
+    "table": "transport_tests.csv",
+    "low": 11.2,
+    "high": 19.7
+   }
+  },
+  "own_retries": {
+   "episodes": {
+    "what": "trained on the policy's own rescues: episodes added",
+    "value": 328.0,
+    "unit": "",
+    "table": "transport_retries.csv"
+   },
+   "success": {
+    "what": "trained on the policy's own rescues: test success",
+    "value": 68.9,
+    "unit": "%",
+    "table": "transport_tests.csv",
+    "low": 65.3,
+    "high": 72.5
+   },
+   "gain": {
+    "what": "trained on the policy's own rescues: gain",
+    "value": 14.5,
+    "unit": "points",
+    "table": "transport_tests.csv",
+    "low": 10.1,
+    "high": 18.9025
+   }
+  },
+  "teacher_minus_own": {
+   "what": "the first minus the second",
+   "value": 1.0,
+   "unit": "points",
+   "table": "transport_tests.csv",
+   "low": -3.2,
+   "high": 5.2
+  },
+  "equal_amount": {
+   "success": {
+    "what": "the first with only 328 episodes: test success",
+    "value": 66.2,
+    "unit": "%",
+    "table": "transport_tests.csv",
+    "low": 62.4,
+    "high": 69.9
+   },
+   "teacher_minus_own": {
+    "what": "equal amounts: the first minus the second",
+    "value": -2.7,
+    "unit": "points",
+    "table": "transport_tests.csv",
+    "low": -7.2,
+    "high": 1.7
+   }
+  },
+  "student_minus_picking": {
+   "what": "the retrained policy alone minus the old one with its scorer",
+   "value": 4.2,
+   "unit": "points",
+   "table": "transport_tests.csv",
+   "low": -0.4,
+   "high": 8.7
+  }
+ },
+ "practice": {
+  "title": "12. Rounds of practice (Square, low-dimensional, 60 demonstrations, 3 training seeds)",
+  "base": {
+   "60": {
+    "what": "60 demonstrations: test success",
+    "value": 59.3,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 54.8,
+    "high": 63.7
+   },
+   "144": {
+    "what": "144 demonstrations: test success",
+    "value": 78.1,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 73.8,
+    "high": 82.1
+   },
+   "300": {
+    "what": "300 demonstrations: test success",
+    "value": 83.5,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 79.4,
+    "high": 87.3
+   }
+  },
+  "picking": {
+   "60": {
+    "what": "60 demonstrations: gain from picking 1 of 10 candidates",
+    "value": 7.2,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": 3.0,
+    "high": 11.3
+   },
+   "144": {
+    "what": "144 demonstrations: gain from picking 1 of 10 candidates",
+    "value": 1.8,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": -1.5,
+    "high": 5.1
+   },
+   "300": {
+    "what": "300 demonstrations: gain from picking 1 of 10 candidates",
+    "value": 1.2,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": -1.7,
+    "high": 4.2
+   },
+   "60_twice": {
+    "what": "60 demonstrations: the same with 10 instead of 5 episodes per scene",
+    "value": 5.75,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": 2.15,
+    "high": 9.2
+   }
+  },
+  "success_by_epoch": {
+   "50": {
+    "what": "300 demonstrations, 50 epochs: test success",
+    "value": 61.7,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 58.3,
+    "high": 65.1
+   },
+   "100": {
+    "what": "300 demonstrations, 100 epochs: test success",
+    "value": 76.6,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 73.5,
+    "high": 79.6
+   },
+   "150": {
+    "what": "300 demonstrations, 150 epochs: test success",
+    "value": 81.2,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 78.1,
+    "high": 84.1
+   },
+   "200": {
+    "what": "300 demonstrations, 200 epochs: test success",
+    "value": 83.2,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 80.1,
+    "high": 86.1
+   },
+   "250": {
+    "what": "300 demonstrations, 250 epochs: test success",
+    "value": 83.2,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 79.6,
+    "high": 86.5
+   },
+   "300": {
+    "what": "300 demonstrations, 300 epochs: test success",
+    "value": 81.9,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 78.1975,
+    "high": 85.5
+   },
+   "350": {
+    "what": "300 demonstrations, 350 epochs: test success",
+    "value": 83.5,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 79.4,
+    "high": 87.3
+   }
+  },
+  "spread_by_epoch": {
+   "50": {
+    "what": "144 demonstrations, 50 epochs: spread of the candidates (copied)",
+    "value": 15.4,
+    "unit": "mm",
+    "table": "quoted.csv"
+   },
+   "100": {
+    "what": "144 demonstrations, 100 epochs: spread of the candidates (copied)",
+    "value": 10.9,
+    "unit": "mm",
+    "table": "quoted.csv"
+   },
+   "150": {
+    "what": "144 demonstrations, 150 epochs: spread of the candidates (copied)",
+    "value": 7.6,
+    "unit": "mm",
+    "table": "quoted.csv"
+   },
+   "200": {
+    "what": "144 demonstrations, 200 epochs: spread of the candidates (copied)",
+    "value": 5.6,
+    "unit": "mm",
+    "table": "quoted.csv"
+   },
+   "250": {
+    "what": "144 demonstrations, 250 epochs: spread of the candidates (copied)",
+    "value": 4.1,
+    "unit": "mm",
+    "table": "quoted.csv"
+   },
+   "300": {
+    "what": "144 demonstrations, 300 epochs: spread of the candidates (copied)",
+    "value": 3.1,
+    "unit": "mm",
+    "table": "quoted.csv"
+   },
+   "350": {
+    "what": "144 demonstrations, 350 epochs: spread of the candidates (copied)",
+    "value": 2.6,
+    "unit": "mm",
+    "table": "quoted.csv"
+   }
+  },
+  "per_try": {
+   "policy": {
+    "what": "round 1, successful tries, policy alone",
+    "value": 39.1818,
+    "unit": "%",
+    "table": "square_retries.csv",
+    "low": 34.0455,
+    "high": 44.5455
+   },
+   "teacher": {
+    "what": "round 1, successful tries, policy and scorer",
+    "value": 48.0909,
+    "unit": "%",
+    "table": "square_retries.csv",
+    "low": 42.1364,
+    "high": 54.1818
+   },
+   "gain": {
+    "what": "round 1, successful tries, difference",
+    "value": 8.9091,
+    "unit": "points",
+    "table": "square_retries.csv",
+    "low": 4.0909,
+    "high": 13.8182
+   }
+  },
+  "rescued_within": {
+   "policy": {
+    "1": {
+     "what": "round 1, failures rescued within 1 try, policy alone",
+     "value": 43.1,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 37.45,
+     "high": 49.0
+    },
+    "2": {
+     "what": "round 1, failures rescued within 2 tries, policy alone",
+     "value": 61.4684,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 54.3732,
+     "high": 68.7528
+    },
+    "5": {
+     "what": "round 1, failures rescued within 5 tries, policy alone",
+     "value": 79.6401,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 71.6534,
+     "high": 87.4613
+    },
+    "10": {
+     "what": "round 1, failures rescued within 10 tries, policy alone",
+     "value": 86.8139,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 78.9414,
+     "high": 94.2612
+    },
+    "20": {
+     "what": "round 1, failures rescued within 20 tries, policy alone",
+     "value": 92.0,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 84.0,
+     "high": 99.0
+    }
+   },
+   "teacher": {
+    "1": {
+     "what": "round 1, failures rescued within 1 try, policy and scorer",
+     "value": 52.9,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 46.35,
+     "high": 59.6
+    },
+    "2": {
+     "what": "round 1, failures rescued within 2 tries, policy and scorer",
+     "value": 69.9211,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 62.6311,
+     "high": 77.2107
+    },
+    "5": {
+     "what": "round 1, failures rescued within 5 tries, policy and scorer",
+     "value": 85.6616,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 78.2952,
+     "high": 92.6765
+    },
+    "10": {
+     "what": "round 1, failures rescued within 10 tries, policy and scorer",
+     "value": 92.2108,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 85.213,
+     "high": 98.7076
+    },
+    "20": {
+     "what": "round 1, failures rescued within 20 tries, policy and scorer",
+     "value": 97.0,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 90.0,
+     "high": 103.0
+    }
+   }
+  },
+  "rescued_within_projected": {
+   "policy": {
+    "1": {
+     "what": "round 1, failures rescued within 1 try, policy alone (projected from the rates)",
+     "value": 43.1,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 37.45,
+     "high": 49.0
+    },
+    "2": {
+     "what": "round 1, failures rescued within 2 tries, policy alone (projected from the rates)",
+     "value": 60.55,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 53.51,
+     "high": 67.7503
+    },
+    "5": {
+     "what": "round 1, failures rescued within 5 tries, policy alone (projected from the rates)",
+     "value": 77.8892,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 70.0154,
+     "high": 85.7048
+    },
+    "10": {
+     "what": "round 1, failures rescued within 10 tries, policy alone (projected from the rates)",
+     "value": 84.8111,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 76.9011,
+     "high": 92.3824
+    },
+    "20": {
+     "what": "round 1, failures rescued within 20 tries, policy alone (projected from the rates)",
+     "value": 88.6912,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 80.8431,
+     "high": 95.9481
+    }
+   },
+   "teacher": {
+    "1": {
+     "what": "round 1, failures rescued within 1 try, policy and scorer (projected from the rates)",
+     "value": 52.9,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 46.35,
+     "high": 59.6
+    },
+    "2": {
+     "what": "round 1, failures rescued within 2 tries, policy and scorer (projected from the rates)",
+     "value": 69.07,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 61.8399,
+     "high": 76.3376
+    },
+    "5": {
+     "what": "round 1, failures rescued within 5 tries, policy and scorer (projected from the rates)",
+     "value": 84.1355,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 76.7945,
+     "high": 91.191
+    },
+    "10": {
+     "what": "round 1, failures rescued within 10 tries, policy and scorer (projected from the rates)",
+     "value": 90.3422,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 83.1899,
+     "high": 96.9612
+    },
+    "20": {
+     "what": "round 1, failures rescued within 20 tries, policy and scorer (projected from the rates)",
+     "value": 93.9389,
+     "unit": "of 110",
+     "table": "square_retries.csv",
+     "low": 87.061,
+     "high": 100.2159
+    }
+   }
+  },
+  "never_rescued": {
+   "what": "round 1, failures that none of the 40 tries rescues",
+   "value": 8.0,
+   "unit": "of 110",
+   "table": "square_retries.csv"
+  },
+  "only_teacher": {
+   "first_ten": {
+    "what": "round 1, rescued by policy and scorer only, first ten tries",
+    "value": 13.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   },
+   "second_ten": {
+    "what": "round 1, rescued by policy and scorer only, second ten tries",
+    "value": 7.0,
+    "unit": "of 110",
+    "table": "square_retries.csv"
+   }
+  },
+  "rounds": {
+   "0": {
+    "success": {
+     "what": "before practice: test success",
+     "value": 59.3,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 54.8,
+     "high": 63.7
+    },
+    "with_scorer": {
+     "what": "before practice: test success of policy and scorer (seed 233)",
+     "value": 66.5,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 61.8,
+     "high": 71.1
+    },
+    "lead": {
+     "what": "before practice: lead of policy and scorer over the policy (seed 233)",
+     "value": 7.2,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 3.0,
+     "high": 11.3
+    },
+    "spread": {
+     "what": "before practice: spread of the policy's candidates",
+     "value": 2.4885,
+     "unit": "mm",
+     "table": "candidate_spread.csv"
+    },
+    "steps": {
+     "what": "before practice: simulator steps so far",
+     "value": 0.0,
+     "unit": "steps",
+     "table": "square_rounds.csv"
+    },
+    "failures": {
+     "what": "before practice: failures on 300 new practice scenes",
+     "value": 110.0,
+     "unit": "of 300",
+     "table": "square_rounds.csv"
+    },
+    "rescued": {
+     "what": "before practice: rescued within 20 tries by policy and scorer",
+     "value": 97.0,
+     "unit": "of 110",
+     "table": "square_retries.csv"
+    }
+   },
+   "1": {
+    "success": {
+     "what": "after round 1: test success",
+     "value": 71.1333,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 66.6325,
+     "high": 75.4
+    },
+    "seeds": {
+     "233": {
+      "what": "after round 1: training seed 233",
+      "value": 71.2,
+      "unit": "%",
+      "table": "square_tests.csv"
+     },
+     "234": {
+      "what": "after round 1: training seed 234",
+      "value": 69.9,
+      "unit": "%",
+      "table": "square_tests.csv"
+     },
+     "235": {
+      "what": "after round 1: training seed 235",
+      "value": 72.3,
+      "unit": "%",
+      "table": "square_tests.csv"
+     }
+    },
+    "gain": {
+     "what": "round 1: gain",
+     "value": 11.8333,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 7.9333,
+     "high": 15.6667
+    },
+    "gain_on_scorer_scenes": {
+     "what": "round 1: gain on the scorer's 6,048 scenes (one seed)",
+     "value": 8.4325,
+     "unit": "points",
+     "table": "square_scorer_scenes.csv",
+     "low": 6.9775,
+     "high": 9.9041
+    },
+    "with_scorer": {
+     "what": "after round 1: test success of policy and scorer (seed 233)",
+     "value": 74.1,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 69.4,
+     "high": 78.5
+    },
+    "lead": {
+     "what": "after round 1: lead of policy and scorer over the policy (seed 233)",
+     "value": 2.9,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -0.2,
+     "high": 6.0
+    },
+    "spread": {
+     "what": "after round 1: spread of the policy's candidates",
+     "value": 1.4735,
+     "unit": "mm",
+     "table": "candidate_spread.csv"
+    },
+    "steps": {
+     "what": "after round 1: simulator steps so far",
+     "value": 2464819.0,
+     "unit": "steps",
+     "table": "square_rounds.csv"
+    },
+    "failures": {
+     "what": "after round 1: failures on 300 new practice scenes",
+     "value": 89.0,
+     "unit": "of 300",
+     "table": "square_rounds.csv"
+    },
+    "rescued": {
+     "what": "after round 1: rescued within 20 tries by policy and scorer",
+     "value": 78.0,
+     "unit": "of 89",
+     "table": "square_retries.csv"
+    }
+   },
+   "2": {
+    "success": {
+     "what": "after round 2: test success",
+     "value": 73.1667,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 68.8,
+     "high": 77.3333
+    },
+    "seeds": {
+     "233": {
+      "what": "after round 2: training seed 233",
+      "value": 73.8,
+      "unit": "%",
+      "table": "square_tests.csv"
+     },
+     "234": {
+      "what": "after round 2: training seed 234",
+      "value": 72.1,
+      "unit": "%",
+      "table": "square_tests.csv"
+     },
+     "235": {
+      "what": "after round 2: training seed 235",
+      "value": 73.6,
+      "unit": "%",
+      "table": "square_tests.csv"
+     }
+    },
+    "gain": {
+     "what": "round 2: gain",
+     "value": 2.0333,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -0.6,
+     "high": 4.6
+    },
+    "gain_on_scorer_scenes": {
+     "what": "round 2: gain on the scorer's 6,048 scenes (one seed)",
+     "value": 2.1329,
+     "unit": "points",
+     "table": "square_scorer_scenes.csv",
+     "low": 0.8433,
+     "high": 3.4061
+    },
+    "with_scorer": {
+     "what": "after round 2: test success of policy and scorer (seed 233)",
+     "value": 77.2,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 72.4,
+     "high": 81.7
+    },
+    "lead": {
+     "what": "after round 2: lead of policy and scorer over the policy (seed 233)",
+     "value": 3.4,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": 0.2,
+     "high": 6.6
+    },
+    "spread": {
+     "what": "after round 2: spread of the policy's candidates",
+     "value": 1.1202,
+     "unit": "mm",
+     "table": "candidate_spread.csv"
+    },
+    "steps": {
+     "what": "after round 2: simulator steps so far",
+     "value": 4793373.0,
+     "unit": "steps",
+     "table": "square_rounds.csv"
+    },
+    "failures": {
+     "what": "after round 2: failures on 300 new practice scenes",
+     "value": 76.0,
+     "unit": "of 300",
+     "table": "square_rounds.csv"
+    },
+    "rescued": {
+     "what": "after round 2: rescued within 20 tries by policy and scorer",
+     "value": 58.0,
+     "unit": "of 76",
+     "table": "square_retries.csv"
+    }
+   },
+   "3": {
+    "success": {
+     "what": "after round 3: test success",
+     "value": 73.6,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 69.0333,
+     "high": 78.0
+    },
+    "seeds": {
+     "233": {
+      "what": "after round 3: training seed 233",
+      "value": 72.1,
+      "unit": "%",
+      "table": "square_tests.csv"
+     },
+     "234": {
+      "what": "after round 3: training seed 234",
+      "value": 74.8,
+      "unit": "%",
+      "table": "square_tests.csv"
+     },
+     "235": {
+      "what": "after round 3: training seed 235",
+      "value": 73.9,
+      "unit": "%",
+      "table": "square_tests.csv"
+     }
+    },
+    "gain": {
+     "what": "round 3: gain",
+     "value": 0.4333,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -1.6667,
+     "high": 2.5
+    },
+    "gain_on_scorer_scenes": {
+     "what": "round 3: gain on the scorer's 6,048 scenes (one seed)",
+     "value": 0.2315,
+     "unit": "points",
+     "table": "square_scorer_scenes.csv",
+     "low": -1.0086,
+     "high": 1.455
+    },
+    "with_scorer": {
+     "what": "after round 3: test success of policy and scorer (seed 233)",
+     "value": 73.6,
+     "unit": "%",
+     "table": "square_tests.csv",
+     "low": 68.6,
+     "high": 78.5
+    },
+    "lead": {
+     "what": "after round 3: lead of policy and scorer over the policy (seed 233)",
+     "value": 1.5,
+     "unit": "points",
+     "table": "square_tests.csv",
+     "low": -1.3,
+     "high": 4.4
+    },
+    "spread": {
+     "what": "after round 3: spread of the policy's candidates",
+     "value": 1.0287,
+     "unit": "mm",
+     "table": "candidate_spread.csv"
+    },
+    "steps": {
+     "what": "after round 3: simulator steps so far",
+     "value": 7148156.0,
+     "unit": "steps",
+     "table": "square_rounds.csv"
+    }
+   }
+  },
+  "new_scorer_minus_old": {
+   "what": "round 3, successful tries: the new scorer minus the one of the round before",
+   "value": 0.4605,
+   "unit": "points",
+   "table": "square_retries.csv",
+   "low": -2.5,
+   "high": 3.4211
+  },
+  "difficulty": {
+   "hard": {
+    "what": "round 1: gain on the 43 hard test scenes",
+    "value": 15.969,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": 6.2016,
+    "high": 26.2016
+   },
+   "medium": {
+    "what": "round 1: gain on the 55 medium test scenes",
+    "value": 18.6667,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": 10.9091,
+    "high": 26.1818
+   },
+   "easy": {
+    "what": "round 1: gain on the 102 easy test scenes",
+    "value": 6.4052,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": 1.8954,
+    "high": 10.9804
+   }
+  },
+  "plain": {
+   "success": {
+    "what": "plain retries, no scorer: test success",
+    "value": 68.9667,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 64.5,
+    "high": 73.2333
+   },
+   "gain": {
+    "what": "plain retries, no scorer: gain",
+    "value": 9.6667,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": 5.5667,
+    "high": 13.8
+   },
+   "scorer_minus_plain": {
+    "what": "round 1: with scorer minus plain retries",
+    "value": 2.1667,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": -1.6667,
+    "high": 5.9
+   },
+   "episodes": {
+    "policy": {
+     "what": "round 1, plain retries: rescues to learn from",
+     "value": 92.0,
+     "unit": "",
+     "table": "square_retries.csv"
+    },
+    "teacher": {
+     "what": "round 1, with scorer: rescues to learn from",
+     "value": 97.0,
+     "unit": "",
+     "table": "square_retries.csv"
+    }
+   },
+   "steps": {
+    "policy": {
+     "what": "round 1, plain retries: simulator steps of the retries",
+     "value": 309113.0,
+     "unit": "steps",
+     "table": "square_retries.csv"
+    },
+    "teacher": {
+     "what": "round 1, with scorer: simulator steps of the retries",
+     "value": 231533.0,
+     "unit": "steps",
+     "table": "square_retries.csv"
+    },
+    "scorer": {
+     "what": "round 1: simulator steps to train the scorer",
+     "value": 2130000.0,
+     "unit": "steps",
+     "table": "square_rounds.csv"
+    }
+   }
+  }
+ },
+ "value_credit": {
+  "title": "13. Credit for the good parts of failed attempts (Square, the same attempts as the plain retries)",
+  "credit_1": {
+   "success": {
+    "what": "good = the value rises: test success",
+    "value": 63.0,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 58.4,
+    "high": 67.5667
+   },
+   "minus_plain": {
+    "what": "good = the value rises: minus plain retries",
+    "value": -5.9667,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": -9.5,
+    "high": -2.5667
+   },
+   "good_from_failures": {
+    "what": "good = the value rises: good segments that come from failed attempts",
+    "value": 87.4102,
+    "unit": "%",
+    "table": "credited_segments.csv",
+    "low": 82.7496,
+    "high": 90.5525
+   }
+  },
+  "credit_2": {
+   "success": {
+    "what": "good = the value rises clearly: test success",
+    "value": 61.2667,
+    "unit": "%",
+    "table": "square_tests.csv",
+    "low": 56.6333,
+    "high": 65.9675
+   },
+   "minus_plain": {
+    "what": "good = the value rises clearly: minus plain retries",
+    "value": -7.7,
+    "unit": "points",
+    "table": "square_tests.csv",
+    "low": -11.1667,
+    "high": -4.3
+   },
+   "good_from_failures": {
+    "what": "good = the value rises clearly: good segments that come from failed attempts",
+    "value": 70.4343,
+    "unit": "%",
+    "table": "credited_segments.csv",
+    "low": 62.3485,
+    "high": 76.6209
+   }
+  },
+  "segments_from_failures": {
+   "what": "for comparison: all segments that come from failed attempts",
+   "value": 91.0442,
+   "unit": "%",
+   "table": "credited_segments.csv",
+   "low": 87.5431,
+   "high": 93.352
+  },
+  "auc_by_step": {
+   "0": {
+    "what": "value model at step 0: tells later success from later failure",
+    "value": 0.5119,
+    "unit": "AUC",
+    "table": "value_by_step.csv",
+    "low": 0.4772,
+    "high": 0.5476
+   },
+   "96": {
+    "what": "value model at step 96: tells later success from later failure",
+    "value": 0.6262,
+    "unit": "AUC",
+    "table": "value_by_step.csv",
+    "low": 0.5825,
+    "high": 0.669
+   },
+   "160": {
+    "what": "value model at step 160: tells later success from later failure",
+    "value": 0.7393,
+    "unit": "AUC",
+    "table": "value_by_step.csv",
+    "low": 0.6965,
+    "high": 0.7799
+   },
+   "224": {
+    "what": "value model at step 224: tells later success from later failure",
+    "value": 0.8615,
+    "unit": "AUC",
+    "table": "value_by_step.csv",
+    "low": 0.8327,
+    "high": 0.8887
+   },
+   "288": {
+    "what": "value model at step 288: tells later success from later failure",
+    "value": 0.8839,
+    "unit": "AUC",
+    "table": "value_by_step.csv",
+    "low": 0.8487,
+    "high": 0.9163
+   },
+   "352": {
+    "what": "value model at step 352: tells later success from later failure",
+    "value": 0.9033,
+    "unit": "AUC",
+    "table": "value_by_step.csv",
+    "low": 0.8695,
+    "high": 0.9328
+   },
+   "416": {
+    "what": "value model at step 416: tells later success from later failure",
+    "value": 0.9286,
+    "unit": "AUC",
+    "table": "value_by_step.csv",
+    "low": 0.8938,
+    "high": 0.9587
+   }
+  },
+  "auc_curve": {
+   "step": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96,
+    104,
+    112,
+    120,
+    128,
+    136,
+    144,
+    152,
+    160,
+    168,
+    176,
+    184,
+    192,
+    200,
+    208,
+    216,
+    224,
+    232,
+    240,
+    248,
+    256,
+    264,
+    272,
+    280,
+    288,
+    296,
+    304,
+    312,
+    320,
+    328,
+    336,
+    344,
+    352,
+    360,
+    368,
+    376,
+    384,
+    392,
+    400,
+    408,
+    416,
+    424,
+    432,
+    440,
+    448,
+    456,
+    464,
+    472,
+    480,
+    488,
+    496
+   ],
+   "auc": [
+    0.5119,
+    0.4996,
+    0.5365,
+    0.5447,
+    0.5062,
+    0.5148,
+    0.526,
+    0.5521,
+    0.5562,
+    0.5974,
+    0.6036,
+    0.6187,
+    0.6262,
+    0.6623,
+    0.6772,
+    0.6947,
+    0.6803,
+    0.6893,
+    0.7112,
+    0.7436,
+    0.7393,
+    0.7754,
+    0.7748,
+    0.7849,
+    0.8036,
+    0.8213,
+    0.8311,
+    0.8478,
+    0.8615,
+    0.8734,
+    0.8759,
+    0.8836,
+    0.879,
+    0.8767,
+    0.8809,
+    0.8851,
+    0.8839,
+    0.8845,
+    0.8922,
+    0.8891,
+    0.8888,
+    0.8964,
+    0.8899,
+    0.8914,
+    0.9033,
+    0.9018,
+    0.8918,
+    0.9049,
+    0.9122,
+    0.922,
+    0.9166,
+    0.9221,
+    0.9286,
+    0.941,
+    0.9414,
+    0.9522,
+    0.942,
+    0.9531,
+    0.9441,
+    0.934,
+    0.9344,
+    0.9357,
+    0.7929
+   ],
+   "low": [
+    0.4772,
+    0.4649,
+    0.5014,
+    0.5093,
+    0.4662,
+    0.4728,
+    0.48,
+    0.5157,
+    0.5174,
+    0.5597,
+    0.5646,
+    0.5762,
+    0.5825,
+    0.6226,
+    0.637,
+    0.6535,
+    0.6356,
+    0.646,
+    0.6692,
+    0.7051,
+    0.6965,
+    0.7382,
+    0.7398,
+    0.7481,
+    0.7708,
+    0.7886,
+    0.8,
+    0.8158,
+    0.8327,
+    0.8474,
+    0.8463,
+    0.8566,
+    0.8456,
+    0.8426,
+    0.8476,
+    0.8506,
+    0.8487,
+    0.8449,
+    0.8564,
+    0.8545,
+    0.854,
+    0.863,
+    0.8552,
+    0.8567,
+    0.8695,
+    0.8633,
+    0.8501,
+    0.8595,
+    0.8804,
+    0.8916,
+    0.8766,
+    0.8843,
+    0.8938,
+    0.9142,
+    0.903,
+    0.9323,
+    0.913,
+    0.9221,
+    0.8987,
+    0.8704,
+    0.8773,
+    0.8857,
+    0.5857
+   ],
+   "high": [
+    0.5476,
+    0.5328,
+    0.572,
+    0.5823,
+    0.5456,
+    0.5574,
+    0.5697,
+    0.5884,
+    0.5945,
+    0.6345,
+    0.6424,
+    0.6608,
+    0.669,
+    0.7005,
+    0.7167,
+    0.7345,
+    0.7235,
+    0.7315,
+    0.7516,
+    0.7808,
+    0.7799,
+    0.8105,
+    0.8083,
+    0.8192,
+    0.8347,
+    0.8526,
+    0.8607,
+    0.8779,
+    0.8887,
+    0.8988,
+    0.9035,
+    0.9085,
+    0.9088,
+    0.9061,
+    0.9106,
+    0.9149,
+    0.9163,
+    0.9191,
+    0.924,
+    0.9205,
+    0.9198,
+    0.9262,
+    0.9218,
+    0.9213,
+    0.9328,
+    0.9348,
+    0.9279,
+    0.9421,
+    0.9412,
+    0.9494,
+    0.9493,
+    0.9544,
+    0.9587,
+    0.9651,
+    0.9709,
+    0.9704,
+    0.967,
+    0.9786,
+    0.9787,
+    0.9793,
+    0.9782,
+    0.98,
+    1.0
+   ],
+   "scenes": [
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    92,
+    91,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    89,
+    89,
+    89,
+    86,
+    85,
+    84,
+    83,
+    83,
+    82,
+    80,
+    78,
+    74,
+    72,
+    71,
+    69,
+    65,
+    62,
+    61,
+    58,
+    56,
+    54,
+    51,
+    47,
+    45,
+    43,
+    38,
+    34,
+    25,
+    22,
+    19,
+    10,
+    4
+   ]
+  }
+ }
+}
