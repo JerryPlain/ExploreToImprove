@@ -55,7 +55,7 @@
             </div>
             <div>
               <dt>Outcome</dt>
-              <dd>One round of plain retries brings <b>10 to 15 points</b>, and nothing cleverer beats it. Then it dries up. From there on, <b>who solves the scene</b> counts most: somebody has to show it.</dd>
+              <dd>One round of plain retries brings <b>10 to 15 points</b> to a robot that solves half of the scenes. Only before that, exploration does better. Then it dries up, and <b>who solves the scene</b> counts most: somebody has to show it.</dd>
             </div>
           </dl>
         </div>
@@ -142,7 +142,7 @@
           <p class="part__line">Each is measured against the simplest thing one could do instead. The dot is the effect in points of success, and the line holds it with 95 % certainty.</p>
           <div class="ideas" id="ideas-list"></div>
           <p class="fine">
-            Square (one arm puts a nut on a peg) and Transport (two arms hand over a hammer) come from RoboMimic. The rule for each idea was written down before its runs; only the last row about Square was compared afterwards.
+            Square (one arm puts a nut on a peg) and Transport (two arms hand over a hammer) come from RoboMimic. The rule for each idea was written down before its runs, with two exceptions: SOE after 20 demonstrations repeats the published method, and &ldquo;Square, other scenes&rdquo; was compared afterwards.
             <a href="https://github.com/JerryPlain/FailForward/blob/main/study/README.md">All rules, tables and numbers</a>
           </p>
         </section>
@@ -200,7 +200,7 @@
               <img src="assets/how-ideas.webp" width="900" height="560" loading="lazy" alt="Three small drawings. SOE: ways close to one that was shown. Verifier: ten plans from one point, one of them chosen. Credit: a way that misses the peg, its first part marked as good." />
               <div>
                 <h3>Cleverer: three ideas on top</h3>
-                <p><a href="https://arxiv.org/abs/2509.19292"><b>SOE</b></a> explores close to what was shown. After 20 demonstrations, one such step saves a failure more often than a plain new try, by 4 and 14 points. After 300, it disturbs more than it finds: 17 points fewer of the retries work.</p>
+                <p><a href="https://arxiv.org/abs/2509.19292"><b>SOE</b></a> explores close to what was shown. After 20 demonstrations, one such step saves a failure more often than a plain new try, by 4 and 14 points, and a round of practice with it is 5 points better on Square. After 300, it disturbs more than it finds: 17 points fewer of the retries work.</p>
                 <p>A <a href="https://arxiv.org/abs/2603.10282"><b>verifier</b></a> has learned which plans succeed, and picks one of ten. While the robot acts, that brings 7 to 11 points. As lessons, its rescues are no better than plain ones.</p>
                 <p><b>Credit</b> does not throw failed tries away. A value network finds the parts where success became more likely, and the policy learns from these, too. The robot gets 6 points worse.</p>
               </div>

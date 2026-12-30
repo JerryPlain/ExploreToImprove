@@ -62,7 +62,7 @@ interval is on that side.
 
 | Question | Rule fixed beforehand | Met? | What came out |
 |---|---|---|---|
-| Do the published methods work here? | none, a check | | Square, one round: SOE 14.8 to 21.9 %, SIME 15.5 to 20.1 %, plain diffusion policy (DP) 15.5 to 16.9 %. Transport: SOE 37.7 to 53.9 %, SIME 39.9 to 44.3 %, DP 39.9 to 51.2 %. |
+| Do the published methods work here? | none, a check | | Square, one round: SOE 14.8 to 21.9 %, SIME 15.5 to 20.1 %, plain diffusion policy (DP) 15.5 to 16.9 %. Transport: SOE 37.7 to 53.9 %, SIME 39.9 to 44.3 %, DP 39.9 to 51.2 %. After that round, SOE is 5.0 points [+2.2, +7.7] better than DP on Square, and not surely better on Transport: +2.7 points [-0.5, +5.8]. |
 | 1. Can a failed attempt still be saved from its middle? | A perturbation after step 0 saves surely more than 10 % of the failures. | yes, both tasks | Square 32.5 % [23.4, 43.2], Transport 90.2 % [80.2, 95.4] |
 | | One perturbed chunk is surely better than fresh noise at the same moments. | yes, both tasks | Square +3.6 points [+1.2, +6.6], Transport +13.9 points [+10.4, +17.6] |
 | 2. Skill or luck? | The stored actions of a rescue, replayed in the same state, are surely better than a fresh perturbation. | yes, both tasks | Square +52.8 points [+42.4, +63.2], Transport +32.7 points [+26.8, +38.8] |

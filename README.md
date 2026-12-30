@@ -24,8 +24,9 @@ Many methods promise that: better exploration, a learned verifier, credit for th
 
 1. **Failures can be saved, and a rescue is no luck.** Other actions for one second save 33 % of the failures on one task and 90 % on the other. The same rescue in the same place works again.
 2. **But a rescue belongs to its place.** In a similar failure it is worth nothing, and no network could tell beforehand which one will work.
-3. **So let the robot practise, as simply as possible.** It tries each failure again until it works, adds that episode to its lessons and learns from all of them. One round brings
-   10 to 15 points on all three tasks. Nothing cleverer was better.
+3. **So let the robot practise, as simply as possible.** It tries each failure again until it works, adds that episode to its lessons and learns from all of them. Where it already solves
+   about half of the scenes, one round brings 10 to 15 points, and nothing cleverer was better. Exploration pays earlier: after only 20 demonstrations on Square,
+   [SOE](https://arxiv.org/abs/2509.19292) brought 7 points and plain retries 1.
 4. **After one round it dries up.** Rounds two and three bring 0 to 3 points.
 5. **From then on it counts who solves the scenes.** The same scenes lead to 70 % success when the robot has solved them itself, and to 88 % when a demonstrator has shown them.
 
@@ -89,7 +90,9 @@ Every cleverer idea is measured against it:
 | | | small task | **+2.7** [0.5, 5.0] |
 | A learned verifier picks the actions of the retries | plain retries | Square | +2.2 [−1.7, 5.9] |
 | | | Transport | +1.0 [−3.2, 5.2] |
-| SOE's exploration in every step of the retries | plain retries | Transport | **−16.9** [−21.8, −12.1] of the retries work |
+| SOE's exploration in every step of the retries, after 20 demonstrations | plain retries | Square | **+5.0** [2.2, 7.7] |
+| | | Transport | +2.7 [−0.5, 5.8] |
+| The same after 300 demonstrations | plain retries | Transport | **−16.9** [−21.8, −12.1] of the retries work |
 | Learn also from the good parts of failed tries | plain retries | Square | **−6.0** [−9.5, −2.6] |
 | Practise on failures | as many episodes of scenes it had solved | small task | −3.3 [−8.1, 1.5] |
 | Shown by a demonstrator | solved by the robot itself, same scenes | small task | **+17.5** [10.6, 24.5] |
@@ -99,6 +102,9 @@ Every cleverer idea is measured against it:
 Bold: the whole interval is on one side of zero. A *verifier* is a small network that has learned from the policy's own episodes which actions lead to success; the tables of the study call it a scorer.
 
 </details>
+
+**Exploration pays early.** SOE changes every step of a retry a little. After 20 demonstrations, one round with it brings 7 points on Square and 16 on Transport; plain retries bring 1 and 11. After 300, it does harm:
+48 % of the plain retries work, and 31 % of those with SOE. A likely reason is that the first policy hardly varies by itself. On Transport, its own plans are 0.4 mm apart, those of the second 1.3 mm.
 
 **The verifier is not useless, but it does not pay as a teacher.** While the robot acts, picking the best of ten plans brings 7 points on Square and 11 on Transport. In practice, its rescues teach no more
 than plain ones, and it needs almost eight times as much simulation. After a round of practice, picking brings only 1 to 3 points.
@@ -126,7 +132,7 @@ These demonstrations show other scenes, though, so this is a hint and not a test
 
 ## What to do with a policy that fails
 
-1. **Keep the scene, and try again.** Plain retries from the start, up to ten. On the small task they rescued 77 % of the failures.
+1. **Keep the scene, and try again.** Plain retries from the start, up to ten. On the small task they rescued 77 % of the failures. If the policy solves only a few scenes, let it explore while it retries.
 2. **One round.** Add the rescues to the demonstrations and train again. In a simulator this costs nobody's time.
 3. **Then count scenes, not only successes.** Try each test scene five times. If the scenes that it *never* solves do not get fewer, more practice has little left to give.
 4. **Now show it something.** Any scenes will do; the ones it fails are only a little better.
@@ -212,8 +218,8 @@ D \leftarrow D \cup \{\text{rescues}\}, \qquad
 ```
 
 **The rules came first.** What would count as a success was written down before each run and not changed afterwards: a gain counts only if the whole 95 % interval is above zero. The rules, and which of them were
-not met, are in [study/README.md](study/README.md) and [docs/small_task.md](docs/small_task.md). SOE's own loop was repeated first: one round
-lifts it from 15 to 22 % on Square and from 38 to 54 % on Transport.
+not met, are in [study/README.md](study/README.md) and [docs/small_task.md](docs/small_task.md). SOE's own loop was repeated first, with
+four trainings: one round lifts it from 15 to 22 % on Square and from 38 to 54 % on Transport; plain retries go from 16 to 17 % and from 40 to 51 %.
 
 **What is in this repository.** The small task, completely. Of the RoboMimic study, the records: 18 tables with the outcomes of the attempts, and the script that computes every number from them. Its training
 code adapts published code that comes without a licence, so it cannot be passed on here.

@@ -163,12 +163,14 @@ def ideas() -> list[dict]:
             ],
         },
         {
-            "title": "Cleverer practice is not better",
-            "about": "Four ways to make more of a failure, each against plain retries.",
+            "title": "Cleverer practice: only exploration, and only early",
+            "about": "Four ways to make more of a failure, each against plain retries. SOE's exploration helps while the robot has seen little, and harms later.",
             "rows": [
+                row("Explore with SOE, after 20 demonstrations", "Square", study["reproduction"]["square"]["SOE_minus_DP"]),
+                row("", "Transport", study["reproduction"]["transport"]["SOE_minus_DP"]),
+                row("Explore with SOE, after 300: retries that work", "Transport", study["first_loop"]["retries"]["perturbed_gain"]),
                 row("A learned verifier picks the actions of the retries", "Square", study["practice"]["plain"]["scorer_minus_plain"]),
                 row("", "Transport", study["first_loop"]["teacher_minus_own"]),
-                row("SOE's exploration while it retries: retries that work", "Transport", study["first_loop"]["retries"]["perturbed_gain"]),
                 row("Learn also from the good parts of failed tries", "Square", study["value_credit"]["credit_1"]["minus_plain"]),
                 row("Practise on failures, not on what it can do", "small task", small["own_failed_minus_own_solved"][0]),
             ],
