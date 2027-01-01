@@ -18,10 +18,10 @@
 
 A robot policy is usually trained on demonstrations, which a person records by steering the robot through the task. After the training it still fails in some scenes, and the usual remedy is to record more demonstrations. In this project the policy practises by itself instead. It tries the task in new scenes, retries the ones where it failed, and is then trained again on the attempts that worked.
 
-- **Practice works, but mostly in the first round.** On *Square*, in which a robot arm puts a square nut on a peg, three rounds raise the success rate in new scenes from 59 to 74 % without any new demonstration. The first round alone reaches 71 %. On *Transport*, where two arms hand over a hammer, one round raises it from 54 to 69 %.
-- **Exploration helps only where the policy is stuck.** In the hardest scenes on Transport, 48 instead of 33 % of the retries work with it. In the easiest scenes, it lowers the share from 71 to 59 %.
-- **Our idea changes only one second.** The robot goes back to the moment in which a failed attempt was decided, explores for one second, and then lets the policy finish. This rescues 48 of 66 failures, and the policy alone rescues 14.
-- **Three ideas from other papers did not make the policy better.** We found a reason for each of them, which led to the [insights](#insights) at the end.
+- Practice improves the policy, but mostly in the first round. On *Square*, in which a robot arm puts a square nut on a peg, three rounds raise the success rate in new scenes from 59 to 74 % without any new demonstration. The first round alone reaches 71 %. On *Transport*, where two arms hand over a hammer, one round raises it from 54 to 69 %.
+- Exploration helps only where the policy is stuck. In the hardest scenes on Transport, 48 instead of 33 % of the retries work with it. In the easiest scenes, it lowers the share from 71 to 59 %.
+- Our own idea changes only one second of a failed attempt. The robot goes back to the moment in which a failed attempt was decided, explores for one second, and then lets the policy finish. This rescues 48 of 66 failures, and the policy alone rescues 14.
+- Three ideas from other papers did not make the policy better. We found a reason for each of them, which led to the [insights](#insights) at the end.
 
 Both tasks come from the [RoboMimic](https://robomimic.github.io) benchmark, and all experiments run in simulation.
 
