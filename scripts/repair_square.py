@@ -12,7 +12,7 @@ failed attempt can be put back to any of its 20 seconds. For every second:
 The *point of no return* is the first second from which on at most one of the ten tries in step 1 works, up to the end
 of the attempt. Before it, the attempt could still succeed. By then, the mistake has been made.
 
-The demo page and the overview figure show failures from this script. They are examples to look at. The numbers in the
+The demo page and the pipeline figure show failures from this script. They are examples to look at. The numbers in the
 README come from the large experiments, where the failures of two tasks were examined in the same way with new tries for
 each comparison (study/README.md).
 """

@@ -1,0 +1,144 @@
+% The loop of self-improvement, SOE's second path through sixteen numbers, when it is switched on, and three ideas of other papers.
+\input{paper}
+\input{look}
+\usetikzlibrary{patterns.meta}
+\definecolor{sun}{HTML}{E59A1C}\definecolor{sunline}{HTML}{C97F06}
+\newcommand{\cell}[3]{\definecolor{now}{RGB}{#1}\fill[now] (#2) rectangle ++(#3);}
+\input{pipeline_numbers}
+\tikzset{soe/.style={wire, draw=sunline, line width=0.8pt}, head/.style={left word, font=\size\bfseries}}
+\begin{document}
+\begin{paperfigure}
+  \useasboundingbox (0,0) rectangle (17.8,16.75);
+  \fill[region, cool] (0,13.05) rectangle (17.8,16.75);
+  \fill[region, warm] (0,8.75) rectangle (17.8,12.9);
+  \fill[region, mint] (0,3.05) rectangle (17.8,8.6);
+  \fill[region, plate] (0,0) rectangle (17.8,2.9);
+
+  % ------------------------------------------------ (a) the loop
+  \begin{scope}[shift={(0,0.6)}]
+  \node[title] at (0.26,15.76) {(a) One round of self-improvement};
+  \trainedkey{16.3}{15.76}
+  \still{0.1,13.05}{2.75cm}{demo}
+  \node[word] at (1.5,12.72) {60 demonstrations};
+  \draw[wire] (2.85,14.3) -- (3.35,14.3);
+  \begin{scope}[shift={(3.55,14.83)}]\episodes\end{scope}
+  \node[word] at (4.42,15.12) {training data $\mathcal D_k$};
+  \draw[wire] (5.5,14.3) -- (6.35,14.3); \node[word] at (5.92,14.42) {train};
+  \net{6.5}{7.35}{14.3}{0.72}{0.34}{learn}{learnline}\node at (6.9,14.3) {$E$};
+  \net{7.5}{8.35}{14.3}{0.34}{0.72}{learn}{learnline}\node at (7.95,14.3) {$D$};
+  \node[word] at (7.43,15.2) {diffusion policy $\pi_k$};
+  \draw[wire] (8.5,14.3) -- (9.05,14.3);
+  \foreach \n/\c/\r/\s in {00/0/0/blue,01/1/0/blue,02/2/0/red,03/3/0/red,04/0/1/blue,05/1/1/red,06/2/1/blue,07/3/1/red,08/0/2/blue,09/1/2/blue,10/2/2/blue,11/3/2/blue}
+    \node[inner sep=0pt, draw=\s, line width=0.9pt, fill=white] at (9.55+0.81*\c,14.97-0.7*\r) {\includegraphics[width=0.72cm]{pictures/end-\n.png}};
+  \node[word] at (10.76,15.5) {one attempt in each of 300 new scenes};
+  \draw[wire, red] (12.45,14.3) -- (13.55,14.3); \node[word, text=red] at (12.98,14.42) {failures};
+  \node[inner sep=0pt, photo=ink!55, line width=0.5pt, fill=white] at (14.95,14.3) {\includegraphics[width=2.5cm]{pictures/again.png}};
+  \node[word] at (14.95,15.5) {up to 20 retries};
+  \node[left word, align=left] at (16.38,14.55) {the same};\node[left word] at (16.38,14.2) {scene again};
+  \draw[wire, blue] (14.95,13.18) -- (14.95,12.8) -- (4.42,12.8) -- (4.42,13.55);
+  \node[fill=cool, inner xsep=1.5mm, inner ysep=0pt] at (9.7,12.8) {successful retries $\mathcal R_k$ are added:\quad $\mathcal D_{k+1}=\mathcal D_k\cup\mathcal R_k$,\quad and $\pi_{k+1}$ is trained from scratch};
+  \end{scope}
+
+  % ------------------------------------------------ (b) SOE
+  \begin{scope}[shift={(0,0.55)}]
+  \node[title] at (0.26,11.96) {(b) Exploration inside the policy with SOE};
+  \node[inner sep=0pt, draw=ink!55, line width=0.5pt] at (0.98,10.98) {\includegraphics[width=1.32cm]{pictures/camera-agent.png}};
+  \node[inner sep=0pt, draw=ink!55, line width=0.5pt] at (0.98,9.56) {\includegraphics[width=1.32cm]{pictures/camera-hand.png}};
+  \node[word] at (0.98,8.5) {observation $o$};
+  \draw[wire] (1.75,10.27) -- (2.15,10.27);
+  \net{2.25}{3.25}{10.27}{1.05}{0.6}{learn}{learnline}\node[align=center] at (2.73,10.27) {encoder\\$E$};
+  \draw[wire] (3.3,10.27) -- (3.68,10.27);
+  \begin{scope}[shift={(3.75,9.32)}]\cellsC\end{scope}\node[word] at (3.87,11.32) {features $c$};
+  \draw[wire] (4.05,11.0) -- (10.88,11.0); \node[word] at (7.45,11.12) {the policy's own path};
+  \draw[soe] (4.05,9.6) -- (5.08,9.6);
+  \draw[sunline, line width=0.8pt] (4.46,9.44) -- ++(0,0.32) (4.54,9.44) -- ++(0,0.32);
+  \node[word] at (4.5,9.12) {no};\node[word] at (4.5,8.82) {gradient};
+  \net{5.15}{5.95}{9.6}{0.72}{0.42}{learn}{learnline}\node at (5.53,9.6) {$p_\theta$};
+  \draw[soe] (6.02,9.6) -- (6.3,9.6);
+  \begin{scope}[shift={(6.38,9.14)}]\cellsMean\end{scope}\node[word] at (6.5,10.16) {$\mu,\sigma$};
+  \draw[soe] (6.7,9.6) -- (8.3,9.6); \node[word] at (7.5,9.3) {$\mu+\alpha\,\sigma\,\varepsilon$};
+  \begin{scope}[shift={(7.38,9.95)}]\cellsEps\end{scope}\node[left word] at (7.7,10.52) {$\varepsilon\sim\mathcal N(0,I)$};
+  \draw[soe] (7.5,9.92) -- (7.5,9.64);
+  \begin{scope}[shift={(8.38,9.14)}]\cellsZ\end{scope}\node[word] at (8.5,10.15) {$z\in\mathbb R^{16}$};
+  \draw[soe] (8.7,9.6) -- (8.95,9.6);
+  \net{9.02}{9.82}{9.6}{0.42}{0.72}{learn}{learnline}\node at (9.44,9.6) {$q_\varphi$};
+  \draw[soe] (9.88,9.6) -- (10.14,9.6);
+  \begin{scope}[shift={(10.2,8.65)}]\cellsBack\end{scope}\node[word] at (10.32,10.63) {$\tilde c$};
+  \draw[soe] (10.5,9.6) -- (10.88,9.6);
+  % the switch
+  \draw[sunline, line width=1.3pt, line cap=round] (11.75,10.27) -- (10.98,9.63);
+  \filldraw[fill=white, draw=ink, line width=0.6pt] (10.95,11.0) circle[radius=0.055] (10.95,9.6) circle[radius=0.055] (11.75,10.27) circle[radius=0.055];
+  \node[left word] at (11.12,11.04) {$s_t=0$}; \node[left word] at (11.12,9.4) {$s_t=1$};
+  \draw[wire] (11.82,10.27) -- (12.15,10.27);
+  \waist{12.22}{13.54}{10.27}{0.85}{0.45}\node[align=center] at (12.88,10.27) {denoiser\\$D$};
+  \draw[wire] (12.88,11.45) -- (12.88,10.86); \node[word] at (12.88,11.53) {noise};
+  \draw[wire] (13.6,10.27) -- (14.16,10.27); \node[word] at (13.86,10.4) {$a$};
+  \node[sheet, minimum width=3.28cm, minimum height=2.72cm, anchor=south west] at (14.24,8.76) {};
+  \node[word] at (15.88,11.7) {height of the hand (cm)};
+  \begin{scope}[shift={(14.92,11.14)}, x=1.14cm]
+    \fill[sun!16] (0,-2.0) rectangle (1,0.28);
+    \draw[axis] (0,-2.0) -- (0,0.28); \draw[leader] (0,0) -- (2.06,0);
+    \foreach \v in {0,-5,-10} {\draw[axis] (0,0.18*\v) -- ++(-0.05,0); \node[tick, anchor=east] at (-0.09,0.18*\v) {$\v$};}
+    \begin{scope}[x=1.086cm]\clip (0,-2.0) rectangle (2.14,0.28);\handHeights\end{scope}
+    \node[tick, anchor=base] at (0,-2.3) {0}; \node[tick, anchor=base] at (1,-2.3) {1}; \node[tick, anchor=base] at (1.96,-2.3) {2\,s};
+    \node[left word, text=soft] at (1.07,-0.14) {}; 
+    \node[left word, text=soft] at (0.08,-0.86) {$s_t=0$}; \node[left word, text=sunline] at (0.08,-1.78) {$s_t=1$};
+  \end{scope}
+  \node[formula, anchor=south west, inner xsep=1mm, inner ysep=1.1mm] at (5.04,8.25) {\tight$\mathcal L_{\text{act}}\bigl(D(q_\varphi(z))\bigr)+\beta\,\mathrm{KL}\bigl(p_\theta(z\,|\,c)\,\Vert\,\mathcal N(0,I)\bigr)$};
+  \end{scope}
+
+  % ------------------------------------------------ (c) when it is on
+  \begin{scope}[shift={(0,0.65)}]
+  \node[title] at (0.26,7.56) {(c) When the exploration is switched on};
+  \foreach \s/\n in {2/0,5/1,7/2,12/3} {
+    \node[inner sep=0pt, draw=ink!55, line width=0.5pt, fill=white] at (3.98+2.25*\n,6.42) {\includegraphics[width=2.1cm]{pictures/failed-\s.png}};
+    \draw[leader] (3.98+2.25*\n,5.66) -- (2.93+0.45*\s,5.44) -- ++(0,-0.08);}
+  \node[right word] at (2.75,6.42) {a failed attempt};
+  \begin{scope}[shift={(2.93,4.55)}]\tenTries
+    \draw[axis] (0,0) -- (9,0); \draw[axis] (0,0) -- (0,0.76); \node[tick, anchor=east] at (-0.06,0.72) {10}; \node[tick, anchor=east] at (-0.06,0.03) {0};
+    \draw[red, line width=0.8pt] (3.15,-1.72) -- (3.15,0.8);
+    \node[left word, text=red] at (3.25,0.48) {$t^*$: point of no return};
+  \end{scope}
+  \node[right word] at (2.55,4.98) {tries that work};
+  \node[right word] at (2.55,4.65) {from this second};
+  \foreach \y/\n/\w in {4.13/stripPlain/plain retry,3.77/stripEvery/SOE as published,3.41/stripOther/SOE{,} every other plan,3.05/stripOurs/back to $t^*$ (ours)} {
+    \begin{scope}[shift={(2.93,\y)}]\csname\n\endcsname\end{scope}
+    \node[right word] at (2.8,\y+0.05) {\w};}
+  \foreach \s in {0,5,10,15} \node[tick, anchor=base] at (2.93+0.45*\s,2.72) {\s}; \node[tick, anchor=base] at (11.85,2.72) {20\,s};
+  \node[inner sep=0pt, photo=ink!55, line width=0.5pt, fill=white] at (13.72,6.3) {\includegraphics[width=2.45cm]{pictures/alone.png}};
+  \node[inner sep=0pt, photo=ink!55, line width=0.5pt, fill=white] at (16.34,6.3) {\includegraphics[width=2.45cm]{pictures/changed.png}};
+  \node[word] at (13.72,7.56) {from $t^*$, plain}; \node[word] at (16.34,7.56) {from $t^*$, 1\,s of SOE};
+  \node[word, text=red] at (13.72,4.95) {0 of 10 work}; \node[word, text=blue] at (16.34,4.95) {8 of 10 work};
+  \node[left word] at (12.5,4.3) {\tight$t^*=\min\{t:\ \hat p_{t'}<0.2\ \text{ for all }t'\ge t\}$};
+  \path[fill=sun, draw=ink, line width=0.3pt] (12.5,3.77) rectangle ++(0.225,0.25); \node[left word] at (12.85,3.82) {$s_t=1$};
+  \path[fill=white, draw=ink, line width=0.3pt] (14.15,3.77) rectangle ++(0.225,0.25); \node[left word] at (14.5,3.82) {$s_t=0$};
+  \path[pattern={Lines[angle=45, distance=1.1pt, line width=0.3pt]}, pattern color=soft, draw=ink, line width=0.3pt] (12.5,3.36) rectangle ++(0.225,0.25); \node[left word] at (12.85,3.41) {state restored in the simulator};
+  \end{scope}
+
+  % ------------------------------------------------ (d) three ideas
+  \node[title] at (0.26,2.5) {(d) Ideas from other papers, tested in the same loop};
+  \draw[line, line width=0.4pt] (6.15,0.2) -- (6.15,2.1) (12.1,0.2) -- (12.1,2.1);
+  \node[head] at (0.3,1.95) {memory};
+  \begin{scope}[shift={(0.3,1.1)}]\queryRow\end{scope}\node[left word] at (0.3,1.4) {a new failure};
+  \draw[wire] (1.5,1.175) -- (2.15,1.175);
+  \node[sheet, minimum width=2.6cm, minimum height=1.0cm, anchor=south west] at (2.2,0.72) {};
+  \foreach \y/\n in {1.48/memoryOne,1.1/memoryTwo,0.82/memoryThree} {}
+  \foreach \y/\n in {1.4/memoryOne,1.12/memoryTwo,0.84/memoryThree} {\begin{scope}[shift={(2.29,\y)}]\csname\n\endcsname\end{scope}}
+  \draw[blue, line width=0.9pt] (2.25,1.07) rectangle (4.75,1.32);
+  \node[word] at (2.87,1.83) {$\mu_i,\sigma_i$}; \node[word] at (4.14,1.83) {$\varepsilon_i$};
+  \draw[wire, blue] (4.85,1.195) -- (5.25,1.195); \node[left word, text=blue] at (5.33,1.15) {$\varepsilon_{i^*}$};
+  \node[left word] at (0.3,0.28) {\tight$\varepsilon\leftarrow\varepsilon_{i^*},\ \ i^*=\arg\min_i\,\lVert\mu-\mu_i\rVert^2+\alpha^2\lVert\sigma-\sigma_i\rVert^2$};
+
+  \node[head] at (6.45,1.95) {verifier};
+  \node[word] at (7.0,1.5) {$c$}; \node[word] at (6.62,1.11) {$a_i$};\begin{scope}[shift={(6.85,1.05)}]\tenMotions\end{scope} \node[word] at (7.0,0.66) {$t$};
+  \draw[wire] (7.2,1.56) -- (8.05,1.4); \draw[wire] (7.58,1.17) -- (8.05,1.17); \draw[wire] (7.2,0.72) -- (8.05,0.94);
+  \net{8.12}{8.95}{1.17}{0.6}{0.3}{learn}{learnline}\node at (8.52,1.17) {$V_\psi$};
+  \draw[wire] (9.0,1.17) -- (9.45,1.17); \node[left word] at (9.53,1.11) {$p_1,\dots,p_{10}$};
+  \node[left word] at (6.45,0.28) {\tight carry out $a_{i^*}$,\ \ $i^*=\arg\max_i\,V_\psi(c,a_i,t)$};
+
+  \node[head] at (12.4,1.95) {credit};
+  \begin{scope}[shift={(13.0,0.95)}]\draw[axis] (0,0) -- (0,0.9); \draw[axis] (0,0) -- (3.35,0); \node[tick, anchor=east] at (-0.06,0.85) {1}; \node[tick, anchor=east] at (-0.06,0.02) {0}; \valueCurve\end{scope}
+  \node[left word] at (14.6,1.5) {value $V_\psi$ of a failure};
+  \node[left word] at (12.4,0.28) {\tight good if $V_\psi(t{+}1)>V_\psi(t)$,\ \ train $\pi(a\,|\,c,\text{good})$};
+\end{paperfigure}
+\end{document}

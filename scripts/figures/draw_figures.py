@@ -1,6 +1,8 @@
-"""Set the paper figures of the README with LaTeX, as PDF and PNG in docs/assets, and the drawings of the page as SVG.
+"""Set the figures of docs/experiments.md with LaTeX, as PDF and PNG in docs/assets, and the drawings of the page as SVG.
 
-    python scripts/figures/draw_figures.py [overview rounds soe moment explore learn verifier tried sources ideas page]
+The pipeline figure and the results figure of the README come from ``scripts/paper_figures``.
+
+    python scripts/figures/draw_figures.py [soe moment explore learn verifier tried sources ideas page]
 
 All numbers come from study/results.json and docs/demo/data. The pictures of the robot show attempts of the small policy
 on RoboMimic's Square. Needs ``pdflatex`` with TikZ, and PyMuPDF for PNG and SVG.
@@ -24,7 +26,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ASSETS = ROOT / "docs" / "assets"
 STUDY = json.loads((ROOT / "study/results.json").read_text())
-DEMONSTRATIONS = 60  # of the first policy on Square
 SHOWN = json.loads((ROOT / "docs/demo/data/study.json").read_text())  # what the page shows
 REPAIRED = json.loads((ROOT / "docs/demo/data/repairs.json").read_text())["failures"][0]  # one failure second by second
 PICTURES = (1, 4, 7, 12)  # its seconds in photos/moment-0.png to moment-3.png
@@ -471,139 +472,6 @@ def whole(number: float) -> str:
     return str(math.floor(number + 0.5))
 
 
-def rounds() -> str:
-    """The success after each round, and the test scenes that are solved in none, some and all of five attempts."""
-    surer, after = STUDY["surer"], STUDY["practice"]["rounds"]
-    bars, y = [], 4.02
-    for task, policies in (
-        ("Square", (("start", "base"), ("round 1", "round_1"), ("round 2", "round_2"), ("round 3", "round_3"))),
-        ("Transport", (("start", "base"), ("round 1", "own_retries"))),
-    ):
-        bars.append(f"\\node[small, anchor=base west] at (0,{y + 0.055:.2f}) {{\\textbf{{{task}}}}};")
-        for name, policy in policies:
-            y -= 0.4
-            never, always = (surer[task.lower()][policy][end]["value"] for end in ("never", "always"))
-            says = whole(never) if never >= 7 else ""
-            bars.append(
-                f"\\scenes{{{y:.2f}}}{{{name}}}{{{never:.2f}}}{{{100 - never - always:.2f}}}{{{always:.2f}}}{{{says}}}{{{whole(always)}}}"
-            )
-        y -= 0.56
-
-    def line(numbers: list[dict], colour: str, above: bool) -> str:
-        points = " -- ".join(f"({x},{number['value']:.2f})" for x, number in enumerate(numbers))
-        drawn = [f"\\draw[rounds, {colour}] {points};"]
-        side, shift = ("south east", 0.6) if above else ("north west", -0.6)
-        for x, number in enumerate(numbers):
-            drawn.append(f"\\interval{{{colour}}}{places_at(x, number)}")
-            text = f"\\textbf{{{whole(number['value'])}}}"
-            drawn.append(
-                f"\\node[small, anchor={side}, text={colour}] at ({x},{number['value'] + shift:.2f}) {{{text}}};"
-            )
-        return "\n".join(drawn)
-
-    motions = []
-    for number in range(4):
-        y, far = 3.62 - 0.42 * number, after[str(number)]["spread"]["value"]
-        motions.append(
-            f"\\node[small, anchor=base west] at (0,{y + 0.055:.2f}) {{{'start' if number == 0 else f'round {number}'}}};"
-        )
-        motions.append(f"\\fill[ink!45!paper] (1.1,{y:.2f}) rectangle ++({1.25 * far:.2f},0.27);")
-        motions.append(f"\\node[small, anchor=base west] at ({1.17 + 1.25 * far:.2f},{y + 0.055:.2f}) {{{far:.1f}}};")
-    loop = STUDY["first_loop"]
-    return macros(
-        {
-            "motionRows": "\n".join(motions),
-            "sceneRows": "\n".join(bars),
-            "successByRound": line([after[str(number)]["success"] for number in range(4)], "works", above=True),
-            "transportByRound": line([loop["base"], loop["own_retries"]["success"]], "ink!62!paper", above=False),
-        }
-    )
-
-
-def overview() -> str:
-    """The numbers of the first round, the training data and the success round by round, and one failure from second to second."""
-    after, episodes = STUDY["practice"]["rounds"], [DEMONSTRATIONS]
-    for number in range(3):
-        episodes.append(episodes[-1] + int(after[str(number)]["rescued"]["value"]))
-    first = [STUDY["practice"]["plain"]["gain"]["value"], STUDY["first_loop"]["own_retries"]["gain"]["value"]]
-    data, success = [], []
-    for number, count in enumerate(episodes):
-        y = 1.6 - 0.44 * number
-        data.append(
-            f"\\node[tiny text, anchor=base east] at (0.86,{y + 0.06:.2f}) {{{'start' if number == 0 else f'round {number}'}}};"
-        )
-        data.append(f"\\fill[person!85!paper] (0.94,{y:.2f}) rectangle ++({0.0055 * DEMONSTRATIONS:.3f},0.26);")
-        if number:
-            data.append(
-                f"\\fill[works!85!paper] ({0.94 + 0.0055 * DEMONSTRATIONS:.3f},{y:.2f}) rectangle ++({0.0055 * (count - DEMONSTRATIONS):.3f},0.26);"
-            )
-        data.append(f"\\node[tiny text, anchor=base west] at ({0.98 + 0.0055 * count:.3f},{y + 0.06:.2f}) {{{count}}};")
-    values = [after[str(number)]["success"]["value"] for number in range(4)]
-    at = [(0.5 + 0.7 * number, 0.55 + 0.075 * (value - 55)) for number, value in enumerate(values)]
-    success.append(
-        f"\\draw[works, line width=1.2pt, line join=round] {' -- '.join(f'({x:.2f},{y:.2f})' for x, y in at)};"
-    )
-    for number, ((x, y), value) in enumerate(zip(at, values, strict=True)):
-        success.append(f"\\fill[works, draw=paper, line width=0.4pt] ({x:.2f},{y:.2f}) circle[radius=0.85mm];")
-        beside = y + 0.15 if number else y - 0.32  # the line goes up from the first point
-        success.append(
-            f"\\node[small, anchor=base, text=works] at ({x:.2f},{beside:.2f}) {{\\textbf{{{whole(value)}\\,\\%}}}};"
-        )
-        success.append(f"\\node[tiny text, anchor=base] at ({x:.2f},0.16) {{{'start' if number == 0 else number}}};")
-    return macros(
-        {
-            "theDemonstrations": DEMONSTRATIONS,
-            "theFailures": round(after["0"]["failures"]["value"]),
-            "theRescued": round(after["0"]["rescued"]["value"]),
-            "theFirst": whole(values[0]),
-            "theLast": whole(values[-1]),
-            "thePlainLow": whole(min(first)),
-            "thePlainHigh": whole(max(first)),
-            "trainingData": "\n".join(data),
-            "successOverRounds": "\n".join(success),
-            "oneSecond": one_second(),
-        }
-    )
-
-
-def one_second() -> str:
-    """How many of ten tries work from each second of a failure, and what changing the decisive second brings."""
-    alone, second = REPAIRED["alone"], REPAIRED["second"]
-    drawn = []
-    for s, good in enumerate(alone):
-        x, height = 9.1 + 0.2 * s, 0.17 * good
-        if good:
-            drawn.append(f"\\fill[works!88!paper] ({x + 0.012:.3f},2.3) rectangle ++(0.176,{height:.3f});")
-        if good < 10:
-            drawn.append(
-                f"\\fill[fails!42!paper] ({x + 0.012:.3f},{2.3 + height:.3f}) rectangle ++(0.176,{1.7 - height:.3f});"
-            )
-    at = 9.1 + 0.2 * second
-    drawn.append(f"\\draw[explores, line width=1.1pt] ({at:.2f},1.72) -- ({at:.2f},4.08);")
-    drawn.append("\\node[tiny text, anchor=base west] at (9.08,4.2) {ten tries from each second};")
-    drawn.append(
-        f"\\timebar{{9.1}}{{1.78}}{{4.0}}{{\\fill[ink!10!paper] (0,0) rectangle ({second / 20},0.24);"
-        f"\\fill[explores!90!paper] ({second / 20},0) rectangle ++(0.05,0.24);}}"
-    )
-    middle = STUDY["saved_from_the_middle"]
-    numbers = [middle[task]["lost_midway_saved_beyond"] for task in ("square", "transport")]
-    itself, changed = (
-        round(sum(number[way]["value"] for number in numbers)) for way in ("fresh_noise_again", "one_chunk")
-    )
-    many = round(sum(middle[task]["lost_midway"]["value"] for task in ("square", "transport")))
-    drawn.append("\\shot{13.4}{2.3}{4.0}{changed}")
-    drawn.append(
-        "\\node[small, anchor=north west, align=left, text width=4.05cm, inner sep=0pt] at (9.1,1.62)"
-        f"{{We go back to every second of a failed attempt, and the policy tries again. Here it always fails from second {second} on.}};"
-    )
-    drawn.append(
-        "\\node[small, anchor=north west, align=left, text width=4.05cm, inner sep=0pt] at (13.4,2.1)"
-        "{Now it explores in this one second. The policy does the rest by itself.\\\\[1.5pt]"
-        f"\\textcolor{{works}}{{\\textbf{{Rescues {changed} of {many} failures}}}} that were decided on the way. The policy alone rescues {itself}.}};"
-    )
-    return "\n".join(drawn)
-
-
 def places_at(x: float, number: dict) -> str:
     return "".join(f"{{{x},{number[key]:.2f}}}" for key in ("value", "low", "high"))
 
@@ -665,8 +533,6 @@ def draw_for_the_page() -> None:
 
 if __name__ == "__main__":
     for figure in sys.argv[1:] or (
-        "overview",
-        "rounds",
         "soe",
         "moment",
         "explore",

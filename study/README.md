@@ -66,7 +66,7 @@ and what comes from others is written in [code/THIRD_PARTY.md](code/THIRD_PARTY.
 
 The scorer follows the classifier of UF-OPS. The [code](code/selfimprove/verifier.py) and the
 [settings](code/configs/square_lowdim.yaml) are in this repository, and the main README has a
-[figure](../README.md#choosing-the-motions-with-a-verifier).
+[figure](../docs/experiments.md#choosing-the-motions-with-a-verifier).
 
 **What it learns from.** The policy acts once in each scene of a set that is used for nothing else. Every decision of these
 episodes is one example: the state, the chunk that was predicted, and the step. All examples of an episode carry its

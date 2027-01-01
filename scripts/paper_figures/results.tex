@@ -1,0 +1,71 @@
+% ExploreToImprove, the results: rounds of self-improvement, when exploration helps, and what the other ideas bring.
+\input{paper.tex}
+\input{look.tex}
+\definecolor{sun}{HTML}{E59A1C}\definecolor{sunline}{HTML}{C97F06}
+\colorlet{solvedA}{red!70}\colorlet{solvedB}{blue!8}\colorlet{solvedC}{blue!18}\colorlet{solvedD}{blue!32}\colorlet{solvedE}{blue!50}\colorlet{solvedF}{blue!85}
+\input{results_numbers.tex}
+\newcommand{\yesdot}[2]{\fill[sun] (0.25*#1,0.155*#2) circle[radius=0.62mm];}
+\newcommand{\nodot}[2]{\draw[iceline, line width=0.45pt, fill=white] (0.25*#1,0.155*#2) circle[radius=0.56mm];}
+% a difference with its interval: row, name, task, value, low, high, colour
+\newcommand{\interval}[7]{\node[left word] at (-4.15,0.36*#1-0.09) {#2}; \node[right word, text=soft] at (-0.92,0.36*#1-0.09) {\ticks #3}; \draw[#7, line width=0.9pt] (0.064*#5,0.36*#1) -- (0.064*#6,0.36*#1); \filldraw[draw=white, line width=0.5pt, fill=#7] (0.064*#4,0.36*#1) circle[radius=0.85mm];}
+\newcommand{\grid}[3]{\foreach \v in {#1} {\draw[line, line width=0.35pt] (#2,\v) -- (#3,\v); \node[tick, anchor=east] at ([xshift=-0.7mm]#2,\v) {\v};}}
+\begin{document}
+\begin{paperfigure}
+\useasboundingbox (0,0) rectangle (17.8,10.9);
+% ------------------------------------------------------------------ rounds
+\node[title] at (0,10.62) {(a) Success in new scenes (\%)};
+\begin{scope}[shift={(0.75,3.38)}, x=1.15cm, y=0.0845cm]
+  \grid{50,60,70,80}{-0.2}{3.3}
+  \fill[blue!14] plot coordinates {\roundsBand} -- cycle; \fill[soft!16] plot coordinates {\transportBand} -- cycle;
+  \draw[soft, curve] plot coordinates {\roundsTransport}; \draw[blue, curve] plot coordinates {\roundsSquare};
+  \foreach \x/\y/\t in \roundLabels {\filldraw[draw=white, line width=0.5pt, fill=blue] (\x,\y) circle[radius=0.85mm]; \node[word, text=blue] at (\x,\y+2.1) {\textbf{\t}};}
+  \foreach \x/\y/\t/\d in {0/54.4/54/-2.6, 1/68.9/69/-4.2} {\filldraw[draw=white, line width=0.5pt, fill=soft] (\x,\y) circle[radius=0.85mm]; \node[word, text=soft] at (\x+0.2,\y+\d) {\t};}
+  \draw[axis] (-0.2,47) -- (3.3,47); \foreach \x/\t in {0/start,1/round 1,2/round 2,3/round 3} \node[word] at (\x,42.6) {\t};
+  \node[left word, text=blue] at (1.95,62.2) {\textbf{Square}}; \node[left word, text=soft] at (1.95,57.6) {Transport,}; \node[left word, text=soft] at (1.95,53.6) {two arms};
+\end{scope}
+% ------------------------------------------------------------------ the same scenes
+\node[title] at (5.15,10.62) {(b) The 200 test scenes of Square};
+\begin{scope}[shift={(6.3,9.25)}]
+  \sceneBars
+  \foreach \r/\n/\a/\z/\d in \sceneRows {\node[right word] at (-0.12,{-0.56*\r+0.08}) {\n}; \node[word, text=white] at (0.2,{-0.56*\r+0.08}) {\ticks\a}; \node[right word, text=white] at (3.9,{-0.56*\r+0.08}) {\ticks\z}; \node[word] at (4.6,{-0.56*\r+0.08}) {\d\,mm};}
+  \node[left word] at (0,0.53) {share of scenes (\%)}; \node[word] at (4.6,0.53) {spread};
+\end{scope}
+\begin{scope}[shift={(6.3,6.93)}] \node[right word] at (-0.12,0.02) {solved};
+  \foreach \k/\c in {0/A,1/B,2/C,3/D,4/E,5/F} {\fill[solved\c] (0.58*\k,0) rectangle ++(0.24,0.2); \node[left word] at (0.58*\k+0.29,0.02) {\k};} \node[left word] at (3.5,0.02) {of 5}; \end{scope}
+\node[left word, text=soft] at (11.15,6.95) {};
+% ------------------------------------------------------------------ hard and easy scenes
+\node[title] at (11.95,10.62) {(c) Retries that work (\%), Transport};
+\begin{scope}[shift={(12.95,7.1)}, x=1.1cm, y=0.0375cm]
+  \grid{0,20,40,60,80}{-0.25}{3.25}
+  \fill[sun!26] plot coordinates {\hardEveryBand} -- cycle; \fill[soft!16] plot coordinates {\hardPlainBand} -- cycle; \fill[sun!34, opacity=0.75] plot coordinates {\hardOtherBand} -- cycle;
+  \draw[sun!60, curve] plot coordinates {\hardEvery}; \draw[ink!75, curve] plot coordinates {\hardPlain}; \draw[sunline, curve] plot coordinates {\hardOther};
+  \foreach \c/\m in {sun!60/\hardEvery, ink!75/\hardPlain, sunline/\hardOther} \draw[only marks, mark=*, mark size=0.75mm, mark options={fill=\c, draw=white, line width=0.45pt}] plot coordinates {\m};
+  \node[left word, text=ink!75] at (1.95,75) {plain}; \node[left word, text=sunline] at (-0.22,63.5) {SOE, every other plan}; \node[left word, text=sun!75!black] at (0.75,16) {SOE, every plan};
+  \node[word] at (0,-13.5) {hardest}; \node[word] at (3,-13.5) {easiest scenes};
+\end{scope}
+% ------------------------------------------------------------------ one round, ten times
+\node[title] at (0,5.55) {(d) One round, ten repetitions (\%)};
+\begin{scope}[shift={(0.95,-1.9)}, x=1.45cm, y=0.0845cm]
+  \grid{50,60,70,80}{-0.2}{2.55}
+  \repetitions
+  \foreach \x/\y/\l/\h/\t/\c in \learnedPoints {\draw[\c, line width=0.9pt] (\x,\l) -- (\x,\h); \filldraw[draw=white, line width=0.5pt, fill=\c] (\x,\y) circle[radius=0.95mm]; \node[left word, text=\c] at (\x+0.1,\y+0.9) {\textbf{\t}};}
+  \draw[axis] (-0.2,43) -- (2.55,43);
+  \node[word] at (0,38.4) {start}; \node[word] at (1,38.4) {plain}; \node[word] at (2,38.4) {with SOE};
+\end{scope}
+% ------------------------------------------------------------------ the point of no return
+\node[title] at (5.15,5.55) {(e) Failures rescued from $t^*$};
+\begin{scope}[shift={(5.6,3.4)}] \rescuedChanged \draw[axis] (0,-0.14) -- (5.0,-0.14); \node[left word] at (2.55,1.45) {1\,s of SOE:}; \node[left word] at (2.55,1.08) {\textbf{\textcolor{sunline}{48}} of 66 rescued}; \end{scope}
+\begin{scope}[shift={(5.6,1.0)}] \rescuedPlain \draw[axis] (0,-0.14) -- (5.0,-0.14); \node[left word] at (2.55,1.45) {plain:}; \node[left word] at (2.55,1.08) {\textbf{\textcolor{sunline}{14}} of 66 rescued};
+  \foreach \s in {0,5,10,15,20} {\draw[axis] (0.25*\s,-0.14) -- ++(0,-0.06); \node[tick, anchor=base] at (0.25*\s,-0.46) {\s};} \node[word, tick] at (4.4,-0.46) {$t^*$ (s)}; \end{scope}
+% ------------------------------------------------------------------ differences
+\node[title] at (11.95,5.55) {(f) Differences in points};
+\begin{scope}[shift={(16.1,4.62)}]
+  \draw[line, line width=0.45pt] (0,0.12) -- (0,-2.5) (0,-3.0) -- (0,-3.96);
+  \node[left word, text=soft] at (-4.15,0.27) {trained policy, compared with plain retries};
+\end{scope}
+\begin{scope}[shift={(16.1,4.48)}] \forestTop \end{scope}
+\begin{scope}[shift={(16.1,1.52)}] \node[left word, text=soft] at (-4.15,0.27) {noise of a rescue, compared with new noise}; \end{scope}
+\begin{scope}[shift={(16.1,1.38)}] \forestBottom
+  \draw[axis] (-0.95,-0.72) -- (1.85,-0.72); \foreach \v/\t in {-10/$-10$,0/0,10/$+10$,20/$+20$} {\draw[axis] (0.064*\v,-0.72) -- ++(0,-0.06); \node[tick, anchor=base] at (0.064*\v,-1.04) {\t};} \end{scope}
+\end{paperfigure}
+\end{document}
